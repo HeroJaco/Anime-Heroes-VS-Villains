@@ -1,0 +1,94 @@
+# Anime Heroes vs Villains: Roadmap
+
+The step-by-step build plan for [DESIGN.md](DESIGN.md).
+
+**How we work:** one step per session. Before each step, Claude explains what will change and waits for an OK; then builds it, tests it (opened from disk and served), commits it, and explains how to test it. The game stays playable after every step.
+
+Mark steps done by changing `[ ]` to `[x]`.
+
+---
+
+## Where the game is today (December 2026)
+
+What exists, so each step knows what it builds on:
+
+- **Loading screen** (`js/loader.js`, `assets/loading-screen.png`): progress bar and "click to start", then the game appears.
+- **Menu:** a plain nav bar with Play, Team, Summon, Traits. No main menu screen.
+- **Worlds:** two, each with 3 levels (level 3 is the boss):
+  - *Alien Planet* (art: `assets/alien-board.png`): villains Goo Blob, Star Raider, Crag Hulk; boss Overmind Zorvax.
+  - *Harbor Fortress* (art drawn in code): pirates and marines; boss Admiral Tidebreaker.
+- **Heroes:** 11 generic original heroes (Coin Support, Brawler, Yuki, Bakuha...). 3 have custom PNG portraits; the rest are drawn by code.
+- **Roles in code:** `coin`, `shoot`, `brawl`, `beam`, `lob`, `wall`, `bomb`. No elements yet; only a "slow" flag on shots.
+- **Board:** a hand-measured 5 x 8 grid matched to the painted board, with the HUD frames painted into the image.
+- **Battle:** waves are random, per level. Coins fall from the sky and come from money makers. One-time lane sweep per row (the "lawnmower"). Speed x1/x2/x3, pause, shovel, 3-level in-match upgrade.
+- **Summon and traits:** working. Banner per world, 70/25/5 odds, pity at 40, stars from duplicates, traits with reroll tokens.
+- **Gaps against the design:**
+  - Stars and traits currently apply in story levels too (breaks the fair-side rule).
+  - Heroes come only from summons; nothing unlocks by playing.
+  - Waves are random, not authored per level.
+- **Small bugs found:**
+  - Stray `</script></body></html>` after the closing `</html>` in `index.html`.
+  - `game.js` refers to hero ids that no longer exist (`unit_03` in the ultimate banner, `unit_08` as the World 2 gift).
+  - Page title says "Chibi Lane Defense".
+
+---
+
+## Phase 1: Foundation
+
+- [x] **1.1 Cleanup.** Fix the small bugs above; rename the page title and header to Anime Heroes vs Villains. No gameplay change.
+- [ ] **1.2 Board as data.** Replace the measured corner list with one board definition: 5 rows x 9 columns, straight rows, tiles slightly wider than tall, placed for a 3/4 view. Draw a light checkerboard lawn in code on top of the current art (hiding the old painted grid). Draw the HUD in code for every world instead of relying on painted frames. Both worlds playable on the new grid.
+- [ ] **1.3 Board art.** Pick and make new World 1 art for the new grid. Options:
+  - **A. Backdrop + code lawn (recommended):** one painting per world with scenery on top, the base on the left and an *empty* lawn area. The game draws the tiles. Any grid tweak later costs no new art.
+  - **B. Full painted board:** scenery and tiles painted together, matched exactly to the grid. Prettiest, but every grid change needs new art.
+  - **C. Fully code-drawn:** like the current World 2 scene. No image files, but a simpler look.
+  - Also move World 2 to the same approach.
+- [ ] **1.4 3/4-view characters.** Heroes and villains stand on their tile, lower rows draw in front, shadows under feet, shots and beams line up at chest height, one consistent sprite scale.
+- [ ] **1.5 Base and lane guards.** A base on the left edge; the lane sweep gets a proper sprite and animation.
+- [ ] **1.6 Loading screen polish.** New title text, smoother bar, short pulse on "click to start", handles window sizes cleanly.
+- [ ] **1.7 Main menu.** PvZ-style screen after the loading screen: big clickable signs for each mode (Legacy, Roguelike, Summon, Infinite, Challenges; unbuilt modes show "Coming soon"), a featured hero posed on the side, set from one data field so it can change each update. The old nav stays reachable inside modes.
+- [ ] **1.8 Data shape.** Give every hero a `role` from the 8 design roles and an `element`; give villains a `tier` (grunt / heavy / boss); move worlds and levels into data. No behavior change; the game plays the same.
+
+## Phase 2: Legacy, World 1 (Dragon Ball, Alien Planet)
+
+- [ ] **2.1 Split the two sides.** Legacy battles use base stats only: no stars, no traits. Save file gets separate Legacy progress and Legacy-unlocked heroes, with the old save converted, not wiped.
+- [ ] **2.2 Legacy map and authored levels.** A Legacy world screen with 6 level nodes. Each level's waves are written as data instead of random. *(Decision: what happens to Harbor Fortress.)*
+- [ ] **2.3 Status effects, part 1.** A shared effect system and visuals; Ice (slow, then freeze) and Fire (burn). *(Decision: how many elements to start with.)*
+- [ ] **2.4 Status effects, part 2.** Lightning (chain, stun), Curse (takes more damage), Wind (knockback). Villain weaknesses.
+- [ ] **2.5 World 1 heroes.** Six heroes, one unlocked per level, covering the core roles. Art for each. *(Decision: real names or "inspired by" originals.)*
+- [ ] **2.6 Team pick screen.** Before each level, choose your team while seeing the villains coming.
+- [ ] **2.7 Villain types, part 1.** Armored grunts (cone- and bucket-style armor that breaks off), fast runners, shield carriers.
+- [ ] **2.8 Villain types, part 2.** Flyers, diggers that pop up behind heroes, healers and buffers.
+- [ ] **2.9 One-shot heroes.** Shared "drop in, pose, move, leave" system with high cost and long cooldown. First two moves: 3x3 ki blast (Cherry Bomb) and counter stance (Squash). The others (lane fire slash, buried tag, screen freeze, scorch blast, seal) arrive with later heroes.
+- [ ] **2.10 Heavies.** Raditz and Majin Buu-style heavies: big health, smash the hero in front.
+- [ ] **2.11 Frieza boss, part 1.** Big health-bar boss on the right side, forms as phases, grunt summons.
+- [ ] **2.12 Frieza boss, part 2.** Lane beams, freezing heroes, vulnerable openings, victory sequence.
+- [ ] **2.13 Rewards and upgrades.** Gems for each level (more on first clear), "new hero unlocked" card, one simple upgrade per hero in Legacy.
+- [ ] **2.14 World 1 balance pass.** Play all 6 levels start to finish and tune costs, health and waves.
+
+## Phase 3: Roblox side
+
+- [ ] **3.1 Summon rework.** Banners built from world data, World 1 heroes on the banner, posted odds and pity kept. Stars and traits apply only on this side. *(Decision: do Legacy heroes also unlock here.)*
+- [ ] **3.2 Infinite mode.** Endless waves that scale; best wave saved on this device.
+- [ ] **3.3 3-path upgrades, part 1.** Upgrade panel with 3 paths x 3 tiers, bought with in-match coins; limit on how deep two paths can go. Two heroes fully pathed as the template.
+- [ ] **3.4 3-path upgrades, part 2.** Paths for the rest of the World 1 heroes.
+- [ ] **3.5 Challenges.** Rotating rule sets (for example "only lobbers" or "double speed").
+- [ ] **3.6 Raids (solo first).** A giant health-bar boss fight; co-op waits for an online decision.
+- [ ] **3.7 Quests.** Daily and weekly quests that pay gems or tokens.
+- [ ] **3.8 Evolutions.** A hero form upgrade (for example a Super Saiyan form).
+
+## Phase 4: Grow
+
+- [ ] **4.1 Roguelike, part 1.** Run start with a small team (one money maker, one attacker), card pick after each wave (hero, perk, or upgrade), 10 / 20 / 30 / endless lengths.
+- [ ] **4.2 Roguelike, part 2.** Mixed hero and villain pools across worlds, same-anime bonus for 2+ heroes, boss every 5 to 10 waves, daily seeded run.
+- [ ] **4.3 World 2: Black Clover.** New Legacy chapter, heroes, villains, gimmick, boss, banner. Then one world per update: Jujutsu Kaisen, Demon Slayer, Attack on Titan, One Punch Man, and more.
+- [ ] **4.4 Online features.** Leaderboards, co-op raids, events, tournaments, PvP lane battles. These need a server or Roblox; a static website alone can only keep scores on one device. *(Decision: browser, Roblox, or both.)*
+
+---
+
+## Decisions log
+
+Record each decision here when it's made.
+
+| Date | Decision |
+|---|---|
+| | |
