@@ -12,6 +12,50 @@ The final World 1 board changed the layout below to a PvZ 2-style one: the lawn 
 
 The original spec follows for reference.
 
+## World 1 lane guard: `assets/world1-lane-guard.png`
+
+Used by roadmap step 1.5. The lane guard is this game's lawnmower: one sits at the left end of each of the 5 rows. The first time a villain reaches the end of a row, that row's guard zooms across the whole row to the right, knocking out every villain in it (bosses take heavy damage), then leaves the screen. Each row's guard works once per level.
+
+### The file
+
+- **One PNG with a transparent background.** No background colour, no ground, no shadow (the game draws the shadow).
+- **Size: 64 x 56 pixels**, drawn at that size: one art pixel = one image pixel. This matches the hero sprites (`js/hero-art.js`: 96 x 110, 1:1 pixel art), which the game shows at full size in World 1. Don't upscale it.
+- **One guard,** shown once. The game reuses it for all 5 rows.
+- Leave about 2 transparent pixels around the edges so the outline isn't cut off.
+
+### What it shows
+
+- **Something from World 1 that can drive or fly across a row,** in the same chibi pixel-art style, palette and dark outline as the heroes and the board. Suggestion: a small white hover-scooter or hover-drone that matches the white dome house (white body, round blue window or headlight, small blue thruster glow). No logos, no text.
+- **Facing right** (it drives toward the villains), seen from the same high 3/4 camera as the characters: you see a bit of its top and its front-right side.
+- **Bottom of the art = where it touches the ground.** The game stands it on the row's ground line, like the heroes' feet.
+- Roughly half a tile tall: a row is about 103 game pixels tall, and heroes stand about 100.
+
+### Where the game puts it (World 1, game pixels)
+
+- Parked just left of the lawn, its right edge at the lawn's left edge (x 219), so roughly x 155 to 219.
+- Standing on each row's ground line: y about 284, 387, 492, 596 and 690 for rows 1 to 5.
+- It draws in front of the dome house, like PvZ's mowers in front of the house.
+
+### Optional extra
+
+- `assets/world1-lane-guard-go.png`: the same guard, same size, with its engines on (brighter thruster glow, speed lines behind it). The game shows this one while it zooms across. Without it, the game uses the parked sprite for both.
+
+### Prompt for ChatGPT
+
+```
+Make a single pixel-art game sprite with a TRANSPARENT background, 64 x 56 pixels.
+
+What it is: a small white hover-scooter (or hover-drone) used as a lane guard in a lane-defense game set on a colorful alien planet. White rounded body, a round blue window or headlight, a small blue thruster glow at the back. It matches a white alien dome house with round blue windows.
+
+Style: chibi pixel art, crisp 1-pixel art pixels (no blur, no anti-aliasing, no gradients), dark purple-black outline around the whole sprite, vibrant palette with teal, blue, white and orange accents. Seen from a high 3/4 camera angle: you see a bit of its top and its front-right side. Facing RIGHT.
+
+Rules: transparent background (no background color, no ground, no shadow), the sprite centered with about 2 empty pixels around it, its bottom edge is where it touches the ground. No text, no logos, no characters riding it.
+```
+
+If ChatGPT gives you a solid background instead of a transparent one, ask it again for a transparent PNG; the game needs the transparency, and Claude won't edit the image to remove a background.
+
+---
+
 ## World 1 board: `assets/world1-board.png` (original spec)
 
 Used by roadmap step 1.3. The current `assets/alien-board.png` stays untouched, so save this as a **new file**.
