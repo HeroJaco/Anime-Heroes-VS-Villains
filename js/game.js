@@ -83,6 +83,13 @@ const FOES={
   blob:{n:'Goo Blob',hp:110,spd:26,dmg:20,tier:'grunt',weak:'fire',look:{skin:'#9be86b',style:'none',eye:'#1b1426',outfit:'#6bc24f',noLegs:1}},
   crawler:{n:'Star Raider',hp:300,spd:15,dmg:40,tier:'grunt',weak:'ice',look:{skin:'#b48cff',style:'none',face:'four',eye:'#ffd54a',horns:1,hornC:'#e7d6ff',outfit:'#4b2f8a',accent:'#7dff9a',pants:'#2a1f4a',item:'ray'}},
   hulk:{n:'Crag Hulk',hp:850,spd:10,dmg:50,tier:'heavy',weak:'curse',look:{skin:'#5fa38f',style:'none',eye:'#ff4f6d',outfit:'#7b8794',accent:'#ffd54a',pants:'#4b5663',item:'club'}},
+  // Step 2.10 types. Stand-ins until the owner's art arrives: `art` names the villain whose sprite they borrow,
+  // unchanged. armor = extra health that soaks every hit first, then breaks off. shield = held in front: soaks
+  // straight hits (shots, beams, punches) but not lobs, bombs, burns, lightning jumps or special moves.
+  trooper:{n:'Visor Trooper',art:'crawler',hp:300,armor:370,spd:15,dmg:40,tier:'grunt',kind:'Armor',weak:'lightning'},
+  elite:{n:'Elite Trooper',art:'crawler',hp:300,armor:1100,spd:15,dmg:40,tier:'grunt',kind:'Heavy armor',weak:'lightning'},
+  scout:{n:'Speed Scout',art:'blob',hp:190,spd:44,dmg:20,tier:'grunt',kind:'Fast',weak:'ice'},
+  shield:{n:'Shield Trooper',art:'crawler',hp:300,shield:800,spd:13,dmg:40,tier:'grunt',kind:'Shield',weak:'fire'},
   zorvax:{n:'Overmind Zorvax',hp:9000,spd:5,dmg:300,tier:'boss',weak:'fire',look:{skin:'#7a5cff',hair:'#2a1f4a',style:'long',face:'four',eye:'#ffd54a',horns:1,hornC:'#e7d6ff',outfit:'#2a1f4a',accent:'#7dff9a',pants:'#1a1330',item:'staff'}},
 };
 /* Worlds and their levels, as data (step 2.4).
@@ -99,15 +106,15 @@ const WORLDS=[
       {hp:1.15,unlock:'bakuha',waves:[
         {blob:3,crawler:2},{blob:4,crawler:3},{blob:4,crawler:3,hulk:2},{blob:4,crawler:4,hulk:3},{blob:6,crawler:6,hulk:8}]},
       {hp:1.3,unlock:'akane',waves:[
-        {blob:3,crawler:3},{blob:4,crawler:3,hulk:1},{blob:4,crawler:3,hulk:3},{blob:4,crawler:4,hulk:4},{blob:4,crawler:4,hulk:6},{blob:6,crawler:6,hulk:12}]},
+        {blob:3,crawler:3},{blob:4,crawler:3,hulk:1},{blob:4,crawler:2,trooper:1,hulk:3},{blob:4,crawler:3,trooper:1,hulk:4},{blob:4,crawler:3,trooper:1,hulk:6},{blob:6,crawler:4,trooper:2,hulk:12}]},
       {hp:1.4,unlock:'rook',waves:[
-        {blob:4,crawler:2},{blob:4,crawler:3,hulk:1},{blob:4,crawler:4,hulk:2},{blob:4,crawler:4,hulk:4},{blob:5,crawler:4,hulk:5},{blob:8,crawler:7,hulk:10}]},
+        {blob:4,crawler:2},{blob:3,scout:1,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2},{blob:3,scout:1,crawler:3,trooper:1,hulk:4},{blob:4,scout:1,crawler:3,trooper:1,hulk:5},{blob:6,scout:2,crawler:5,trooper:2,hulk:10}]},
       {hp:1.5,unlock:'gus',waves:[
-        {blob:4,crawler:3},{blob:4,crawler:3,hulk:2},{blob:4,crawler:4,hulk:3},{blob:4,crawler:4,hulk:4},{blob:5,crawler:4,hulk:5},{blob:5,crawler:5,hulk:6},{blob:8,crawler:8,hulk:11}]},
+        {blob:4,crawler:3},{blob:3,scout:1,crawler:3,hulk:2},{blob:3,scout:1,crawler:3,shield:1,hulk:3},{blob:3,scout:1,crawler:3,trooper:1,hulk:4},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:5},{blob:4,scout:1,crawler:3,trooper:1,shield:1,hulk:6},{blob:6,scout:2,crawler:4,trooper:2,shield:2,hulk:11}]},
       {hp:1.6,unlock:'mae',waves:[
-        {blob:4,crawler:3,hulk:1},{blob:4,crawler:4,hulk:2},{blob:5,crawler:4,hulk:3},{blob:5,crawler:4,hulk:5},{blob:5,crawler:5,hulk:6},{blob:5,crawler:5,hulk:7},{blob:8,crawler:8,hulk:12}]},
+        {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2},{blob:4,scout:1,crawler:2,shield:1,elite:1,hulk:3},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:5},{blob:4,scout:1,crawler:2,trooper:1,elite:1,hulk:6},{blob:4,scout:1,crawler:2,trooper:1,shield:1,elite:1,hulk:7},{blob:6,scout:2,crawler:3,trooper:2,shield:2,elite:1,hulk:12}]},
       {hp:1.6,boss:1,waves:[
-        {blob:4,crawler:3,hulk:1},{blob:4,crawler:4,hulk:2},{blob:5,crawler:4,hulk:4},{blob:5,crawler:5,hulk:5},{blob:5,crawler:5,hulk:6},{blob:6,crawler:5,hulk:7},{blob:8,crawler:8,hulk:12}]},
+        {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:4},{blob:4,scout:1,crawler:3,elite:1,shield:1,hulk:5},{blob:4,scout:1,crawler:3,trooper:1,elite:1,hulk:6},{blob:4,scout:2,crawler:2,trooper:1,shield:1,elite:1,hulk:7},{blob:6,scout:2,crawler:4,trooper:2,shield:2,elite:1,hulk:12}]},
     ]},
   // World 2 will be Marineford (One Piece). It has no levels or art yet, so it shows locked, then "coming soon".
   {id:2,n:'Marineford',sub:'The great war at the navy fortress.',soon:1,foes:[],levels:[]},
@@ -137,7 +144,8 @@ for(const id in CUSTOM_HERO_PNG){
   const canvas=document.createElement('canvas');canvas.width=96;canvas.height=110;SPR[id]=canvas;
   const img=new Image();img.onload=()=>{const g=canvas.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,96,110);g.drawImage(img,0,0,96,110)};img.src=data;
 }
-for(const id in FOES){FSPR[id]=sprite(FOES[id].look,FOES[id].boss?7:4,true)}
+for(const id in FOES)if(!FOES[id].art)FSPR[id]=sprite(FOES[id].look,FOES[id].boss?7:4,true);
+for(const id in FOES)if(FOES[id].art)FSPR[id]=FSPR[FOES[id].art];   // stand-ins share the art, untouched
 
 /* ---------------- save ---------------- */
 const KEY='chibi-lane-save-v2';
@@ -431,16 +439,18 @@ function renderPlay(){
     <div class="lg-pick" id="lgPick" hidden></div>`;
   renderPreview();
 }
+// every villain that appears in a level, in order of first appearance, boss last
+function levelFoes(w,L){const W=WORLDS[w-1],lev=LEVEL(w,L),ids=[];lev.waves.forEach(v=>Object.keys(v).forEach(id=>{if(!ids.includes(id))ids.push(id)}));return lev.boss?[...ids,W.boss]:ids}
 function renderPreview(){
   const w=mapW,L=mapSel.L,W=WORLDS[w-1],lev=LEVEL(w,L),open=levelOpen(w,L),done=LG.prog[w]>=L,st=starsOf(w,L);
-  const foes=[...W.foes,...(lev.boss?[W.boss]:[])];
+  const foes=levelFoes(w,L);
   const u=lev.unlock,newHero=u&&!LG.own[u];
   const gems=winLoot(w,L).gems;
   $('#lgSide').innerHTML=`
     <h3>${w}-${L}${lev.boss?' Boss':''}</h3>
     <div class="lg-sub">${lev.boss?FOES[W.boss].n:'Level '+L} · ${lev.waves.length} waves</div>
     <div class="lg-h">Villains</div>
-    <div class="lg-foes">${foes.map(f=>{const wk=FOES[f].weak;return `<span class="lg-foe" title="${FOES[f].n}${wk?' · weak to '+EL_NAME[wk]:''}"><img src="${FSPR[f].toDataURL()}" alt="${FOES[f].n}" class="${FOES[f].tier}">${wk?`<i style="color:${ELEMENTS[wk].col}">${EL_NAME[wk]}</i>`:''}</span>`}).join('')}</div>
+    <div class="lg-foes">${foes.map(f=>{const wk=FOES[f].weak;return `<span class="lg-foe" title="${FOES[f].n}${FOES[f].kind?' · '+FOES[f].kind:''}${wk?' · weak to '+EL_NAME[wk]:''}"><img src="${FSPR[f].toDataURL()}" alt="${FOES[f].n}" class="${FOES[f].tier}">${FOES[f].kind?`<b class="lg-kind">${FOES[f].kind}</b>`:''}${wk?`<i style="color:${ELEMENTS[wk].col}">${EL_NAME[wk]}</i>`:''}</span>`}).join('')}</div>
     <div class="lg-weak">Coloured words: what each villain is weak to.</div>
     <div class="lg-h">Stars <span class="lg-st">${starText(st)}</span></div>
     <ul class="lg-rule">${STAR_RULE.map((r,i)=>`<li class="${st>i?'got':''}">★ ${r}</li>`).join('')}</ul>
@@ -459,7 +469,7 @@ function renderPick(){
   const box=$('#lgPick');if(!box)return;
   box.hidden=!picking;if(!picking){box.innerHTML='';return}
   const w=mapW,L=mapSel.L,W=WORLDS[w-1],lev=LEVEL(w,L);
-  const foes=[...W.foes,...(lev.boss?[W.boss]:[])];
+  const foes=levelFoes(w,L);
   const counters=id=>{const el=HEROES[id].element;return el?foes.filter(f=>FOES[f].weak===el).map(f=>FOES[f].n):[]};
   const owned=Object.keys(HEROES).filter(id=>LG.own[id]),slots=[0,1,2,3,4,5].map(i=>LG.load[i]);
   const tile=(id,inTeam)=>{const d=HEROES[id],c=counters(id),el=d.element;
@@ -682,23 +692,38 @@ function applyElement(f,el,dmg,chained){
 }
 function spawnFoe(q){
   const d=FOES[q.id],m=WORLDS[B.w-1].hpm*LEVEL(B.w,B.L).hp;
-  const f={id:q.id,r:q.r,u:q.u??COLS+1.7,hp:Math.round(d.hp*m),max:Math.round(d.hp*m),spd:d.spd/T,dmg:d.dmg,atk:0,slow:0,chill:0,frz:0,frzCd:0,burn:0,bdps:0,btick:.5,stun:0,curse:0,boss:!!d.boss,sk:6,hit:0};
+  const f={id:q.id,r:q.r,u:q.u??COLS+1.7,hp:Math.round(d.hp*m),max:Math.round(d.hp*m),spd:d.spd/T,dmg:d.dmg,atk:0,slow:0,chill:0,frz:0,frzCd:0,burn:0,bdps:0,btick:.5,stun:0,curse:0,boss:!!d.boss,sk:6,hit:0,
+    arm:Math.round((d.armor||0)*m),armMax:Math.round((d.armor||0)*m),shd:Math.round((d.shield||0)*m),shdMax:Math.round((d.shield||0)*m)};
   B.foes.push(f);
   if(f.boss){banner(d.n.toUpperCase()+' DESCENDS','Defeat the boss to win',2.8,'#e8453c');B.tint=1.2;quake(.6,8)}
 }
 // el: the element of the hit (by default the element of src, the hero that hit); chained: a lightning jump
-function hurt(f,dmg,src,col,el,chained){
+// open: the hit goes round shields (special moves)
+function hurt(f,dmg,src,col,el,chained,open){
   const crit=src&&src.crit&&Math.random()<src.crit;if(crit)dmg*=2.5;
   el=el||(src&&src.id&&HEROES[src.id]&&HEROES[src.id].element)||null;
   const weak=el&&FOES[f.id].weak===el;
   if(weak)dmg*=WEAK;
   if(f.curse>0)dmg*=ELEMENTS.curse.amp;
-  f.hp-=dmg;f.hit=.12;
+  const att=src&&src.id&&HEROES[src.id]?HEROES[src.id].attack:null;
+  if(f.shd>0&&!open&&['shoot','beam','brawl'].includes(att)){   // straight hits land on the shield
+    const a=Math.min(f.shd,dmg);f.shd-=a;f.hp-=dmg-a;
+    if(f.shd<=0)breakOff(f,'SHIELD BROKE!');
+  }else if(f.arm>0){                                              // armor soaks any hit first
+    const a=Math.min(f.arm,dmg);f.arm-=a;f.hp-=dmg-a;
+    if(f.arm<=0)breakOff(f,'ARMOR OFF!');
+  }else f.hp-=dmg;
+  f.hit=.12;
   const x=ux(f.r,f.u),big=crit||weak||dmg>=200;
   fx({type:'dmg',x,y:RG[f.r].top-(f.boss?60:10),s:fmtNum(dmg)+(crit||weak?'!':''),col:crit?'#ffc93c':weak?ELEMENTS[el].col:col||'#fff',
       sz:big?34:col?20:26,t:.9,max:.9});
   if(big||dmg>=150)fx({type:'flash',x,y:FOOT(f.r,x)-CHEST*unitScale(f.r,1),t:.18,max:.18,big:dmg>=400});
   if(el)applyElement(f,el,dmg,chained);
+}
+function breakOff(f,msg){
+  const x=ux(f.r,f.u);
+  fx({type:'txt',x,y:RG[f.r].top-40,s:msg,col:'#d8e2ec'});
+  fx({type:'flash',x,y:FOOT(f.r,x)-CHEST*unitScale(f.r,1)*1.4,t:.22,max:.22,big:true});
 }
 function place(r,c){
   const id=B.pick,d=HEROES[id];if(B.heroes.some(h=>h.r===r&&h.c===c))return;
@@ -969,7 +994,7 @@ function update(dt) {
         moveBanner(h);
         shout(h,(d.move||'Special').toUpperCase()+'!',MOVE_COL[d.element||'none']);
         quake(.25,4);
-        B.foes.forEach(f=>hurt(f,h.dmg*3,h));
+        B.foes.forEach(f=>hurt(f,h.dmg*3,h,null,null,false,true));   // goes round shields
       }
     }
 
@@ -1369,8 +1394,13 @@ function drawScene() {
 
       drawStatus(f,x,spr,bob);
 
-      if(!f.boss)
+      if(!f.boss){
         hpbar(x-24*s,yTop-8,48*s,f.hp/f.max,'#e8453c');
+        // armor (grey) or shield (steel blue) bar above the health bar, with its icon on the left
+        const gear=f.shd>0?['shield',f.shd/f.shdMax,'#7fa6d6']:f.arm>0?['armor',f.arm/f.armMax,'#c9d3dd']:null;
+        if(gear){hpbar(x-24*s,yTop-20,48*s,gear[1],gear[2]);const ip=Math.max(2,Math.round(1.6*s));
+          pixIcon(gear[0],x-24*s-7*ip-6,yTop-21-ip,ip,ICON_COL[gear[0]][0],ICON_COL[gear[0]][1])}
+      }
     }
   }
 
@@ -1547,8 +1577,10 @@ const ICONS={   // 7x7 pixel icons: 1 = main colour, 2 = light colour
   fire:['0001000','0011000','0012100','0112210','1122211','1222221','0112210'],
   lightning:['0001110','0011100','0111000','1222210','0011100','0111000','0110000'],
   curse:['0111110','1111111','1001001','1111111','0111110','0101010','0000000'],
+  armor:['0011100','0111110','1122211','1111111','1100011','1100011','0000000'],
+  shield:['1111111','1222221','1211121','1211121','0121210','0012100','0001000'],
 };
-const ICON_COL={ice:['#5fa8e8','#e6f7ff'],fire:['#e8453c','#ffe066'],lightning:['#ffb020','#fff3a0'],curse:['#8a3cc8','#e7c8ff']};
+const ICON_COL={ice:['#5fa8e8','#e6f7ff'],fire:['#e8453c','#ffe066'],lightning:['#ffb020','#fff3a0'],curse:['#8a3cc8','#e7c8ff'],armor:['#8b97a5','#e6edf3'],shield:['#4a6fa5','#cfe0f5']};
 function pixIcon(name,x,y,px,c1,c2){
   ICONS[name].forEach((row,j)=>[...row].forEach((v,i)=>{if(v!=='0'){ctx.fillStyle=v==='1'?c1:c2;ctx.fillRect(Math.round(x+i*px),Math.round(y+j*px),px,px)}}));
 }
@@ -1599,7 +1631,7 @@ function drawStatus(f,x,spr,bob){
     icons.push('lightning');
   }
   // icons over the head, left of centre so they clear the health bar text
-  icons.forEach((n,i)=>{const ip=Math.max(3,Math.round(2.4*s));pixIcon(n,x-24*s+i*(8*ip+2),top-12-7*ip,ip,ICON_COL[n][0],ICON_COL[n][1])});
+  icons.forEach((n,i)=>{const ip=Math.max(3,Math.round(2.4*s));pixIcon(n,x-24*s+i*(8*ip+2),top-12-7*ip-(f.shd>0||f.arm>0?12:0),ip,ICON_COL[n][0],ICON_COL[n][1])});
 }
 function shadow(x,r,foe){
   const s=unitScale(r,foe);

@@ -328,6 +328,52 @@ Put the 6 files in `assets/heroes/` and tell me. I'll embed them, add the heroes
 
 ---
 
+## World 1 villain types: roadmap step 2.10
+
+The game already has these four villain types working, borrowing current sprites as stand-ins. Your art replaces the stand-ins. Like the heroes, they are **original characters inspired by Dragon Ball** (space soldiers of an alien tyrant's army), not real characters.
+
+### The files
+
+| File | Villain | Size |
+|---|---|---|
+| `assets/villains/visor-trooper.png` | Visor Trooper, with armor | 96 x 110 |
+| `assets/villains/visor-trooper-bare.png` | Visor Trooper, armor broken off | 96 x 110 |
+| `assets/villains/elite-trooper.png` | Elite Trooper, with heavy armor | 96 x 110 |
+| `assets/villains/elite-trooper-bare.png` | Elite Trooper, armor broken off | 96 x 110 |
+| `assets/villains/speed-scout.png` | Speed Scout | 96 x 110 |
+| `assets/villains/shield-trooper.png` | Shield Trooper, with shield | 96 x 110 |
+| `assets/villains/shield-trooper-bare.png` | Shield Trooper, shield broken | 96 x 110 |
+
+Each **"-bare"** file must be the same character in the same pose and position, only without the armor or shield, so the swap looks like the piece breaking off.
+
+### Format
+
+- **96 x 110 pixels**, PNG, **transparent background**, no shadow, ground or text.
+- Full-body chibi, **facing left** (toward the heroes), feet on the bottom edge, centred. Same thick outline and flat pixel shading as the heroes.
+
+### What each one shows
+
+1. **Visor Trooper:** a small alien foot soldier with a **one-eye visor over the left eye** (a glowing green lens), and **light shoulder-pad armor and a chest plate** in white with a brown trim, over a dark bodysuit. Bare: same soldier in just the bodysuit, visor kept.
+2. **Elite Trooper:** a bigger, meaner trooper in **thick full armor**: large shoulder plates, a heavy chest plate and a **horned helmet**, purple and white. Bare: same trooper without the armor and helmet.
+3. **Speed Scout:** a thin, long-legged alien in a **light grey runner's bodysuit with a scarf flapping behind**, leaning forward mid-sprint, small visor.
+4. **Shield Trooper:** a stocky soldier holding up a **big round energy shield** (glowing blue rim) in front of the body. Bare: same soldier holding only the shield's broken handle.
+
+### Prompt for ChatGPT (one villain per chat)
+
+```
+Pixel art game sprite, 96 x 110 pixels, transparent background.
+One chibi anime villain, full body, standing, facing LEFT, feet touching the bottom edge, centred.
+Big head (about one third of the height), thick dark outline, flat pixel shading, bright saturated colours,
+no anti-aliasing, no shadow, no ground, no text, no border.
+An ORIGINAL alien space soldier inspired by 90s martial-arts anime. Do not copy any existing character.
+Match the style of the attached sprite exactly (same scale, outline and shading).
+Villain: <paste that villain's line from "What each one shows">
+```
+
+For each **-bare** file, start a new message in the same chat: "Same character, same pose and position, but without the armor (or shield)."
+
+---
+
 ## Money: yen bundle `assets/Pixel Yen Money Stack Icon.png` (current)
 
 A bundle of Japanese yen: pale gold bills, thick brown outline, a big brown "¥", a white paper band around the middle, high 3/4 view, transparent background. The game draws it at 52 / 62 / 78 game pixels wide (small / normal / big) and also uses it for World 2's counter and card prices. In-game text says "yen". Earlier money art (the green cash stack, then the Ki Orb) was removed by the owner; the Ki Orb spec below is kept for reference.

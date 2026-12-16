@@ -300,3 +300,5 @@ body:has(#v-play.on){overflow:hidden}
 .pk-good{line-height:1.3;font:1cqw Silkscreen,monospace;color:#3fd0b6;text-align:center}
 .lg-back.skinned{min-width:0;min-height:0;height:3.6cqw;font-size:1.4cqw;padding-inline:2.4cqw}
 .lg-play:disabled{opacity:.5;cursor:not-allowed}
+.lg-kind{font:normal .7cqw Silkscreen,monospace;color:#d8e2ec;text-shadow:.08cqw .08cqw 0 #000}
+.lg-foes{flex-wrap:wrap;row-gap:.5cqw}
