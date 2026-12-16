@@ -100,6 +100,11 @@ const FOES={
   burrower:{n:'Burrow Trooper',art:'crawler',hp:300,spd:15,dmg:40,tier:'grunt',kind:'Digger',weak:'fire',dig:1},
   medic:{n:'Field Medic',art:'crawler',hp:260,spd:13,dmg:20,tier:'grunt',kind:'Healer',weak:'curse',heal:1},
   captain:{n:'Squad Captain',art:'hulk',hp:700,spd:10,dmg:50,tier:'heavy',kind:'Rallies allies',weak:'ice',rally:1},
+  // Step 2.13 heavies (stand-ins: the Crag Hulk's sprite, unchanged, drawn bigger). smash = instead of biting,
+  // winds up for `wind` s, then smashes the hero in front for `hit` damage every `every` s, shaking the screen.
+  // regen = heals this share of its health per second after 3 s without being hit.
+  brute:{n:'Tailed Brute',art:'hulk',hp:1800,spd:12,dmg:0,tier:'heavy',kind:'Smasher',weak:'ice',size:1.15,smash:{hit:700,every:2.6,wind:.7}},
+  glutton:{n:'Bubble Glutton',art:'hulk',hp:3200,spd:7,dmg:0,tier:'heavy',kind:'Smasher, regrows',weak:'fire',size:1.3,smash:{hit:2000,every:3.6,wind:.9},regen:.02},
   zorvax:{n:'Overmind Zorvax',hp:9000,spd:5,dmg:300,tier:'boss',weak:'fire',look:{skin:'#7a5cff',hair:'#2a1f4a',style:'long',face:'four',eye:'#ffd54a',horns:1,hornC:'#e7d6ff',outfit:'#2a1f4a',accent:'#7dff9a',pants:'#1a1330',item:'staff'}},
 };
 /* Worlds and their levels, as data (step 2.4).
@@ -122,9 +127,9 @@ const WORLDS=[
       {hp:1.5,unlock:'gus',waves:[
         {blob:4,crawler:3},{blob:3,scout:1,crawler:3,hulk:2},{blob:3,scout:1,crawler:3,shield:1,hulk:3,drone:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:4,burrower:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:5},{blob:4,scout:1,crawler:3,trooper:1,shield:1,hulk:6,drone:1,burrower:1},{blob:6,scout:2,crawler:4,trooper:2,shield:2,hulk:11,drone:2,burrower:2}]},
       {hp:1.6,unlock:'mae',waves:[
-        {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2},{blob:4,scout:1,crawler:2,shield:1,elite:1,hulk:3,medic:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:5,drone:1,burrower:1},{blob:4,scout:1,crawler:2,trooper:1,elite:1,hulk:6,medic:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,elite:1,hulk:7,drone:1,burrower:1,medic:1},{blob:6,scout:2,crawler:3,trooper:2,shield:2,elite:1,hulk:12,drone:2,burrower:2,medic:2}]},
+        {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2},{blob:4,scout:1,crawler:2,shield:1,elite:1,hulk:3,medic:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:5,drone:1,burrower:1},{blob:4,scout:1,crawler:2,trooper:1,elite:1,hulk:6,medic:1,brute:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,elite:1,hulk:7,drone:1,burrower:1,medic:1},{blob:6,scout:2,crawler:3,trooper:2,shield:2,elite:1,hulk:12,drone:2,burrower:2,medic:2,brute:2}]},
       {hp:1.6,boss:1,waves:[
-        {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2,drone:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:4,burrower:1},{blob:4,scout:1,crawler:3,elite:1,shield:1,hulk:5,medic:1,captain:1},{blob:4,scout:1,crawler:3,trooper:1,elite:1,hulk:6,drone:1,burrower:1},{blob:4,scout:2,crawler:2,trooper:1,shield:1,elite:1,hulk:7,medic:1,captain:1},{blob:6,scout:2,crawler:4,trooper:2,shield:2,elite:1,hulk:12,drone:2,burrower:2,medic:2,captain:2}]},
+        {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2,drone:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:4,burrower:1,brute:1},{blob:4,scout:1,crawler:3,elite:1,shield:1,hulk:5,medic:1,captain:1},{blob:4,scout:1,crawler:3,trooper:1,elite:1,hulk:6,drone:1,burrower:1,brute:1,glutton:1},{blob:4,scout:2,crawler:2,trooper:1,shield:1,elite:1,hulk:7,medic:1,captain:1,brute:1},{blob:6,scout:2,crawler:4,trooper:2,shield:2,elite:1,hulk:12,drone:2,burrower:2,medic:2,captain:2,brute:2,glutton:2}]},
     ]},
   // World 2 will be Marineford (One Piece). It has no levels or art yet, so it shows locked, then "coming soon".
   {id:2,n:'Marineford',sub:'The great war at the navy fortress.',soon:1,foes:[],levels:[]},
@@ -204,7 +209,7 @@ const WORLD_GRID={1:GRID_W1};
    villains are a bit taller, poking into the row above like PvZ zombies. */
 const UNIT_SCALES={1:{hero:1.0,foe:1.25}};
 let UNIT=UNIT_SCALES[1];
-const unitScale=(r,foe)=>RG[r].s*(foe?UNIT.foe:UNIT.hero);
+const unitScale=(r,foe)=>RG[r].s*(foe?UNIT.foe*(+foe||1):UNIT.hero);   // foe may be a size, e.g. 1.3 for a bigger heavy
 const CHEST=40; // sprite pixels from the feet up to where shots fly
 const FOOT_POS=.3;
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -704,8 +709,9 @@ function applyElement(f,el,dmg,chained){
 function spawnFoe(q){
   const d=FOES[q.id],m=WORLDS[B.w-1].hpm*LEVEL(B.w,B.L).hp;
   const f={id:q.id,r:q.r,u:q.u??COLS+1.7,hp:Math.round(d.hp*m),max:Math.round(d.hp*m),spd:d.spd/T,dmg:d.dmg,atk:0,slow:0,chill:0,frz:0,frzCd:0,burn:0,bdps:0,btick:.5,stun:0,curse:0,boss:!!d.boss,sk:6,hit:0,
-    fly:!!d.fly,dig:d.dig?1:0,dir:-1,rage:0,hcd:d.heal?2:0,dust:0,
+    fly:!!d.fly,dig:d.dig?1:0,size:d.size||1,wind:0,since:9,dir:-1,rage:0,hcd:d.heal?2:0,dust:0,
     arm:Math.round((d.armor||0)*m),armMax:Math.round((d.armor||0)*m),shd:Math.round((d.shield||0)*m),shdMax:Math.round((d.shield||0)*m)};
+  if(d.smash)f.atk=d.smash.wind;
   B.foes.push(f);
   if(f.boss){banner(d.n.toUpperCase()+' DESCENDS','Defeat the boss to win',2.8,'#e8453c');B.tint=1.2;quake(.6,8)}
 }
@@ -726,7 +732,7 @@ function hurt(f,dmg,src,col,el,chained,open){
     const a=Math.min(f.arm,dmg);f.arm-=a;f.hp-=dmg-a;
     if(f.arm<=0)breakOff(f,'ARMOR OFF!');
   }else f.hp-=dmg;
-  f.hit=.12;
+  f.hit=.12;f.since=0;
   const x=ux(f.r,f.u),big=crit||weak||dmg>=200;
   fx({type:'dmg',x,y:RG[f.r].top-(f.boss?60:10),s:fmtNum(dmg)+(crit||weak?'!':''),col:crit?'#ffc93c':weak?ELEMENTS[el].col:col||'#fff',
       sz:big?34:col?20:26,t:.9,max:.9});
@@ -1109,7 +1115,8 @@ function update(dt) {
       if(f.btick<=0){f.btick=.5;hurt(f,f.bdps*.5,null,ELEMENTS.fire.col)}
     }
 
-    f.rage-=dt;
+    f.rage-=dt;f.slam=Math.max(0,(f.slam||0)-dt);f.since+=dt;
+    if(FOES[f.id].regen&&f.since>3&&f.hp<f.max&&!(f.burn>0))f.hp=Math.min(f.max,f.hp+f.max*FOES[f.id].regen*dt);   // regrows when left alone
     if(f.dig){   // underground: move fast, kick up dust, pop up near the left end
       f.u-=FOES[f.id].spd*2.6/T*dt;f.dust-=dt;
       if(f.dust<=0){f.dust=.22;const x=ux(f.r,f.u);fx({type:'dust',x,y:FOOT(f.r,x),t:.5,max:.5})}
@@ -1136,6 +1143,16 @@ function update(dt) {
 
     if(f.frz>0||f.stun>0) {
       // frozen or stunned: no moving, no biting
+    } else if(blk&&FOES[f.id].smash) {   // heavy: wind up, then smash the hero in front
+      const S=FOES[f.id].smash;
+      f.atk-=dt;f.wind=f.atk<=S.wind?1-f.atk/S.wind:0;
+      if(f.atk<=0){
+        f.atk=S.every;f.wind=0;f.slam=.25;
+        blk.hp-=S.hit;
+        const hx=tileCenterX(blk.r,blk.c);
+        fx({type:'boom',x:hx,y:RG[blk.r].yc,t:.45,max:.45,small:1});
+        fx({type:'txt',x:hx,y:RG[blk.r].top-10,s:'SMASH!',col:'#ff8a3c'});quake(.25,5);
+      }
     } else if(blk) {
       f.atk-=dt;
       if(f.atk<=0) {
@@ -1145,6 +1162,7 @@ function update(dt) {
           knockBack(f);   // a wind wall shoves its biter back
       }
     } else {
+      f.wind=0;   // walking: no wind-up
       f.u+=f.dir*f.spd*(f.slow>0?ELEMENTS.ice.slowBy:1)*(f.rage>0?1.35:1)*dt;
       if(f.dir>0&&f.u>=COLS-.5)f.dir=-1;   // a digger that reaches the far end turns back
     }
@@ -1429,16 +1447,19 @@ function drawScene() {
       // frozen villains stand still; flyers hover about half a tile up, their shadow stays on the ground
       const bob=(f.frz>0?0:Math.round(Math.sin(B.t*6+f.u*3)*2))-(f.fly?Math.round((RG[f.r].bot-RG[f.r].top)*.55):0);
       shadow(x,f.r,1);
-      const jig=f.hit>0?{dx:Math.round(3*f.hit/.12+Math.sin(f.hit*90)*2),rot:.04*f.hit/.12}:null;
-      drawUnit(spr,f.r,x,bob,1,jig);
+      let jig=f.hit>0?{dx:Math.round(3*f.hit/.12+Math.sin(f.hit*90)*2),rot:.04*f.hit/.12}:null;
+      if(f.wind>0||f.slam>0){   // heavy: lean back while winding up, then slam forward
+        jig=jig||{};jig.rot=(jig.rot||0)+.14*f.wind-.2*(f.slam/.25);jig.dx=(jig.dx||0)+6*f.wind-10*(f.slam/.25);
+      }
+      drawUnit(spr,f.r,x,bob,f.size,jig);
 
-      const s=unitScale(f.r,1),hh=spr.height*s;
-      const yTop=unitTop(spr,f.r,x,1)+bob;
+      const s=unitScale(f.r,f.size),hh=spr.height*s;
+      const yTop=unitTop(spr,f.r,x,f.size)+bob;
 
       if(f.hit>0) {
         ctx.globalCompositeOperation='lighter';
         ctx.globalAlpha=.5;
-        drawUnit(spr,f.r,x,bob,1,jig);
+        drawUnit(spr,f.r,x,bob,f.size,jig);
         ctx.globalAlpha=1;
         ctx.globalCompositeOperation='source-over';
       }
@@ -1638,7 +1659,7 @@ function pixIcon(name,x,y,px,c1,c2){
 }
 function drawStatus(f,x,spr,bob){
   if(!(f.slow>0||f.frz>0||f.burn>0||f.stun>0||f.curse>0||f.rage>0))return;
-  const b=bounds(spr),s=unitScale(f.r,1),w=(b.x1+1-b.x0)*s,feet=FOOT(f.r,x),top=unitTop(spr,f.r,x,1)+bob;
+  const b=bounds(spr),s=unitScale(f.r,f.size||1),w=(b.x1+1-b.x0)*s,feet=FOOT(f.r,x),top=unitTop(spr,f.r,x,f.size||1)+bob;
   const P=Math.max(2,Math.round(2*s)),t=B.t,ice=ELEMENTS.ice.col,fire=ELEMENTS.fire.col;
   const px=(cx,cy,c,n=1)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(cx),Math.round(cy),P*n,P*n)};
   const icons=[];

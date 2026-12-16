@@ -341,7 +341,7 @@ A summon-side Epic hero (World 1 banner) who waits in a counter stance and one-s
 
 ## World 1 villain types: roadmap step 2.10
 
-The game already has these villain types working (four from step 2.10, four from 2.11), borrowing current sprites as stand-ins. Your art replaces the stand-ins. Like the heroes, they are **original characters inspired by Dragon Ball** (space soldiers of an alien tyrant's army), not real characters.
+The game already has these villain types working (four from step 2.10, four from 2.11, two heavies from 2.13), borrowing current sprites as stand-ins. Your art replaces the stand-ins. Like the heroes, they are **original characters inspired by Dragon Ball** (space soldiers of an alien tyrant's army), not real characters.
 
 ### The files
 
@@ -358,6 +358,8 @@ The game already has these villain types working (four from step 2.10, four from
 | `assets/villains/burrow-trooper.png` | Burrow Trooper (step 2.11) | 96 x 110 |
 | `assets/villains/field-medic.png` | Field Medic (step 2.11) | 96 x 110 |
 | `assets/villains/squad-captain.png` | Squad Captain (step 2.11) | 96 x 110 |
+| `assets/villains/tailed-brute.png` | Tailed Brute (step 2.13) | 96 x 110 |
+| `assets/villains/bubble-glutton.png` | Bubble Glutton (step 2.13) | 96 x 110 |
 
 Each **"-bare"** file must be the same character in the same pose and position, only without the armor or shield, so the swap looks like the piece breaking off.
 
@@ -376,6 +378,8 @@ Each **"-bare"** file must be the same character in the same pose and position, 
 6. **Burrow Trooper:** a stocky soldier with a **drill helmet** and big digging claws, dirt on the boots.
 7. **Field Medic:** a soldier in a **white and green coat** with a red-cross-style emblem (an original symbol, not the real Red Cross), holding a glowing green healing device.
 8. **Squad Captain:** a big, broad officer with a **long cape, shoulder spikes and a scouter-style visor**, pointing forward, giving orders. Draw him about as big as the Crag Hulk (the game can scale him).
+9. **Tailed Brute:** a huge, muscular warrior with **very long spiky black hair down to the knees**, a furry brown tail wrapped round the waist, dark armor with big shoulder plates, fists raised to smash. Draw him filling most of the image (the game draws heavies bigger).
+10. **Bubble Glutton:** a round, **pink, rubbery giant** with a small head tentacle, a big grin, a purple vest and white baggy pants with a gold belt, arms up ready to body-slam. Fill most of the image.
 
 ### Prompt for ChatGPT (one villain per chat)
 
