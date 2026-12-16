@@ -6,7 +6,13 @@ All coordinates are in **game pixels**: the battle canvas is **1280 x 720**, wit
 
 ---
 
-## World 1 board: `assets/world1-board.png`
+## Current layout (use this for new worlds)
+
+The final World 1 board changed the layout below to a PvZ 2-style one: the lawn fills most of the screen (about y 203 to 708 in game pixels) with nearly square tiles (about 105 x 103), and the six hero cards sit in a **column on the left**. The exact measured positions are in `js/game.js` (`GRID_W1` and `HUD_ART`). New worlds should copy that board's layout: same lawn area, same frames in the same places.
+
+The original spec follows for reference.
+
+## World 1 board: `assets/world1-board.png` (original spec)
 
 Used by roadmap step 1.3. The current `assets/alien-board.png` stays untouched, so save this as a **new file**.
 
