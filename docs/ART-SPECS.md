@@ -12,6 +12,47 @@ The final World 1 board changed the layout below to a PvZ 2-style one: the lawn 
 
 The original spec follows for reference.
 
+## Money: Ki Orb `assets/ki-orb.png`
+
+Used by roadmap step 1.7 (Money feel). Instead of a plain coin, the game's money is a **Ki Orb**: a glowing ball of spirit energy. Energy orbs are shared by almost every action anime (ki, chakra, spirit, cursed energy), so one orb works in every world without belonging to any single show. It also behaves like PvZ's sun: it glows, drifts down from the sky, pops out of money-maker heroes, and flies to the counter when tapped.
+
+It is designed to match the counter icon already painted on the World 1 board: a gold-orange octagon with a **swirl**. The orb has the same swirl inside, so a collected orb flying into the counter reads as the same thing. (The board itself does not change.)
+
+Not used on purpose: franchise-specific money (Zeni's crossed Z, One Piece's Berry sign, the star-marked Dragon Balls). Those belong to one show and would clash in other worlds.
+
+### The file
+
+- **One PNG with a transparent background**, square. Any size works (ChatGPT usually makes 1024 x 1024); the game draws it at about **36 x 36** game pixels for a normal orb, smaller (about 28) for a small one and bigger (about 48) for a big one.
+- The orb fills about 80% of the square; leave the rest for its aura and some empty space.
+- No shadow and no ground (the game adds the shadow).
+
+### What it shows
+
+- A round orb of golden-orange energy with a **white-hot center** and a **swirl / spiral** in it, like the counter icon.
+- A thin **pixel-art aura** around it: a ring of lighter yellow pixels with 3 or 4 small sparkle pixels, so it glows without any blur.
+- The same chunky pixel art, dark purple-black outline and palette as the heroes and the board.
+- Seen straight on (round, not tilted). No text, no numbers, no symbols or letters.
+
+### Optional extra (later)
+
+- `assets/ki-orb-big.png`: a larger, brighter orb with a stronger aura, for 50-value drops from upgraded money makers. Without it, the game draws the normal orb bigger.
+
+### Prompt for ChatGPT
+
+```
+Make a single pixel-art game item with a TRANSPARENT background, square image.
+
+What it is: a "Ki Orb", a glowing ball of anime spirit energy used as money in a lane-defense game. A round orb of golden-orange energy with a white-hot center and a bright swirl / spiral of energy inside it (like a spinning energy ball from an action anime). Around the orb, a thin glowing aura made of lighter yellow pixels, plus 3 or 4 small sparkle pixels.
+
+Style: chunky retro pixel art, crisp hard-edged pixels (no blur, no anti-aliasing, no soft gradients - shade with a few flat color steps), dark purple-black outline around the orb, vibrant palette: gold, orange, warm yellow, white highlights. It must look good tiny (about 36 x 36 pixels in game), so keep the shapes bold and simple.
+
+Rules: transparent background (no background color, no ground, no shadow), orb centered, seen straight on, the orb fills about 80% of the image. No text, no letters, no numbers, no symbols, no logos.
+```
+
+If the swirl gets lost when small, ask ChatGPT for "a bolder, simpler swirl with fewer, bigger pixels".
+
+---
+
 ## World 1 lane guard: `assets/world1-lane-guard.png`
 
 Used by roadmap step 1.5. The lane guard is this game's lawnmower: one sits at the left end of each of the 5 rows. The first time a villain reaches the end of a row, that row's guard zooms across the whole row to the right, knocking out every villain in it (bosses take heavy damage), then leaves the screen. Each row's guard works once per level.
