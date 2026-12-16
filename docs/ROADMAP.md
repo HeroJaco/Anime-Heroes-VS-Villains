@@ -36,7 +36,7 @@ What exists, so each step knows what it builds on:
 ## Phase 1: Foundation
 
 - [x] **1.1 Cleanup.** Fix the small bugs above; rename the page title and header to Anime Heroes vs Villains. No gameplay change.
-- [ ] **1.2 Board as data.** Replace the measured corner list with one board definition: 5 rows x 9 columns, straight rows, tiles slightly wider than tall, placed for a 3/4 view. Draw a light checkerboard lawn in code on top of the current art (hiding the old painted grid). Draw the HUD in code for every world instead of relying on painted frames. Both worlds playable on the new grid.
+- [x] **1.2 Board as data.** Replace the measured corner list with one board definition: 5 rows x 9 columns, straight rows, tiles slightly wider than tall, placed for a 3/4 view. Draw a light checkerboard lawn in code on top of the current art (hiding the old painted grid). Draw the HUD in code for every world instead of relying on painted frames. Both worlds playable on the new grid.
 - [ ] **1.3 Board art.** Pick and make new World 1 art for the new grid. Options:
   - **A. Backdrop + code lawn (recommended):** one painting per world with scenery on top, the base on the left and an *empty* lawn area. The game draws the tiles. Any grid tweak later costs no new art.
   - **B. Full painted board:** scenery and tiles painted together, matched exactly to the grid. Prettiest, but every grid change needs new art.
