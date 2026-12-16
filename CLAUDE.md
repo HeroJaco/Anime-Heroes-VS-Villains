@@ -1,0 +1,40 @@
+# Anime Heroes vs Villains: project rules
+
+A Plants vs. Zombies-style lane-defense game with pixel-art anime heroes (the "plants") and anime villains (the "zombies"). Plain HTML, CSS and JavaScript drawing on a canvas; no build step. Live at https://herojaco.github.io/Anime-Heroes-VS-Villains/
+
+## Files
+
+- `index.html`: page layout (loading screen, nav, views, battle canvas)
+- `css/style.css`: all styles
+- `js/loader.js`: loading screen
+- `js/hero-art.js`: custom hero portraits as base64 PNG. Keep them embedded: `game.js` reads their pixels to centre sprites, which browsers block for image files opened from disk.
+- `js/game.js`: all game logic, inside one `{ }` block
+- `assets/`: large images (loading screen, world boards)
+
+## How to work
+
+- One feature per session. Keep the game playable after every change.
+- Test by opening `index.html` directly from disk and by serving the folder; both must work.
+- Commit each working step with a clear message so changes can be undone.
+- Don't change the look or balance of existing features unless asked.
+
+## Design rules
+
+- **Pixel art:** keep `image-rendering: pixelated` and `imageSmoothingEnabled = false`. Characters are chibi pixel sprites; new art keeps the same scale and palette.
+- **Board:** 5 lanes. The planned remap is a PvZ-style 3/4 view: high camera, straight left-to-right rows, 5 rows x 9 columns.
+- **Every hero has one clear role:** money maker, shooter, wall, slow/freeze, lobber, area damage, ground trap, or one-shot.
+- **Elements and status effects:** Ice (slow, freeze), Fire (burn), Lightning (stun, chain), Curse (weaken), Wind (knockback).
+- **Villain tiers:** grunts, heavies (big health), and a health-bar boss at the end of each world.
+- **Two sides of the game:**
+  - *Fair side* (Legacy story, Roguelike): heroes unlock by playing; no summons, traits or paid boosts.
+  - *Roblox side* (Summon, Infinite, Challenges, Raids, PvP): summoning with posted odds and pity, traits, stars, 3-path upgrades.
+  - Summoned heroes and traits never carry into Legacy or Roguelike.
+- **Worlds:** each world is one anime: its villains, its heroes, its gimmick. A world's own heroes are the best counters to its villains.
+- **Data first:** heroes, villains, worlds and levels should be defined as data (stats, role, element, cost) so a new world is mostly new data and art.
+
+## Roadmap
+
+1. Foundation: 3/4-view map remap, loading screen polish, PvZ-style main menu
+2. Legacy World 1: 6 Dragon Ball-themed levels, one hero per level, Frieza boss, elements, one-shot heroes
+3. Roblox side: summon + infinite, challenges, 3-path upgrades, raids
+4. Grow: a new world per update, Roguelike, PvP lane battles, events

@@ -1,6 +1,6 @@
 # Chibi Lane Defense
 
-A browser-based lane-defense game. The current build includes the custom **Anime Heroes vs. Villains** loading screen embedded directly in the game page.
+A browser-based lane-defense game. The current build includes the custom **Anime Heroes vs. Villains** loading screen.
 
 ## Play online
 
@@ -23,8 +23,15 @@ Then open `http://localhost:8000`.
 
 ## Project structure
 
-- `index.html` — complete standalone game, including its embedded loading-screen artwork and scripts.
+```
+index.html            page layout: loading screen, menus, battle canvas
+css/style.css         all styles
+js/loader.js          loading screen and progress bar
+js/hero-art.js        custom pixel-art hero portraits (embedded PNG data)
+js/game.js            the game: heroes, foes, worlds, summons, traits, battles
+assets/
+  loading-screen.png  loading screen artwork
+  alien-board.png     World 1 (Alien Planet) battle board
+```
 
-## Notes
-
-This repository is a static browser project. The loading-screen image is embedded in `index.html`, so there are no external image assets to configure.
+See `CLAUDE.md` for the design rules used when building new features.
