@@ -121,7 +121,7 @@ function cur(){$('#gems').textContent='💎 '+save.gems;$('#toks').textContent='
    A grid is CORNERS[row line][column line] = [x, y] in 1280x720 game pixels; each tile uses its own 4 corners.
    setGrid() switches the active grid; everything below derives from it. */
 const CW=1280,CH=720;
-// World 1: straight 5x9 grid. Each seam line was measured from assets/world1-board.png (1671x941, shown at 1280x720);
+// World 1: straight 5x9 grid. Each seam line was measured from assets/world1-board.png (1671x941, shown at 1280x720; re-checked on the 1672x941 version);
 // the painted columns are not perfectly even, so every line is listed rather than one tile size.
 const GRID_W1=(()=>{
   const sx=1280/1671,sy=720/941;
@@ -1227,7 +1227,7 @@ function hudPause() {
    The game only writes text, numbers, hero portraits and prices into those frames. */
 const HUD_ART={1:{
   coin:[137,38],title:[640,38],wave:[1101,38],
-  moneyIcon:[46,37,84],   // the owner's yen sprite, sized to sit over the coin painted in the board's counter
+  moneyIcon:[46,37,64],   // the owner's yen sprite, in the empty icon slot at the left of the money frame
   pause:[1205,0,70,72],
   speed:{hit:[8,628,84,86],x:49},
   // left card column: [x0, y0, x1, y1] of each painted slot's dark interior, top to bottom
