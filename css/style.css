@@ -161,3 +161,70 @@ body:has(#v-menu.on){overflow:hidden}
 .menu-bar .menu-cur{display:flex;gap:.6cqw;font:700 1.35cqw "Pixelify Sans",system-ui,sans-serif;color:#fff2b6}
 .menu-bar .menu-cur span{background:rgba(14,10,28,.82);border:.2cqw solid #000;border-radius:.4cqw;padding:.3cqw .8cqw}
 #teamTabs button[aria-pressed=true]{background:var(--red)}
+
+/* ---------- menu look (step 2.2): the owner's UI art ----------
+   .crop shows one piece of a sprite sheet, scaled to fill its box:
+   --cx --cy --cw --ch = the piece in sheet pixels, --W --H = the sheet size.
+   The art is only cropped and scaled, never redrawn or recolored. */
+.crop{background-repeat:no-repeat;image-rendering:pixelated;
+  background-size:calc(var(--W) / var(--cw) * 100%) calc(var(--H) / var(--ch) * 100%);
+  background-position:calc(var(--cx) / (var(--W) - var(--cw)) * 100%) calc(var(--cy) / (var(--H) - var(--ch)) * 100%)}
+.kit{background-image:url(../assets/ui-kit.png);--W:1536;--H:1024}
+.rf{background-image:url("../assets/rarity-frames%201.png");--W:1536;--H:1024}
+
+/* panel: 9 slices of the frame; corners keep their shape, the plain edges and middle stretch */
+.skinned-panel{position:relative;isolation:isolate}
+.f9{position:absolute;inset:0;z-index:-1;display:grid;pointer-events:none;
+  grid-template-columns:var(--pc) 1fr var(--pc);grid-template-rows:var(--pc) 1fr var(--pc);--pc:47px}
+main > .view.skinned-panel{padding:40px 44px 44px;margin-top:6px}
+#mbody.skinned-panel{padding:44px 40px 40px;background:none;border:0;--pc:42px}
+#mbody.skinned-panel .f9{--pc:42px}
+
+/* buttons and tabs: left end, stretched middle, right end */
+.skinned,button.skinned{position:relative;isolation:isolate;background:none!important;box-shadow:none;border:0;border-radius:0;min-width:120px;min-height:50px;
+  font-weight:700;font-size:16px;color:#fff;text-shadow:2px 2px 0 #1a0c1e,-1px -1px 0 #1a0c1e,1px -1px 0 #1a0c1e,-1px 1px 0 #1a0c1e;padding-inline:58px;white-space:nowrap}
+.pull button.skinned{flex:1 1 auto;font-size:15px}
+.skinned .sk{position:absolute;inset:0;z-index:-1;display:flex;pointer-events:none}
+.skinned .sk i{display:block;height:100%}
+.skinned .sk .l,.skinned .sk .r{flex:none;aspect-ratio:var(--cap) / var(--ch)}
+.skinned .sk .m{flex:1}
+.skinned.gold,button.skinned.gold{color:#3a1d05;text-shadow:1px 1px 0 #ffe9a3}
+.skinned:not(:disabled):hover{filter:brightness(1.12)}
+.skinned:not(:disabled):active{transform:translateY(1px)}
+.skinned.tab{min-width:110px;padding-inline:26px;min-height:44px}
+.skinned.tab.on,button.skinned.tab.on{color:#3a1d05;text-shadow:1px 1px 0 #ffe9a3}
+nav button[aria-current=true].skinned,#teamTabs button[aria-pressed=true].skinned{background:none!important}
+
+/* title plaque behind each screen's title */
+.plaque{display:grid;place-items:center;justify-self:center;width:min(440px,100%);aspect-ratio:750 / 242;
+  --cx:758;--cy:14;--cw:750;--ch:242;padding-top:4%;margin:-8px auto 6px;text-align:center;
+  font-size:clamp(20px,3.2vw,30px)!important;line-height:1;color:#ffe08a;text-shadow:2px 2px 0 #1a0c1e,-1px -1px 0 #1a0c1e,1px -1px 0 #1a0c1e,-1px 1px 0 #1a0c1e}
+#v-play .plaque{color:#ffd76a} #v-team .plaque{color:#7ff0d6} #v-summon .plaque{color:#e2b6ff} #v-traits .plaque{color:#9fd4ff}
+#modal .plaque{font-size:34px!important;width:min(360px,100%)}
+.intro{justify-items:center;text-align:center}
+.intro p{margin-inline:auto}
+
+/* round close button */
+.xbtn{position:absolute;top:-14px;right:-14px;width:46px;height:47px;min-height:0;padding:0;border:0;border-radius:50%;box-shadow:none;
+  --cx:92;--cy:738;--cw:188;--ch:194;z-index:2}
+.xbtn:hover{filter:brightness(1.15)}
+
+/* square slot frame */
+.slot{display:inline-grid;place-items:center;width:112px;aspect-ratio:296 / 288;--cx:354;--cy:684;--cw:296;--ch:288;flex:none}
+.slot img{width:72%!important;image-rendering:pixelated}
+
+/* hero cards in their rarity frame (Rare, Epic, Mythic) */
+.card{border:0!important;background:rgba(14,10,28,.6)}
+.rframe{position:relative;display:block;width:100%;max-width:132px;justify-self:center;aspect-ratio:var(--cw) / var(--ch)}
+.rframe.R{--cx:18;--cy:58;--cw:480;--ch:904}
+.rframe.E{--cx:518;--cy:50;--cw:498;--ch:936}
+.rframe.M{--cx:1026;--cy:20;--cw:504;--ch:970}
+.rframe img{position:absolute;max-width:none!important;object-fit:contain;object-position:50% 100%;image-rendering:pixelated}
+.rframe.R img{left:7.5%;top:12.3%;width:85%;height:66.1%}
+.rframe.E img{left:9.6%;top:15.2%;width:81.1%;height:61.4%}
+.rframe.M img{left:13.5%;top:17.8%;width:72.8%;height:59.2%}
+.rframe .rname{position:absolute;left:12%;right:12%;display:grid;place-items:center;text-align:center;line-height:1;
+  font:700 13px "Pixelify Sans",system-ui,sans-serif;color:#fff2c4;text-shadow:1px 1px 0 #1a0c1e}
+.rframe.R .rname{top:83.3%;height:7.7%}
+.rframe.E .rname{top:81.3%;height:7.5%}
+.rframe.M .rname{top:81.5%;height:8%}

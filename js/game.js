@@ -380,6 +380,61 @@ function buildMenu(){
 }
 buildMenu();
 
+/* ---------------- menu look (step 2.2) ----------------
+   Dresses the HTML screens in the owner's UI kit (assets/ui-kit.png). Pieces are [x,y,w,h] in the
+   sheet; cap = the width of each fixed end of a button or tab, whose middle stretches to fit the text.
+   The panel is cut into 9 slices: its corners keep their shape, its plain edges and middle stretch.
+   Screens redraw often, so a watcher re-applies the look to anything new. */
+const KIT={
+  panel:[18,28,718,600],panelCorner:118,
+  green:{r:[796,458,666,130],cap:150},gold:{r:[796,600,666,124],cap:150},
+  red:{r:[796,736,666,124],cap:150},blue:{r:[798,872,664,128],cap:150},
+  tabOn:{r:[762,284,356,140],cap:70},tabOff:{r:[1138,284,360,140],cap:70},
+};
+const BUTTON_SKINS=[   // which buttons get which colour; the first match wins
+  ['#mretry','green'],['#mback','blue'],['#bquit','red'],['.menu-bar button','blue'],
+  ['.levels button.boss','red'],['.levels button','green'],['.pull button','gold'],
+];
+const cropVars=([x,y,w,h])=>`--cx:${x};--cy:${y};--cw:${w};--ch:${h}`;
+function skinHTML(name){
+  const {r:[x,y,w,h],cap:c}=KIT[name];
+  return `<span class="sk" aria-hidden="true" style="--ch:${h};--cap:${c}"><i class="crop kit l" style="${cropVars([x,y,c,h])}"></i><i class="crop kit m" style="${cropVars([x+c,y,w-2*c,h])}"></i><i class="crop kit r" style="${cropVars([x+w-c,y,c,h])}"></i></span>`;
+}
+function dressButton(b,name){
+  const has=b.querySelector(':scope > .sk');
+  if(has&&b.dataset.skin===name)return;
+  if(has)has.remove();
+  b.dataset.skin=name;
+  b.classList.add('skinned');
+  for(const k of ['green','gold','red','blue','tab','on'])b.classList.remove(k);
+  if(name.startsWith('tab')){b.classList.add('tab');if(name==='tabOn')b.classList.add('on')}else b.classList.add(name);
+  b.insertAdjacentHTML('afterbegin',skinHTML(name));
+}
+function dressPanel(el){
+  if(el.querySelector(':scope > .f9'))return;
+  el.classList.add('skinned-panel');
+  const [x,y,w,h]=KIT.panel,c=KIT.panelCorner,xs=[x,x+c,x+w-c],ws=[c,w-2*c,c],ys=[y,y+c,y+h-c],hs=[c,h-2*c,c];
+  let cells='';for(let r=0;r<3;r++)for(let q=0;q<3;q++)cells+=`<i class="crop kit" style="${cropVars([xs[q],ys[r],ws[q],hs[r]])}"></i>`;
+  el.insertAdjacentHTML('afterbegin',`<div class="f9" aria-hidden="true">${cells}</div>`);
+}
+function dressAll(){
+  document.querySelectorAll('main > .view:not(#v-menu):not(#v-battle), #mbody').forEach(dressPanel);
+  document.querySelectorAll('.intro h2, #mbody h2').forEach(h=>{if(!h.classList.contains('plaque'))h.classList.add('plaque','crop','kit')});
+  const done=new Set();
+  for(const [sel,name] of BUTTON_SKINS)document.querySelectorAll(sel).forEach(b=>{if(!done.has(b)){done.add(b);dressButton(b,name)}});
+  document.querySelectorAll('#nav button, #teamTabs button').forEach(b=>
+    dressButton(b,b.getAttribute('aria-current')==='true'||b.getAttribute('aria-pressed')==='true'?'tabOn':'tabOff'));
+  const mb=$('#mbody');
+  if(mb&&$('#mback')&&!mb.querySelector(':scope > .xbtn')){
+    mb.insertAdjacentHTML('beforeend','<button class="xbtn crop kit" aria-label="Close"></button>');
+    mb.querySelector(':scope > .xbtn').addEventListener('click',()=>$('#mback')?.click());
+  }
+}
+let dressQueued=false;
+new MutationObserver(()=>{if(dressQueued)return;dressQueued=true;queueMicrotask(()=>{dressAll();dressQueued=false})})
+  .observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-current','aria-pressed']});
+dressAll();
+
 function renderPlay(){
   $('#worlds').innerHTML=WORLDS.map(W=>{
     const open=W.id===1||LG.prog[W.id-1]>=LAST(W.id-1),heroes=Object.keys(HEROES).filter(k=>HEROES[k].w===W.id).slice(0,3);
@@ -400,7 +455,7 @@ function heroCard(id,extra='',side='summon'){
   const d=HEROES[id],legacy=side==='legacy',o=legacy?(LG.own[id]?{s:1}:null):save.own[id],tr=!legacy&&o&&o.tr?TRAITS[o.tr]:null,at=legacy&&unlockAt(id);
   const info=o?(legacy?`<span class="small">Base stats (Legacy)</span>`:`<span class="small">${'★'.repeat(o.s)}${'☆'.repeat(5-o.s)} · ${tr?tr.n:'No trait'}</span>`)+`<span class="small">${d.d}</span>`
     :legacy?`<span class="small">${at?'Unlock: clear level '+at:'Not in Legacy yet'}</span>`:'<span class="small">Not owned — summon on World '+d.w+'</span>';
-  return `<button class="card ${d.rar} ${o?'':'locked'} ${extra}" data-id="${id}"><img src="${IMG[id]}" alt=""><b>${d.n}</b><span class="small">${d.t}</span>
+  return `<button class="card ${d.rar} ${o?'':'locked'} ${extra}" data-id="${id}"><span class="rframe crop rf ${d.rar}"><img src="${IMG[id]}" alt=""><span class="rname">${d.n}</span></span><span class="small">${d.t}</span>
   <span><span class="tag ${d.rar}">${RN[d.rar]}</span> <span class="tag">● ${d.cost}</span> <span class="tag">W${d.w}</span></span>
   ${info}</button>`;
 }
