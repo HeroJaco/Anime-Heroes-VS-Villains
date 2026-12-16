@@ -14,6 +14,8 @@ The original spec follows for reference.
 
 ## Money: Ki Orb `assets/ki-orb.png`
 
+**Final (owner's choice): blue.** The delivered orb is blue and cyan with a white swirl and sparkles, not the gold described below. The game draws it at 30 / 36 / 48 game pixels (small / normal / big) and also uses it for World 2's counter and card prices.
+
 Used by roadmap step 1.7 (Money feel). Instead of a plain coin, the game's money is a **Ki Orb**: a glowing ball of spirit energy. Energy orbs are shared by almost every action anime (ki, chakra, spirit, cursed energy), so one orb works in every world without belonging to any single show. It also behaves like PvZ's sun: it glows, drifts down from the sky, pops out of money-maker heroes, and flies to the counter when tapped.
 
 It is designed to match the counter icon already painted on the World 1 board: a gold-orange octagon with a **swirl**. The orb has the same swirl inside, so a collected orb flying into the counter reads as the same thing. (The board itself does not change.)

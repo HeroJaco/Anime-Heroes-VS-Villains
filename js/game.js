@@ -56,7 +56,7 @@ function sprite(look,k,flip){
 
 /* ---------------- data ---------------- */
 const HEROES={
-  penny:{n:'Coin Support',t:'Resource Specialist',w:1,rar:'R',cost:80,cd:7,hp:420,role:'coin',make:25,every:9,d:'Generates coins: +25 every 9s',look:{hair:'#168bd0',style:'bob',outfit:'#f4f7ff',accent:'#e8453c',pants:'#168bd0',item:'coin'}},
+  penny:{n:'Coin Support',t:'Resource Specialist',w:1,rar:'R',cost:80,cd:7,hp:420,role:'coin',make:25,every:9,d:'Generates Ki: +25 every 9s',look:{hair:'#168bd0',style:'bob',outfit:'#f4f7ff',accent:'#e8453c',pants:'#168bd0',item:'coin'}},
   ren:{n:'Brawler',t:'Martial Striker',w:1,rar:'R',cost:80,cd:7,hp:900,role:'brawl',dmg:48,rate:1.0,range:2.4,d:'Rushes nearby foes with powerful punches',look:{hair:'#17121a',style:'spiky',outfit:'#c92d32',accent:'#f2c23b',pants:'#315fb0',item:'fists'}},
   tetsu:{n:'Arcane Striker',t:'Energy Specialist',w:1,rar:'R',cost:100,cd:15,hp:650,role:'beam',dmg:65,rate:3,ult:25,d:'Fires a lane-wide energy attack and periodic area burst',look:{hair:'#f4f1ff',style:'spiky',outfit:'#20172c',accent:'#7650a8',pants:'#20172c',item:'staff'}},
   yuki:{n:'Yuki',t:'Frost Maiden',w:1,rar:'E',cost:175,cd:7,hp:300,role:'shoot',dmg:16,rate:1.4,pc:'#bfe9ff',slow:1,d:'Frost charms that slow foes by half',look:{hair:'#bfe9ff',style:'long',outfit:'#f4f7ff',accent:'#5fa8e8',pants:'#dfe9f8',item:'fan'}},
@@ -86,7 +86,7 @@ const TRAITS={
   swift:{n:'Swift',d:'+25% attack speed',w:28,spd:1.25,r:'R'},
   mighty:{n:'Mighty',d:'+30% damage',w:28,dmg:1.3,r:'R'},
   sturdy:{n:'Sturdy',d:'+60% health',w:24,hp:1.6,r:'R'},
-  golden:{n:'Golden',d:'+40% coins made',w:10,coin:1.4,r:'E'},
+  golden:{n:'Golden',d:'+40% Ki made',w:10,coin:1.4,r:'E'},
   lucky:{n:'Lucky',d:'20% chance to crit for 2.5×',w:7,crit:.2,r:'E'},
   piercing:{n:'Piercing',d:'Shots pass through 1 extra foe',w:2.5,pierce:1,r:'M'},
   ascended:{n:'Ascended',d:'+50% damage and +30% speed',w:.5,dmg:1.5,spd:1.3,r:'M'},
@@ -275,6 +275,16 @@ const LANE_GUARD={1:{src:'assets/world1-lane-guard.png',go:null,crop:[304,147,83
 const GUARD_IMG={};
 for(const w in LANE_GUARD){const L=LANE_GUARD[w];GUARD_IMG[w]={park:new Image()};GUARD_IMG[w].park.src=L.src;
   if(L.go){GUARD_IMG[w].go=new Image();GUARD_IMG[w].go.src=L.go}}
+/* Money: the owner's Ki Orb sprite (assets/ki-orb.png), drawn scaled, never edited.
+   KI_CROP = the visible part of the image; KI_COUNTER = the counter icon collected Ki flies to. */
+const KI_ORB=new Image();KI_ORB.src='assets/ki-orb.png';
+const KI_CROP=[92,70,1065,1106],KI_COUNTER=[46,37];
+const orbSize=v=>v<20?30:v<45?36:48;   // small / normal / big
+function drawOrb(x,y,s){
+  if(!KI_ORB.complete||!KI_ORB.naturalWidth){coinIcon(x,y,s/2);return}
+  const [cx,cy,cw,ch]=KI_CROP;
+  ctx.drawImage(KI_ORB,cx,cy,cw,ch,Math.round(x-s/2),Math.round(y-s/2),Math.round(s),Math.round(s));
+}
 const ALIEN_BOARD_DATA='assets/world1-board.png';
 const ALIEN_BOARD=new Image();ALIEN_BOARD.src=ALIEN_BOARD_DATA;
 const BG={1:ALIEN_BOARD,2:scene(2)},BGURL={1:ALIEN_BOARD_DATA,2:BG[2].toDataURL()};
@@ -382,7 +392,7 @@ function makeWaves(w,L){
 }
 function startLevel(w,L){
   setGrid(WORLD_GRID[w]);UNIT=UNIT_SCALES[w];
-  B={w,L,coins:150,heroes:[],foes:[],shots:[],drops:[],fx:[],t:0,wi:0,next:18,last:0,queue:[],waves:makeWaves(w,L),bells:[1,1,1,1,1],pick:null,shovel:false,cds:{},speed:1,paused:false,over:false,sky:6,banner:null,tint:0,selH:null};
+  B={w,L,coins:150,heroes:[],foes:[],shots:[],drops:[],fx:[],t:0,wi:0,next:18,last:0,queue:[],waves:makeWaves(w,L),bells:[1,1,1,1,1],pick:null,shovel:false,cds:{},speed:1,paused:false,over:false,sky:6,banner:null,tint:0,selH:null,flying:[],pop:0,poor:0,shake:{}};
   B.guards=LANE_GUARD[w]?Array.from({length:ROWS},()=>({u:-.35,go:false,gone:false,hit:new Set()})):null;
   show('battle');banner('READY?','Place heroes before the first wave',1.8);info();
 }
@@ -391,7 +401,7 @@ function fx(o){B.fx.push(Object.assign({t:.8,max:.8},o))}
 function pick(id){
   if(!B)return;
   if(id==='shovel'){B.shovel=!B.shovel;B.pick=null}
-  else{const d=HEROES[id];if(B.coins<d.cost||(B.cds[id]||0)>0)return;B.pick=B.pick===id?null:id;B.shovel=false}
+  else{const d=HEROES[id];if(B.coins<d.cost&&!(B.cds[id]>0)){B.poor=.45;B.shake[id]=.35;return}if(B.coins<d.cost||(B.cds[id]||0)>0)return;B.pick=B.pick===id?null:id;B.shovel=false}
   B.selH=null;info();
 }
 function spawnWave(){
@@ -436,7 +446,7 @@ function info() {
       <span>
         HP ${Math.max(0,Math.round(h.hp))}/${h.max}
         ${h.dmg?` · DMG ${Math.round(h.dmg)}`:''}
-        ${h.make?` · +${h.make} coins`:''}
+        ${h.make?` · +${h.make} Ki`:''}
       </span>
       ${h.lvl<3
         ?`<button id="iup" ${B.coins<cost?'disabled':''}>Upgrade · ● ${cost}</button>`
@@ -453,7 +463,7 @@ function info() {
   } else if(B.shovel) {
     el.textContent='Remove mode: click a hero to remove it (refunds half its cost).';
   } else {
-    el.textContent='Pick a hero card, then click a tile. Click a placed hero to upgrade it. Click coins to collect. Keys: 1–6 pick, S remove, Space pause.';
+    el.textContent='Pick a hero card, then click a tile. Click a placed hero to upgrade it. Click Ki orbs to collect. Keys: 1–6 pick, S remove, Space pause.';
   }
 }
 
@@ -537,8 +547,8 @@ cv.addEventListener('click',e=>{
   for(let i=B.drops.length-1;i>=0;i--) {
     const d=B.drops[i];
 
-    if(Math.hypot(d.x-p.x,d.y-p.y)<30) {
-      B.coins+=d.val;
+    if(Math.hypot(d.x+(d.sx||0)-p.x,d.y-p.y)<Math.max(30,orbSize(d.val)*.7)) {
+      B.flying.push({x:d.x+(d.sx||0),y:d.y,val:d.val,s:orbSize(d.val),t:0});
       fx({
         type:'txt',x:d.x,y:d.y-14,
         s:'+'+d.val,col:'#ffc93c'
@@ -617,7 +627,7 @@ function update(dt) {
     B.sky=10;
     const r=Math.floor(Math.random()*ROWS);
     const x=ux(r,.6+Math.random()*(COLS-1.2));
-    B.drops.push({x,y:-20,ty:RG[r].yc,val:25,life:11});
+    B.drops.push({x,y:-24,ty:RG[r].yc,val:25,life:8,kind:'sky',ph:Math.random()*6,age:0,sx:0});
   }
 
   const field=!B.queue.length&&!B.foes.length;
@@ -644,11 +654,11 @@ function update(dt) {
 
     if(d.role==='coin'&&h.cd<=0) {
       h.cd=d.every;
+      const hx=ux(h.r,hu);
       B.drops.push({
-        x:ux(h.r,hu)+14,
-        y:RG[h.r].top,
-        ty:RG[h.r].yc+4,
-        val:h.make,life:11
+        x:hx,y:FOOT(h.r,hx)-CHEST*unitScale(h.r),
+        ty:RG[h.r].yc+8,vx:(30+Math.random()*30)*(Math.random()<.5?-1:1),vy:-280,b:0,
+        val:h.make,life:10,kind:'hop',ph:Math.random()*6,age:0,sx:0
       });
     }
 
@@ -850,9 +860,30 @@ function update(dt) {
   }
 
   for(const d of B.drops) {
-    if(d.y<d.ty)d.y=Math.min(d.ty,d.y+160*dt);
-    d.life-=dt;
+    d.age=(d.age||0)+dt;
+    let landed=d.y>=d.ty;
+    if(d.kind==='hop') {
+      if(!d.landed) {
+        d.vy+=900*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;
+        if(d.y>=d.ty&&d.vy>0) {
+          if(d.b<1){d.b++;d.y=d.ty;d.vy*=-.35;d.vx*=.5}
+          else{d.y=d.ty;d.landed=true}
+        }
+      }
+      landed=!!d.landed;
+    } else if(!landed) {
+      d.y=Math.min(d.ty,d.y+90*dt);           // sky Ki drifts down slowly...
+      d.sx=Math.sin(d.age*2.2+d.ph)*7;          // ...swaying side to side
+    } else d.sx*=Math.max(0,1-dt*4);
+    if(landed)d.life-=dt;                       // the timer starts once it lands
   }
+  for(const f of B.flying) {
+    f.t+=dt/.5;
+    if(f.t>=1){B.coins+=f.val;B.pop=.25}
+  }
+  B.flying=B.flying.filter(f=>f.t<1);
+  B.pop=Math.max(0,B.pop-dt);B.poor=Math.max(0,B.poor-dt);
+  for(const k in B.shake)B.shake[k]=Math.max(0,B.shake[k]-dt);
 
   B.drops=B.drops.filter(d=>d.life>0);
   for(const e of B.fx)e.t-=dt;
@@ -1047,7 +1078,7 @@ function draw() {
 
   for(const d of B.drops) {
     if(d.life<3&&Math.floor(d.life*6)%2)continue;
-    coinIcon(d.x,d.y,17);
+    drawOrb(d.x+(d.sx||0),d.y,orbSize(d.val)*(1+Math.sin(d.age*4+d.ph)*.06));
   }
 
   for(const e of B.fx) {
@@ -1105,6 +1136,11 @@ function draw() {
   }
 
   hud();
+
+  for(const f of B.flying) {     // collected Ki arcs up to the counter
+    const e=f.t*f.t,[tx,ty]=KI_COUNTER;
+    drawOrb(f.x+(tx-f.x)*e,f.y+(ty-f.y)*e-Math.sin(Math.PI*f.t)*60,f.s*(1-.35*e));
+  }
 
   if(B.banner) {
     const b=B.banner;
@@ -1198,7 +1234,7 @@ const HUD_ART={1:{
   shovel:[1188,630,84,80]
 }};
 function hudArt(L){
-  text(String(B.coins),L.coin[0],L.coin[1],29,'#fff','center');
+  text(String(B.coins),L.coin[0],L.coin[1],Math.round(29*(1+B.pop*1.2)),kiCol(),'center');
   text(`${WORLDS[B.w-1].n} - ${B.L}`,L.title[0],L.title[1],30,'#fff','center');
   text(`Wave ${Math.max(1,B.wi)} / ${B.waves.length}`,L.wave[0],L.wave[1],24,'#fff','center');
   btn(...L.pause,togglePause);
@@ -1208,7 +1244,9 @@ function hudArt(L){
   text('SPEED',L.speed.x,685,11,'#b9aedb','center');
   btn(...L.speed.hit,()=>{B.speed=B.speed===1?2:B.speed===2?3:1});
   L.cards.forEach(([x0,y0,x1,y1],i)=>{
-    const id=save.load[i],w=x1-x0,h=y1-y0,cx=(x0+x1)/2;
+    const id=save.load[i],w=x1-x0,h=y1-y0;
+    if(id&&B.shake[id]>0){x0+=shakeX(id);x1+=shakeX(id)}
+    const cx=(x0+x1)/2;
     if(!id){btn(x0,y0,w,h,()=>{});return}
     const d=HEROES[id],cd=B.cds[id]||0,ok=B.coins>=d.cost&&cd<=0,spr=SPR[id];
     if(spr&&spr.width){
@@ -1225,11 +1263,13 @@ function hudArt(L){
   if(B.shovel){ctx.strokeStyle='#e8453c';ctx.lineWidth=4;ctx.strokeRect(...L.shovel)}
   btn(...L.shovel,()=>pick('shovel'));
 }
+const kiCol=()=>B.poor>0&&Math.floor(B.poor*12)%2?'#ff5a5a':'#fff';
+const shakeX=id=>B.shake[id]>0?Math.round(Math.sin(B.shake[id]*60)*4*B.shake[id]/.35):0;
 function hud() {
   if(HUD_ART[B.w])return hudArt(HUD_ART[B.w]);
   {
     pill(10,8,206,58);
-    coinIcon(46,37,16);
+    drawOrb(46,37,40);
     const title=`${WORLDS[B.w-1].n} - ${B.L}`;
     ctx.font=F(30);
     const tw=Math.max(300,ctx.measureText(title).width+60);
@@ -1249,7 +1289,7 @@ function hud() {
   }
   ctx.fillStyle='#201d3b';
   ctx.fillRect(76,18,130,38);
-  text(String(B.coins),141,38,29,'#fff','center');
+  text(String(B.coins),141,38,Math.round(29*(1+B.pop*1.2)),kiCol(),'center');
 
   ctx.fillStyle='#1f1b38';
   ctx.fillRect(987,18,196,38);
@@ -1278,7 +1318,7 @@ function hud() {
   });
 
   for(let i=0;i<6;i++) {
-    const x=x0+i*(sw+gap),id=save.load[i],cx=x+sw/2;
+    const id=save.load[i],x=x0+i*(sw+gap)+(id?shakeX(id):0),cx=x+sw/2;
 
     if(id) {
       const d=HEROES[id],cd=B.cds[id]||0;
@@ -1288,7 +1328,7 @@ function hud() {
       if(spr&&spr.width)
         ctx.drawImage(spr,cx-39,by+1,78,88);
 
-      coinIcon(cx-20,by+94,9);
+      drawOrb(cx-20,by+94,22);
       text(String(d.cost),cx+4,by+94,18,'#fff');
 
       if(!ok) {
