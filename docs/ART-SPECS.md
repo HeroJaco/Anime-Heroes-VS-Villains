@@ -323,7 +323,7 @@ These replace the earlier "original character" specs (Kaito, Jin, Visor Trooper 
 | 20 | heroes/chiaotzu.png | Chiaotzu | 1-6 unlock |
 | 21 | villains/ginyu.png | Captain Ginyu | 1-7 |
 | 22 | villains/fat-buu.png | Majin Buu (Fat) | 1-7 |
-| 23 | villains/frieza-1.png, frieza-2.png, frieza-final.png | Frieza, three forms | boss, steps 2.14 and 2.15 |
+| 23 | villains/frieza-pod.png, frieza-2.png, frieza-3.png, frieza-final.png | Frieza: hover pod, then three forms | boss, steps 2.14 and 2.15 |
 
 Summon-side heroes (Future Trunks, Gotenks, Master Roshi, Yamcha, Videl, Android 18) and World 2 come after these.
 
