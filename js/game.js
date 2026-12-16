@@ -324,12 +324,16 @@ const BG={1:ALIEN_BOARD,2:scene(2)},BGURL={1:ALIEN_BOARD_DATA,2:BG[2].toDataURL(
 let view='menu';
 function show(v){
   view=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
-  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
-  $('#nav').style.display=v==='battle'?'none':'';
+  scrollTo(0,0);
   ({play:renderPlay,team:renderTeam,summon:renderSummon,traits:renderTraits}[v]||(()=>{}))();
   cur();
 }
-$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+// step 2.2b: no tab bar. Every screen is reached from the home menu and only leads back to it
+// (its corner close button, its Menu button, or Esc). Battles return to the world list as before.
+document.addEventListener('click',e=>{if(e.target.closest('.go-home'))show('menu')});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&['play','team','summon','traits'].includes(view)&&getComputedStyle($('#modal')).display==='none')show('menu');
+});
 
 /* ---------------- main menu (step 1.9) ----------------
    The owner's art: background, one sheet of mode signs, and a featured hero.
@@ -392,7 +396,7 @@ const KIT={
   tabOn:{r:[762,284,356,140],cap:70},tabOff:{r:[1138,284,360,140],cap:70},
 };
 const BUTTON_SKINS=[   // which buttons get which colour; the first match wins
-  ['#mretry','green'],['#mback','blue'],['#bquit','red'],['.menu-bar button','blue'],
+  ['#mretry','green'],['#mback','blue'],['#bquit','red'],['.menu-bar button','blue'],['.to-menu','blue'],
   ['.levels button.boss','red'],['.levels button','green'],['.pull button','gold'],
 ];
 const cropVars=([x,y,w,h])=>`--cx:${x};--cy:${y};--cw:${w};--ch:${h}`;
@@ -422,7 +426,7 @@ function dressAll(){
   document.querySelectorAll('.intro h2, #mbody h2').forEach(h=>{if(!h.classList.contains('plaque'))h.classList.add('plaque','crop','kit')});
   const done=new Set();
   for(const [sel,name] of BUTTON_SKINS)document.querySelectorAll(sel).forEach(b=>{if(!done.has(b)){done.add(b);dressButton(b,name)}});
-  document.querySelectorAll('#nav button, #teamTabs button').forEach(b=>
+  document.querySelectorAll('#teamTabs button').forEach(b=>
     dressButton(b,b.getAttribute('aria-current')==='true'||b.getAttribute('aria-pressed')==='true'?'tabOn':'tabOff'));
   const mb=$('#mbody');
   if(mb&&$('#mback')&&!mb.querySelector(':scope > .xbtn')){

@@ -70,8 +70,6 @@ header .wrap{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justif
 header h1{font-size:clamp(30px,5vw,44px);color:var(--gold);text-shadow:3px 3px 0 #000}
 .cur{display:flex;gap:10px;flex-wrap:wrap}
 .cur span{background:var(--panel);border:2px solid var(--line);border-radius:8px;padding:6px 12px;font-weight:700}
-nav .wrap{display:flex;gap:8px;flex-wrap:wrap;padding-block:12px}
-nav button[aria-current=true]{background:var(--red)}
 
 /* ---------- */
 
@@ -193,7 +191,7 @@ main > .view.skinned-panel{padding:40px 44px 44px;margin-top:6px}
 .skinned:not(:disabled):active{transform:translateY(1px)}
 .skinned.tab{min-width:110px;padding-inline:26px;min-height:44px}
 .skinned.tab.on,button.skinned.tab.on{color:#3a1d05;text-shadow:1px 1px 0 #ffe9a3}
-nav button[aria-current=true].skinned,#teamTabs button[aria-pressed=true].skinned{background:none!important}
+#teamTabs button[aria-pressed=true].skinned{background:none!important}
 
 /* title plaque behind each screen's title */
 .plaque{display:grid;place-items:center;justify-self:center;width:min(440px,100%);aspect-ratio:750 / 242;
@@ -228,3 +226,8 @@ nav button[aria-current=true].skinned,#teamTabs button[aria-pressed=true].skinne
 .rframe.R .rname{top:83.3%;height:7.7%}
 .rframe.E .rname{top:81.3%;height:7.5%}
 .rframe.M .rname{top:81.5%;height:8%}
+
+/* step 2.2b: one way back from every screen */
+.home-row{display:flex;justify-content:center;margin-top:6px}
+main > .view > .xbtn{top:-10px;right:-10px;width:56px;height:57px}
+main{padding-top:14px}

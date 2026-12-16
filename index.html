@@ -23,14 +23,6 @@
   <div><h1>Anime Heroes vs Villains</h1><div class="small">Namek battlefield · place heroes and defend each lane</div></div>
   <div class="cur"><span id="gems">💎 0</span><span id="toks">🎲 0</span></div>
 </div></header>
-<nav id="nav"><div class="wrap">
-  <button data-v="menu">Menu</button>
-  <button data-v="play" aria-current="true">Play</button>
-  <button data-v="team">Team</button>
-  <button data-v="summon">Summon</button>
-  <button data-v="traits">Traits</button>
-</div></nav>
-
 <main class="wrap">
 <!-- MAIN MENU (step 1.9): built from the MENU data in js/game.js -->
 <section class="view on" id="v-menu" aria-label="Main menu">
@@ -38,12 +30,14 @@
 </section>
 
 <section class="view" id="v-play">
-  <div class="intro"><h2 style="font-size:32px">Pick a world</h2><p>Place heroes on the grid, click coins to collect them, and stop every foe before it reaches your base. Clearing a world unlocks the next one and its summon banner; your heroes travel with you.</p></div>
+  <button class="xbtn crop kit go-home" aria-label="Back to the menu" title="Back to the menu"></button>
+  <div class="intro"><h2 style="font-size:32px">Pick a world</h2><p>Place heroes on the grid, click coins to collect them, and stop every foe before it reaches your base. Clearing a world unlocks the next one and its summon banner; your heroes travel with you.</p><div class="home-row"><button class="go-home to-menu">Menu</button></div></div>
   <div class="worlds" id="worlds"></div>
 </section>
 
 <section class="view" id="v-team">
-  <div class="intro"><h2 style="font-size:32px">Your team</h2><p>Click heroes to add or remove them from a team (up to 6). Legacy and summon heroes are kept apart, so the story stays fair.</p></div>
+  <button class="xbtn crop kit go-home" aria-label="Back to the menu" title="Back to the menu"></button>
+  <div class="intro"><h2 style="font-size:32px">Your team</h2><p>Click heroes to add or remove them from a team (up to 6). Legacy and summon heroes are kept apart, so the story stays fair.</p><div class="home-row"><button class="go-home to-menu">Menu</button></div></div>
   <div class="row" id="teamTabs"><button data-side="legacy" aria-pressed="true">Legacy team</button><button data-side="summon" aria-pressed="false">Summon team</button></div>
   <p class="small" id="teamNote"></p>
   <div class="row"><span>Team:</span><span id="loadN" class="tag"></span></div>
@@ -51,13 +45,15 @@
 </section>
 
 <section class="view" id="v-summon">
-  <div class="intro"><h2 style="font-size:32px">Summon</h2><p>Each world has its own banner with its own heroes. Odds are fixed and shown; the pity counter guarantees a mythic by pull 40.</p></div>
+  <button class="xbtn crop kit go-home" aria-label="Back to the menu" title="Back to the menu"></button>
+  <div class="intro"><h2 style="font-size:32px">Summon</h2><p>Each world has its own banner with its own heroes. Odds are fixed and shown; the pity counter guarantees a mythic by pull 40.</p><div class="home-row"><button class="go-home to-menu">Menu</button></div></div>
   <div class="banners" id="banners"></div>
   <div id="results"></div>
 </section>
 
 <section class="view" id="v-traits">
-  <div class="intro"><h2 style="font-size:32px">Traits</h2><p>Spend a reroll token to give a hero a random trait. Auto-roll keeps going until it hits the rarity you pick, then stops.</p></div>
+  <button class="xbtn crop kit go-home" aria-label="Back to the menu" title="Back to the menu"></button>
+  <div class="intro"><h2 style="font-size:32px">Traits</h2><p>Spend a reroll token to give a hero a random trait. Auto-roll keeps going until it hits the rarity you pick, then stops.</p><div class="home-row"><button class="go-home to-menu">Menu</button></div></div>
   <div class="traitbox">
     <div class="panel">
       <label>Hero <select id="thero" style="width:100%"></select></label>
