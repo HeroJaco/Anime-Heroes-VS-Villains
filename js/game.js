@@ -58,6 +58,7 @@ function sprite(look,k,flip){
    Heroes:  role = design role (money, shooter, wall, slow, lobber, area, trap, oneshot)
             element = ice, fire, lightning, curse, wind, or null (no effect yet: step 2.5)
             attack = how the hero fights in code (coin, shoot, beam, brawl, lob, bomb, wall)
+            move, tag = the special move's name and tag on its banner (step 2.7)
    Villains: tier = grunt, heavy or boss; weak = the element that hits it for WEAK x damage (step 2.6)
    Worlds:  foes (grunt, mid, heavy), boss, hpm (world health boost), soon = shown but not playable yet,
             levels: waves = each wave's villains (id -> count), hp = level health boost, boss = boss shows in the final wave,
@@ -68,10 +69,10 @@ function sprite(look,k,flip){
 const HEROES={
   penny:{n:'Coin Support',t:'Resource Specialist',w:1,rar:'R',cost:80,cd:7,hp:420,role:'money',element:null,attack:'coin',make:25,every:9,d:'Generates yen: +25 every 9s',look:{hair:'#168bd0',style:'bob',outfit:'#f4f7ff',accent:'#e8453c',pants:'#168bd0',item:'coin'}},
   ren:{n:'Brawler',t:'Martial Striker',w:1,rar:'R',cost:80,cd:7,hp:900,role:'shooter',element:null,attack:'brawl',dmg:48,rate:1.0,range:2.4,d:'Rushes nearby foes with powerful punches',look:{hair:'#17121a',style:'spiky',outfit:'#c92d32',accent:'#f2c23b',pants:'#315fb0',item:'fists'}},
-  tetsu:{n:'Arcane Striker',t:'Energy Specialist',w:1,rar:'R',cost:100,cd:15,hp:650,role:'area',element:null,attack:'beam',dmg:65,rate:3,ult:25,d:'Fires a lane-wide energy attack and periodic area burst',look:{hair:'#f4f1ff',style:'spiky',outfit:'#20172c',accent:'#7650a8',pants:'#20172c',item:'staff'}},
+  tetsu:{n:'Arcane Striker',t:'Energy Specialist',w:1,rar:'R',cost:100,cd:15,hp:650,role:'area',element:null,attack:'beam',dmg:65,rate:3,ult:25,move:'Arcane Field',tag:'AOE',d:'Fires a lane-wide energy attack and periodic area burst',look:{hair:'#f4f1ff',style:'spiky',outfit:'#20172c',accent:'#7650a8',pants:'#20172c',item:'staff'}},
   yuki:{n:'Yuki',t:'Frost Maiden',w:1,rar:'E',cost:175,cd:7,hp:300,role:'slow',element:'ice',attack:'shoot',dmg:16,rate:1.4,pc:'#bfe9ff',slow:1,d:'Frost charms that slow foes by half',look:{hair:'#bfe9ff',style:'long',outfit:'#f4f7ff',accent:'#5fa8e8',pants:'#dfe9f8',item:'fan'}},
   bakuha:{n:'Bakuha',t:'Blast Bomber',w:1,rar:'E',cost:150,cd:30,hp:9999,role:'oneshot',element:'fire',attack:'bomb',dmg:900,d:'One-use blast hitting a 3×3 area',look:{hair:'#ff5a2a',style:'spiky',outfit:'#3d2b2b',accent:'#ffd54a',pants:'#2a1f1f',item:'bomb'}},
-  akane:{n:'Akane',t:'Crimson Mask Sorceress',w:1,rar:'M',cost:300,cd:15,hp:500,role:'area',element:'curse',attack:'beam',dmg:65,rate:3,ult:25,d:'Beam hits the whole lane; Domain every 25s hits every foe',look:{hair:'#d22a4a',style:'long',face:'mask',outfit:'#1d1730',accent:'#e8453c',pants:'#151024',item:'staff'}},
+  akane:{n:'Akane',t:'Crimson Mask Sorceress',w:1,rar:'M',cost:300,cd:15,hp:500,role:'area',element:'curse',attack:'beam',dmg:65,rate:3,ult:25,move:'Crimson Field',tag:'AOE',d:'Beam hits the whole lane; Domain every 25s hits every foe',look:{hair:'#d22a4a',style:'long',face:'mask',outfit:'#1d1730',accent:'#e8453c',pants:'#151024',item:'staff'}},
   goldie:{n:'Goldie',t:'Treasure Navigator',w:2,rar:'E',cost:75,cd:7,hp:300,role:'money',element:null,attack:'coin',make:25,every:7,d:'Finds treasure: +25 every 7s',look:{hair:'#ffd54a',style:'tricorn',outfit:'#2f6fa8',accent:'#ffd54a',pants:'#1f3a6b',item:'coin'}},
   rook:{n:'Rook',t:'Deckhand Gunner',w:2,rar:'R',cost:175,cd:7,hp:300,role:'shooter',element:null,attack:'shoot',dmg:12,rate:.55,pc:'#ffd54a',d:'Rapid-fire flintlock',look:{hair:'#8a5a34',style:'bandana',band:'#2f6fa8',outfit:'#e9e4d4',accent:'#2f6fa8',pants:'#3b3b46',item:'gun'}},
   gus:{n:'Gus',t:'Anchor Brute',w:2,rar:'R',cost:125,cd:20,hp:3400,role:'wall',element:'wind',attack:'wall',d:'Toughest wall; sometimes knocks foes back',look:{hair:'#3b2a1f',style:'bandana',band:'#8b97a5',skin:'#d9a37a',outfit:'#4b5a6b',accent:'#c7d0db',pants:'#2e3540',item:'anchor'}},
@@ -432,7 +433,7 @@ function renderPreview(){
   const w=mapW,L=mapSel.L,W=WORLDS[w-1],lev=LEVEL(w,L),open=levelOpen(w,L),done=LG.prog[w]>=L,st=starsOf(w,L);
   const foes=[...W.foes,...(lev.boss?[W.boss]:[])];
   const u=lev.unlock,newHero=u&&!LG.own[u];
-  const gems=done?100:300+(lev.boss?500:0);
+  const gems=winLoot(w,L).gems;
   $('#lgSide').innerHTML=`
     <h3>${w}-${L}${lev.boss?' Boss':''}</h3>
     <div class="lg-sub">${lev.boss?FOES[W.boss].n:'Level '+L} · ${lev.waves.length} waves</div>
@@ -562,6 +563,17 @@ function startLevel(w,L){
   B.guards=LANE_GUARD[w]?Array.from({length:ROWS},()=>({u:-.35,go:false,gone:false,hit:new Set()})):null;
   show('battle');banner('READY?','Place heroes before the first wave',1.8);info();
 }
+/* Battle effects (step 2.7), all drawn by code; the art is only placed and scaled, never changed.
+   A special move gets a banner that slides across in its element's colour (gold when it has none). */
+const MOVE_COL={ice:'#5fa8e8',fire:'#ff7a2a',lightning:'#ffc93c',curse:'#a65be8',wind:'#3fd0b6',none:'#e8b730'};
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;   // no screen shake for people who turn motion off
+const SHOUTS=['HYAH!','HAA!','ORA!'];
+function moveBanner(h){const d=HEROES[h.id];B.move={id:h.id,name:d.move||'Special Move',hero:d.n,tag:d.tag||'',col:MOVE_COL[d.element||'none'],t:2,max:2}}
+function shout(h,s,col){const x=tileCenterX(h.r,h.c);fx({type:'shout',x,y:unitTop(SPR[h.id],h.r,x)-14,s,col:col||'#ffffff',t:.9,max:.9})}   // just above the hero's head
+function quake(t,amp){if(!REDUCED&&B){B.quake=Math.max(B.quake||0,t);B.qAmp=Math.max(B.quake>t?B.qAmp||0:0,amp)}}
+const fmtNum=n=>{n=Math.round(n);return n>=10000?Math.round(n/1000)+'K':n>=1000?(n/1000).toFixed(1).replace(/\.0$/,'')+'K':''+n};
+// gems and tokens for winning a level (first clear pays more)
+const winLoot=(w,L)=>({gems:LG.prog[w]<L?300+(LEVEL(w,L).boss?500:0):100,tok:5});
 function banner(txt,sub,t,col){if(B)B.banner={txt,sub,t,max:t,col:col||'#ffc93c'}}
 function fx(o){B.fx.push(Object.assign({t:.8,max:.8},o))}
 function pick(id){
@@ -637,7 +649,7 @@ function spawnFoe(q){
   const d=FOES[q.id],m=WORLDS[B.w-1].hpm*LEVEL(B.w,B.L).hp;
   const f={id:q.id,r:q.r,u:q.u??COLS+1.7,hp:Math.round(d.hp*m),max:Math.round(d.hp*m),spd:d.spd/T,dmg:d.dmg,atk:0,slow:0,chill:0,frz:0,frzCd:0,burn:0,bdps:0,btick:.5,stun:0,curse:0,boss:!!d.boss,sk:6,hit:0};
   B.foes.push(f);
-  if(f.boss){banner(d.n.toUpperCase()+' DESCENDS','Defeat the boss to win',2.8,'#e8453c');B.tint=1.2}
+  if(f.boss){banner(d.n.toUpperCase()+' DESCENDS','Defeat the boss to win',2.8,'#e8453c');B.tint=1.2;quake(.6,8)}
 }
 // el: the element of the hit (by default the element of src, the hero that hit); chained: a lightning jump
 function hurt(f,dmg,src,col,el,chained){
@@ -647,7 +659,10 @@ function hurt(f,dmg,src,col,el,chained){
   if(weak)dmg*=WEAK;
   if(f.curse>0)dmg*=ELEMENTS.curse.amp;
   f.hp-=dmg;f.hit=.12;
-  fx({type:'txt',x:ux(f.r,f.u),y:RG[f.r].top-(f.boss?60:10),s:Math.round(dmg)+(crit||weak?'!':''),col:crit?'#ffc93c':weak?ELEMENTS[el].col:col||'#fff'});
+  const x=ux(f.r,f.u),big=crit||weak||dmg>=200;
+  fx({type:'dmg',x,y:RG[f.r].top-(f.boss?60:10),s:fmtNum(dmg)+(crit||weak?'!':''),col:crit?'#ffc93c':weak?ELEMENTS[el].col:col||'#fff',
+      sz:big?34:col?20:26,t:.9,max:.9});
+  if(big||dmg>=150)fx({type:'flash',x,y:FOOT(f.r,x)-CHEST*unitScale(f.r,1),t:.18,max:.18,big:dmg>=400});
   if(el)applyElement(f,el,dmg,chained);
 }
 function place(r,c){
@@ -846,6 +861,8 @@ function update(dt) {
   B.t+=dt;
   B.tint=Math.max(0,B.tint-dt);
 
+  if(B.move){B.move.t-=dt;if(B.move.t<=0)B.move=null}
+  if(B.quake>0)B.quake-=dt;
   if(B.banner) {
     B.banner.t-=dt;
     if(B.banner.t<=0)B.banner=null;
@@ -877,7 +894,7 @@ function update(dt) {
 
   for(const h of B.heroes) {
     const d=HEROES[h.id],hu=h.c+.5;
-    h.cd-=dt;h.kick=Math.max(0,(h.kick||0)-dt);h.drop=Math.max(0,(h.drop||0)-dt);
+    h.cd-=dt;h.kick=Math.max(0,(h.kick||0)-dt);h.lunge=Math.max(0,(h.lunge||0)-dt);h.drop=Math.max(0,(h.drop||0)-dt);
 
     const ahead=B.foes
       .filter(f=>f.r===h.r&&f.u>hu-.2&&ux(f.r,f.u)<CW-6)
@@ -914,11 +931,9 @@ function update(dt) {
       if(h.ult<=0&&B.foes.length) {
         h.ult=d.ult;
         B.tint=1.6;
-        banner(
-          'ULTIMATE BURST',
-          (h.id==='tetsu'?'Arcane Field':'Crimson Field')+' · '+d.n,
-          2,'#7650a8'
-        );
+        moveBanner(h);
+        shout(h,(d.move||'Special').toUpperCase()+'!',MOVE_COL[d.element||'none']);
+        quake(.25,4);
         B.foes.forEach(f=>hurt(f,h.dmg*3,h));
       }
     }
@@ -927,7 +942,8 @@ function update(dt) {
       const f=ahead.find(f=>f.u-hu<d.range);
 
       if(f) {
-        h.cd=h.rate;h.kick=.18;
+        h.cd=h.rate;h.lunge=.28;   // lunge half a tile at the target, then step back
+        if(Math.random()<.15)shout(h,SHOUTS[Math.floor(Math.random()*SHOUTS.length)]);
         hurt(f,h.dmg,h);
         fx({
           type:'ring',
@@ -950,6 +966,7 @@ function update(dt) {
 
       if(h.fuse<=0) {
         h.hp=0;
+        shout(h,'KABOOM!',MOVE_COL[d.element||'none']);quake(.35,7);
         fx({
           type:'boom',
           x:ux(h.r,hu),y:RG[h.r].yc,
@@ -1133,7 +1150,8 @@ function update(dt) {
   B.fx=B.fx.filter(e=>e.t>0);
 
   if(B.wi>=B.waves.length&&!B.queue.length&&!B.foes.length) {
-    if(!B.reward)B.reward={x:B.lastKill?B.lastKill.x:CW/2,y:B.lastKill?B.lastKill.y:CH/2,t:0};
+    if(!B.reward){const g=LEVEL(B.w,B.L).unlock;   // what was won, read once before the win is saved
+      B.reward={x:B.lastKill?B.lastKill.x:CW/2,y:B.lastKill?B.lastKill.y:CH/2,t:0,loot:winLoot(B.w,B.L),gift:g&&!LG.own[g]?g:null}}
     B.reward.t+=dt;
     if(B.reward.t>=1.7)end(true);
   }
@@ -1156,6 +1174,14 @@ function pill(x,y,w,h) {
   ctx.fillRect(x+7,y+7,w-14,h-14);
 }
 
+// bold pixel text with a dark outline all round (damage numbers, callouts, loot)
+function outlined(s,x,y,sz,col){
+  ctx.font=F(sz);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#120e1a';
+  const o=Math.max(2,Math.round(sz/12));
+  for(const [dx,dy] of [[-o,0],[o,0],[0,-o],[0,o],[-o,-o],[o,-o],[-o,o],[o,o+1]])ctx.fillText(s,Math.round(x+dx),Math.round(y+dy));
+  ctx.fillStyle=col;ctx.fillText(s,Math.round(x),Math.round(y));
+  ctx.textAlign='left';ctx.textBaseline='alphabetic';
+}
 function text(s,x,y,sz,col,align='left') {
   ctx.font=F(sz);
   ctx.textAlign=align;
@@ -1208,6 +1234,15 @@ function fillPoly(p) {
 }
 
 function draw() {
+  // screen shake (step 2.7): bosses arriving, bombs, special moves; off when the player turns motion off
+  if(B.quake>0){
+    const k=B.qAmp*Math.min(1,B.quake/.2);
+    ctx.save();ctx.translate(Math.round((Math.random()*2-1)*k),Math.round((Math.random()*2-1)*k));
+    drawScene();ctx.restore();return;
+  }
+  drawScene();
+}
+function drawScene() {
   ctx.imageSmoothingEnabled=false;
   UI=[];
   ctx.drawImage(BG[B.w],0,0,CW,CH);
@@ -1381,6 +1416,29 @@ function draw() {
       ctx.globalAlpha=1;
     }
 
+    if(e.type==='dmg') {   // damage number: pops in big, settles, floats up, fades
+      const age=e.max-e.t,pop=age<.12?1.5-age/.12*.5:1;
+      ctx.globalAlpha=Math.min(1,e.t/(e.max*.4));
+      outlined(e.s,e.x,e.y-age*42,Math.round(e.sz*pop),e.col);
+      ctx.globalAlpha=1;
+    }
+
+    if(e.type==='flash') {   // impact: a quick white-gold pixel star where a big hit lands
+      const q=1-a,R=(e.big?46:30)*(.4+q*.6),P=4;
+      ctx.globalAlpha=a;
+      for(let i=0;i<8;i++){const an=i*Math.PI/4,len=i%2?R*.55:R;
+        for(let k=.3;k<=1;k+=.18){ctx.fillStyle=k>.7?'#ffe066':'#ffffff';ctx.fillRect(Math.round(e.x+Math.cos(an)*len*k-P/2),Math.round(e.y+Math.sin(an)*len*k-P/2),P,P)}}
+      ctx.fillStyle='#ffffff';ctx.fillRect(Math.round(e.x-6),Math.round(e.y-6),12,12);
+      ctx.globalAlpha=1;
+    }
+
+    if(e.type==='shout') {   // a hero's callout: hops up over the hero
+      const age=e.max-e.t,hop=age<.15?Math.sin(age/.15*Math.PI/2):1;
+      ctx.globalAlpha=Math.min(1,e.t/.25);
+      outlined(e.s,e.x,e.y-hop*18-age*10,24,e.col);
+      ctx.globalAlpha=1;
+    }
+
     if(e.type==='zap') {   // lightning jump: a jagged pixel line, white core on yellow
       const pts=[[e.x1,e.y1],...e.j.map((o,i)=>[e.x1+(e.x2-e.x1)*(i+1)/6,e.y1+(e.y2-e.y1)*(i+1)/6+o]),[e.x2,e.y2]];
       ctx.globalAlpha=a;
@@ -1427,6 +1485,7 @@ function draw() {
     ctx.globalAlpha=1;
   }
 
+  if(B.move)drawMove(B.move);
   if(B.reward)drawReward(B.reward);   // level prize card, above banners
 
   if(B.paused) {
@@ -1545,16 +1604,38 @@ function drawUnit(spr,r,x,bob,foe,m){
   ctx.restore();
 }
 /* Hero motion: idle breathing (out of sync per hero), attack recoil, and the drop-in bounce when placed. */
+function drawMove(m){
+  // special-move banner: a slanted strip slides in from the left, holds, slides out to the right
+  const p=1-m.t/m.max,ease=q=>1-Math.pow(1-q,3);
+  const off=p<.15?-(1-ease(p/.15))*CW:p>.85?ease((p-.85)/.15)*CW:0;
+  const y=Math.round(CH*.26),h=118,sk=40;
+  ctx.save();ctx.translate(Math.round(off),0);
+  const band=(y0,hh,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(-sk,y0+hh);ctx.lineTo(sk,y0);ctx.lineTo(CW+sk,y0);ctx.lineTo(CW-sk,y0+hh);ctx.closePath();ctx.fill()};
+  band(y-8,h+16,m.col);band(y,h,'rgba(12,8,24,.92)');
+  ctx.fillStyle='rgba(255,255,255,.16)';   // speed lines
+  for(let i=0;i<6;i++){const ly=y+12+i*18,lx=((B.t*900+i*317)%(CW+400))-200;ctx.fillRect(Math.round(lx),ly,120+i*20,3)}
+  const spr=SPR[m.id];
+  if(spr&&spr.width){const hh=h+30,ww=Math.round(hh*spr.width/spr.height);ctx.drawImage(spr,170-Math.round(ww/2),y+h-hh+4,ww,hh)}
+  outlined(m.name.toUpperCase(),CW/2+40,y+46,58,m.col);
+  text(m.hero,CW/2+40,y+92,24,'#f3eefe','center');
+  if(m.tag){ctx.font=F(20);const tw=ctx.measureText(m.tag).width+20,tx=CW-260;
+    ctx.fillStyle=m.col;ctx.fillRect(tx,y+78,Math.round(tw),28);ctx.fillStyle='#120e1a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(m.tag,tx+tw/2,y+93);ctx.textAlign='left';ctx.textBaseline='alphabetic'}
+  ctx.restore();
+}
 function drawReward(R){
   // the level's prize card pops out where the last villain fell and grows toward the camera
   const p=Math.min(1,R.t/1.1),e=1-Math.pow(1-p,3);
   const x=R.x+(CW/2-R.x)*e,y=R.y+(CH/2-30-R.y)*e-Math.sin(p*Math.PI)*90;
   const w=Math.round(40+170*e),h=Math.round(w*1.25);
-  const g=LEVEL(B.w,B.L).unlock,gift=g&&!LG.own[g]?SPR[g]:null;
+  const gift=R.gift?SPR[R.gift]:null;
   pill(Math.round(x-w/2),Math.round(y-h/2),w,h);
   if(gift&&gift.width)ctx.drawImage(gift,Math.round(x-w*.4),Math.round(y-h*.42),Math.round(w*.8),Math.round(w*.8*gift.height/gift.width));
   else drawCash(x,y-h*.08,w*.72);
   if(p>.6)text('CLEAR!',x,y+h*.36,Math.max(12,Math.round(w*.14)),'#ffc93c','center');
+  // loot pops out under the card, one line after another
+  const loot=R.loot,lines=[['+'+loot.gems+' GEMS!','#7fdcff'],['+'+loot.tok+' TOKENS','#e7d6ff']];
+  if(gift)lines.unshift(['NEW HERO!','#3fd0b6']);
+  lines.forEach(([s,c],i)=>{const q=Math.max(0,Math.min(1,(R.t-.7-i*.22)/.25));if(q>0){ctx.globalAlpha=q;outlined(s,CW/2,y+h/2+34+i*38-(1-q)*16,30,c);ctx.globalAlpha=1}});
 }
 function heroMotion(h){
   const ph=h.ph||0,br=Math.sin(B.t*2.6+ph);
@@ -1562,6 +1643,9 @@ function heroMotion(h){
   if(h.kick>0){                                   // lean back, then snap forward
     const p=1-h.kick/.18,back=p<.35?p/.35:0,fwd=p>=.35?Math.sin((p-.35)/.65*Math.PI):0;
     m.rot+=-.1*back+.07*fwd;m.dx+=-4*back+4*fwd;m.sy*=1-.05*back;
+  }
+  if(h.lunge>0){                                  // melee: dash half a tile forward and back
+    const p=1-h.lunge/.28;m.dx+=Math.sin(p*Math.PI)*RG[h.r].w*.5;m.rot+=.06*Math.sin(p*Math.PI);
   }
   if(h.drop>0){                                   // fall in, then squash on landing
     const p=1-h.drop/.35;
@@ -1755,7 +1839,7 @@ function end(win) {
 
   const {w,L}=B;
   const first=win&&LG.prog[w]<L;
-  const gems=win?(first?300+(LEVEL(w,L).boss?500:0):100):25;
+  const gems=win?winLoot(w,L).gems:25;   // read before progress is saved below
   const tok=win?5:1;
   let extra='';
 
