@@ -12,7 +12,9 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HEIGHT = 100                       # visible height in sprite pixels
-TALLER = {'nappa': 112}            # heavies stand a little taller
+TALLER = {'nappa': 112,            # heavies stand a little taller
+          'chiaotzu': 82, 'cell-jr': 78,   # small characters stand shorter
+          'saibaman': 70}                  # crouched low
 
 def build(path, h):
     im = Image.open(path).convert('RGBA')

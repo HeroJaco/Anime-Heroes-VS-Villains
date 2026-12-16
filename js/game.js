@@ -71,12 +71,14 @@ function sprite(look,k,flip){
             used at base stats, and stay usable in every later world. Summoned heroes, stars
             and traits belong to the summon side (save.own / save.load) and never enter Legacy. */
 const HEROES={
-  penny:{n:'Coin Support',t:'Resource Specialist',w:1,rar:'R',cost:80,cd:7,hp:420,role:'money',element:null,attack:'coin',make:25,every:9,d:'Generates yen: +25 every 9s',look:{hair:'#168bd0',style:'bob',outfit:'#f4f7ff',accent:'#e8453c',pants:'#168bd0',item:'coin'}},
+  penny:{n:'Bulma',t:'Capsule Corp Genius',img:'heroes/Chibi Bulma Ready for Battle',w:1,rar:'R',cost:80,cd:7,hp:420,role:'money',element:null,attack:'coin',make:25,every:9,d:'Capsule Corp gadgets make yen: +25 every 9s',look:{hair:'#168bd0',style:'bob',outfit:'#f4f7ff',accent:'#e8453c',pants:'#168bd0',item:'coin'}},
   ren:{n:'Krillin',t:'Turtle School Fighter',img:'heroes/krillin',w:1,rar:'R',cost:80,cd:7,hp:900,role:'shooter',element:null,attack:'brawl',dmg:48,rate:1.0,range:2.4,d:'Rushes nearby villains with fast martial-arts punches',look:{hair:'#17121a',style:'spiky',outfit:'#c92d32',accent:'#f2c23b',pants:'#315fb0',item:'fists'}},
   tetsu:{n:'Goku',t:'Saiyan Hero',img:'heroes/goku',w:1,rar:'R',cost:100,cd:15,hp:650,role:'area',element:null,attack:'beam',dmg:65,rate:3,ult:25,move:'Spirit Bomb',tag:'AOE',d:'Kamehameha hits the whole lane; a Spirit Bomb every 25s hits every villain',look:{hair:'#f4f1ff',style:'spiky',outfit:'#20172c',accent:'#7650a8',pants:'#20172c',item:'staff'}},
   vegeta:{n:'Vegeta',t:'Saiyan Prince',w:1,rar:'R',cost:100,cd:7,hp:300,role:'shooter',element:null,attack:'shoot',dmg:20,rate:1.4,pc:'#8fd8ff',img:'heroes/vegeta',story:1,d:'Rapid ki blasts down his lane'},
   gohan:{n:'Gohan',t:'Super Saiyan 2',w:1,rar:'E',cost:200,cd:7,hp:300,role:'shooter',element:'lightning',attack:'shoot',dmg:24,rate:1.4,pc:'#ffe066',img:'heroes/gohan-ss2',story:1,d:'Lightning ki shots that jump to nearby villains and can stun'},
   yuki:{n:'Yuki',t:'Frost Maiden',w:1,rar:'E',cost:175,cd:7,hp:300,role:'slow',element:'ice',attack:'shoot',dmg:16,rate:1.4,pc:'#bfe9ff',slow:1,d:'Frost charms that slow foes by half',look:{hair:'#bfe9ff',style:'long',outfit:'#f4f7ff',accent:'#5fa8e8',pants:'#dfe9f8',item:'fan'}},
+  piccolo:{n:'Piccolo',t:'Namekian Warrior',w:1,rar:'E',cost:250,cd:8,hp:300,role:'lobber',element:null,attack:'lob',dmg:50,rate:2.6,img:'heroes/piccolo',story:1,d:'Hellzone Grenade: ki blasts arc over shields and splash nearby lanes'},
+  chiaotzu:{n:'Chiaotzu',t:'Crane School Psychic',w:1,rar:'E',cost:150,cd:30,hp:9999,role:'oneshot',element:'fire',attack:'oneshot',os:'blast',dmg:900,img:'heroes/chiaotzu',story:1,d:'Self-destruct: one-use blast hitting a 3×3 area'},
   bakuha:{n:'Bakuha',t:'Blast Bomber',w:1,rar:'E',cost:150,cd:30,hp:9999,role:'oneshot',element:'fire',attack:'oneshot',os:'blast',dmg:900,d:'One-use blast hitting a 3×3 area',look:{hair:'#ff5a2a',style:'spiky',outfit:'#3d2b2b',accent:'#ffd54a',pants:'#2a1f1f',item:'bomb'}},
   jin:{n:'Jin',t:'Counter Monk',w:1,rar:'E',cost:75,cd:25,hp:9999,role:'oneshot',element:null,attack:'oneshot',os:'counter',dmg:3000,art:'ren',d:'Waits in a counter stance, then one-shots the first villain that comes close',look:{}},
   akane:{n:'Akane',t:'Crimson Mask Sorceress',w:1,rar:'M',cost:300,cd:15,hp:500,role:'area',element:'curse',attack:'beam',dmg:65,rate:3,ult:25,move:'Crimson Field',tag:'AOE',d:'Beam hits the whole lane; Domain every 25s hits every foe',look:{hair:'#d22a4a',style:'long',face:'mask',outfit:'#1d1730',accent:'#e8453c',pants:'#151024',item:'staff'}},
@@ -90,25 +92,25 @@ const FOES={
   blob:{n:'Frieza Soldier',img:'villains/frieza-soldier',hp:110,spd:26,dmg:20,tier:'grunt',weak:'fire',look:{skin:'#9be86b',style:'none',eye:'#1b1426',outfit:'#6bc24f',noLegs:1}},
   crawler:{n:'Appule',img:'villains/appule',hp:300,spd:15,dmg:40,tier:'grunt',weak:'ice',look:{skin:'#b48cff',style:'none',face:'four',eye:'#ffd54a',horns:1,hornC:'#e7d6ff',outfit:'#4b2f8a',accent:'#7dff9a',pants:'#2a1f4a',item:'ray'}},
   hulk:{n:'Nappa',img:'villains/nappa',hp:850,spd:10,dmg:50,tier:'heavy',weak:'curse',look:{skin:'#5fa38f',style:'none',eye:'#ff4f6d',outfit:'#7b8794',accent:'#ffd54a',pants:'#4b5663',item:'club'}},
-  // Step 2.10 types. Stand-ins until the owner's art arrives: `art` names the villain whose sprite they borrow,
+  // Step 2.10 types. A villain still waiting for art (Babidi) has `art`: it names the villain whose sprite they borrow,
   // unchanged. armor = extra health that soaks every hit first, then breaks off. shield = held in front: soaks
   // straight hits (shots, beams, punches) but not lobs, bombs, burns, lightning jumps or special moves.
   trooper:{n:'Cui',img:'villains/cui',hp:300,armor:370,spd:15,dmg:40,tier:'grunt',kind:'Armor',weak:'lightning'},
-  elite:{n:'Elite Trooper',art:'crawler',hp:300,armor:1100,spd:15,dmg:40,tier:'grunt',kind:'Heavy armor',weak:'lightning'},
-  scout:{n:'Speed Scout',art:'blob',hp:190,spd:44,dmg:20,tier:'grunt',kind:'Fast',weak:'ice'},
-  shield:{n:'Shield Trooper',art:'crawler',hp:300,shield:800,spd:13,dmg:40,tier:'grunt',kind:'Shield',weak:'fire'},
-  // Step 2.11 types (stand-ins too). fly = passes over heroes without stopping; punches and lobs can't reach it.
+  elite:{n:'Zarbon',img:'villains/zarbon',bare:'villains/zarbon-bare',hp:300,armor:1100,spd:15,dmg:40,tier:'grunt',kind:'Heavy armor',weak:'lightning'},
+  scout:{n:'Burter',img:'villains/burter',hp:190,spd:44,dmg:20,tier:'grunt',kind:'Fast',weak:'ice'},
+  shield:{n:'Android 19',img:'villains/android-19',bare:'villains/android-19-bare',hp:300,shield:800,spd:13,dmg:40,tier:'grunt',kind:'Shield',weak:'fire'},
+  // Step 2.11 types. fly = passes over heroes without stopping; punches and lobs can't reach it.
   // dig = travels underground where nothing can hit it, pops up at the far left, then walks right into heroes
   // from behind. heal = every 4 s heals nearby villains. rally = villains near it move faster.
-  drone:{n:'Sky Drone',art:'blob',hp:160,spd:20,dmg:0,tier:'grunt',kind:'Flying',weak:'wind',fly:1},
-  burrower:{n:'Burrow Trooper',art:'crawler',hp:300,spd:15,dmg:40,tier:'grunt',kind:'Digger',weak:'fire',dig:1},
+  drone:{n:'Cell Jr.',img:'villains/cell-jr',hp:160,spd:20,dmg:0,tier:'grunt',kind:'Flying',weak:'wind',fly:1},
+  burrower:{n:'Saibaman',img:'villains/saibaman',hp:300,spd:15,dmg:40,tier:'grunt',kind:'Digger',weak:'fire',dig:1},
   medic:{n:'Field Medic',art:'crawler',hp:260,spd:13,dmg:20,tier:'grunt',kind:'Healer',weak:'curse',heal:1},
-  captain:{n:'Squad Captain',art:'hulk',hp:700,spd:10,dmg:50,tier:'heavy',kind:'Rallies allies',weak:'ice',rally:1},
-  // Step 2.13 heavies (stand-ins: the Crag Hulk's sprite, unchanged, drawn bigger). smash = instead of biting,
+  captain:{n:'Captain Ginyu',img:'villains/ginyu',hp:700,spd:10,dmg:50,tier:'heavy',kind:'Rallies allies',weak:'ice',rally:1},
+  // Step 2.13 heavies (Raditz and Majin Buu, drawn bigger). smash = instead of biting,
   // winds up for `wind` s, then smashes the hero in front for `hit` damage every `every` s, shaking the screen.
   // regen = heals this share of its health per second after 3 s without being hit.
-  brute:{n:'Tailed Brute',art:'hulk',hp:1800,spd:12,dmg:0,tier:'heavy',kind:'Smasher',weak:'ice',size:1.15,smash:{hit:700,every:2.6,wind:.7}},
-  glutton:{n:'Bubble Glutton',art:'hulk',hp:3200,spd:7,dmg:0,tier:'heavy',kind:'Smasher, regrows',weak:'fire',size:1.3,smash:{hit:2000,every:3.6,wind:.9},regen:.02},
+  brute:{n:'Raditz',img:'villains/raditz',hp:1800,spd:12,dmg:0,tier:'heavy',kind:'Smasher',weak:'ice',size:1.15,smash:{hit:700,every:2.6,wind:.7}},
+  glutton:{n:'Majin Buu',img:'villains/fat-buu',hp:3200,spd:7,dmg:0,tier:'heavy',kind:'Smasher, regrows',weak:'fire',size:1.3,smash:{hit:2000,every:3.6,wind:.9},regen:.02},
   zorvax:{n:'Overmind Zorvax',hp:9000,spd:5,dmg:300,tier:'boss',weak:'fire',look:{skin:'#7a5cff',hair:'#2a1f4a',style:'long',face:'four',eye:'#ffd54a',horns:1,hornC:'#e7d6ff',outfit:'#2a1f4a',accent:'#7dff9a',pants:'#1a1330',item:'staff'}},
 };
 /* Worlds and their levels, as data (step 2.4).
@@ -124,13 +126,13 @@ const WORLDS=[
         {blob:3,crawler:1},{blob:4,crawler:2},{blob:4,crawler:3,hulk:1},{blob:6,crawler:5,hulk:4}]},
       {hp:1.15,unlock:'gohan',waves:[
         {blob:3,crawler:2},{blob:4,crawler:3},{blob:4,crawler:3,hulk:2},{blob:4,crawler:4,hulk:3},{blob:6,crawler:6,hulk:8}]},
-      {hp:1.3,unlock:'akane',waves:[
+      {hp:1.3,unlock:'piccolo',waves:[
         {blob:3,crawler:3},{blob:4,crawler:3,hulk:1},{blob:4,crawler:2,trooper:1,hulk:3},{blob:4,crawler:3,trooper:1,hulk:4},{blob:4,crawler:3,trooper:1,hulk:6},{blob:6,crawler:4,trooper:2,hulk:12}]},
       {hp:1.4,unlock:'rook',waves:[
         {blob:4,crawler:2},{blob:3,scout:1,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2},{blob:3,scout:1,crawler:3,trooper:1,hulk:4,drone:1},{blob:4,scout:1,crawler:3,trooper:1,hulk:5},{blob:6,scout:2,crawler:5,trooper:2,hulk:10,drone:2}]},
       {hp:1.5,unlock:'gus',waves:[
         {blob:4,crawler:3},{blob:3,scout:1,crawler:3,hulk:2},{blob:3,scout:1,crawler:3,shield:1,hulk:3,drone:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:4,burrower:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:5},{blob:4,scout:1,crawler:3,trooper:1,shield:1,hulk:6,drone:1,burrower:1},{blob:6,scout:2,crawler:4,trooper:2,shield:2,hulk:11,drone:2,burrower:2}]},
-      {hp:1.6,unlock:'mae',waves:[
+      {hp:1.6,unlock:'chiaotzu',waves:[
         {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2},{blob:4,scout:1,crawler:2,shield:1,elite:1,hulk:3,medic:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:5,drone:1,burrower:1},{blob:4,scout:1,crawler:2,trooper:1,elite:1,hulk:6,medic:1,brute:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,elite:1,hulk:7,drone:1,burrower:1,medic:1},{blob:6,scout:2,crawler:3,trooper:2,shield:2,elite:1,hulk:12,drone:2,burrower:2,medic:2,brute:2}]},
       {hp:1.6,boss:1,waves:[
         {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2,drone:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:4,burrower:1,brute:1},{blob:4,scout:1,crawler:3,elite:1,shield:1,hulk:5,medic:1,captain:1},{blob:4,scout:1,crawler:3,trooper:1,elite:1,hulk:6,drone:1,burrower:1,brute:1,glutton:1},{blob:4,scout:2,crawler:2,trooper:1,shield:1,elite:1,hulk:7,medic:1,captain:1,brute:1},{blob:6,scout:2,crawler:4,trooper:2,shield:2,elite:1,hulk:12,drone:2,burrower:2,medic:2,captain:2,brute:2,glutton:2}]},
@@ -173,6 +175,9 @@ function pngSprite(b64){
 }
 for(const id in HEROES){const p=HEROES[id].img&&SPRITE_PNG[HEROES[id].img];if(p){SPR[id]=pngSprite(p);IMG[id]='data:image/png;base64,'+p}}
 for(const id in FOES){const p=FOES[id].img&&SPRITE_PNG[FOES[id].img];if(p)FSPR[id]=pngSprite(p)}
+// bare = the owner's picture once the armor or shield has broken (Zarbon's monster form, Android 19's broken palms)
+for(const id in FOES){const p=FOES[id].bare&&SPRITE_PNG[FOES[id].bare];if(p)FSPR[id+':bare']=pngSprite(p)}
+const fspr=(id,bare)=>bare&&FSPR[id+':bare']||FSPR[id];
 for(const id in FOES)if(!FOES[id].art&&!FSPR[id])FSPR[id]=sprite(FOES[id].look,FOES[id].boss?7:4,true);
 for(const id in FOES)if(FOES[id].art)FSPR[id]=FSPR[FOES[id].art];   // stand-ins share the art, untouched
 
@@ -740,10 +745,10 @@ function hurt(f,dmg,src,col,el,chained,open){
   if(f.dig||(f.fly&&(att==='brawl'||att==='lob')))return;   // underground, or out of reach in the air
   if(f.shd>0&&!open&&['shoot','beam','brawl'].includes(att)){   // straight hits land on the shield
     const a=Math.min(f.shd,dmg);f.shd-=a;f.hp-=dmg-a;
-    if(f.shd<=0)breakOff(f,'SHIELD BROKE!');
+    if(f.shd<=0){f.bare=1;breakOff(f,'SHIELD BROKE!')}
   }else if(f.arm>0){                                              // armor soaks any hit first
     const a=Math.min(f.arm,dmg);f.arm-=a;f.hp-=dmg-a;
-    if(f.arm<=0)breakOff(f,'ARMOR OFF!');
+    if(f.arm<=0){f.bare=1;breakOff(f,'ARMOR OFF!')}
   }else f.hp-=dmg;
   f.hit=.12;f.since=0;
   const x=ux(f.r,f.u),big=crit||weak||dmg>=200;
@@ -1241,7 +1246,7 @@ function update(dt) {
   });
 
   for(const f of B.foes)if(f.hp<=0){
-    const x=ux(f.r,f.u);B.dying.push({id:f.id,r:f.r,x,t:.75,max:.75});B.lastKill={x,y:FOOT(f.r,x)-50};
+    const x=ux(f.r,f.u);B.dying.push({id:f.id,bare:f.bare,r:f.r,x,t:.75,max:.75});B.lastKill={x,y:FOOT(f.r,x)-50};
   }
   B.foes=B.foes.filter(f=>f.hp>0);
   for(const k of B.dying)k.t-=dt;
@@ -1419,7 +1424,7 @@ function drawScene() {
     if(e.k){                                     // defeated villain tips over backwards, slides and fades
       const k=e.k,p=1-k.t/k.max,q=Math.min(1,p/.55),ease=1-(1-q)*(1-q);
       ctx.globalAlpha=p<.5?1:Math.max(0,1-(p-.5)/.5);
-      drawUnit(FSPR[k.id],k.r,k.x,0,1,{rot:1.45*ease,dx:12*ease,dy:-2*Math.sin(q*Math.PI)});
+      drawUnit(fspr(k.id,k.bare),k.r,k.x,0,1,{rot:1.45*ease,dx:12*ease,dy:-2*Math.sin(q*Math.PI)});
       ctx.globalAlpha=1;continue;
     }
     if(e.h) {
@@ -1455,7 +1460,7 @@ function drawScene() {
       }
 
     } else {
-      const f=e.f,x=ux(f.r,f.u),spr=FSPR[f.id];
+      const f=e.f,x=ux(f.r,f.u),spr=fspr(f.id,f.bare);
       if(f.dig)continue;   // underground: only its dust trail shows
       // frozen villains stand still; flyers hover about half a tile up, their shadow stays on the ground
       const bob=(f.frz>0?0:Math.round(Math.sin(B.t*6+f.u*3)*2))-(f.fly?Math.round((RG[f.r].bot-RG[f.r].top)*.55):0);
