@@ -16,6 +16,7 @@ Used by roadmap step 1.3. The current `assets/alien-board.png` stays untouched, 
 - Pixel art tip: draw it at **640 x 360** (half size) and export at 200% with nearest-neighbour scaling. Every half-size pixel then becomes a clean 2 x 2 block, and every grid line below lands on an even number.
 - A different 16:9 size (for example 2560 x 1440) also works, as long as every position below is scaled by the same factor.
 - **Fully opaque:** no transparent areas.
+- **Includes the HUD frames** (top bar, hero card slots, speed and shovel buttons), painted to blend with the scenery. See "HUD frames" below.
 - **No characters, no coins, no text, no numbers** in the image. The game draws those on top.
 
 ### Layout
@@ -23,7 +24,7 @@ Used by roadmap step 1.3. The current `assets/alien-board.png` stays untouched, 
 ```
  x: 0        204                                                   1176   1280
  y:0 +--------------------------------------------------------------------+
-     |  SKY / HUD AREA  (y 0-70: top bar frames sit here)                 |
+     |  SKY + TOP BAR FRAMES (y 0-70, painted in)                         |
   70 |  SCENERY behind the lawn (hills, domes, trees, sky)                |
      |                                                                    |
  182 |        +---+---+---+---+---+---+---+---+---+                       |
@@ -33,7 +34,7 @@ Used by roadmap step 1.3. The current `assets/alien-board.png` stays untouched, 
      |        |   tiles 108 wide x 82 tall          |                      |
      |        +---+---+---+---+---+---+---+---+---+                       |
  592 |        ===== front edge of the lawn (y 592-604) =====              |
- 600 |  FOREGROUND (hero card bar sits on top: y 600-708)                 |
+ 600 |  FOREGROUND + HERO CARD SLOTS (y 600-708, painted in)              |
  720 +--------------------------------------------------------------------+
 ```
 
@@ -53,24 +54,21 @@ Used by roadmap step 1.3. The current `assets/alien-board.png` stays untouched, 
 
 | Area | Where | What goes there |
 |---|---|---|
-| Sky | y 0 to 70, full width | Sky. The top bar frames sit on top of it, so keep it calm. |
+| Sky | y 0 to 70, full width | Sky, with the top bar frames painted in (positions below). |
 | Scenery | y 70 to 182, full width | The world's backdrop seen from a high camera: hills, mesas, alien domes, trees. Tall things may rise into the sky area. Heroes in the top row reach up to about y 95, so busy detail right above the lawn will sit behind their heads. |
 | Base | x 0 to 204, y 150 to 600 | The player's base (for World 1, a capsule dome house), facing right. Villains that cross the lawn reach it at x 204. |
 | Lane guard spots | x 150 to 204, at y 223, 305, 387, 469, 551 (the middle of each row) | Keep these spots plain ground. The lane guards (the lawnmowers) will be separate sprites in step 1.5, so they can drive off when used. **Don't paint them into the board.** |
 | Villain entry | x 1176 to 1280, y 182 to 592 | Open ground or a path where villains walk in from off-screen, one per row. No tiles and nothing tall blocking a row. |
-| Foreground | y 592 to 720 | Front edge, then ground, cliffs, mushrooms. The hero card bar covers x 256 to 1012, y 600 to 708; the corners stay visible. |
+| Foreground | y 592 to 720 | Front edge, then ground, cliffs, mushrooms, with the hero card slots (x 256 to 1012, y 600 to 708) and the speed and shovel buttons painted in. |
 | Boss health bar | x 410 to 870, y 84 to 128 | Appears over the scenery during boss fights. Keep it free of important detail. |
 
 ---
 
-## HUD frames (pick one)
+## HUD frames: painted into each board (decided)
 
-The current Alien Planet board has the top-bar and card frames painted in. The game writes coins, wave and hero cards into them. With 5 x 9 the frames stay in the **same places**, so there are two choices:
+The frames are part of each world's board image, like the current Alien Planet board, so they blend with that world's scenery (grass, vines, rock, wood: whatever fits). Each new world repaints them in **the same positions**, so the game's numbers and hero cards line up. The game only draws text, numbers, hero portraits and prices inside them.
 
-- **A. Separate overlay (recommended):** one image, `assets/hud.png`, **1280 x 720, transparent everywhere except the frames.** Every world reuses it, so new worlds never repaint the HUD. Then `world1-board.png` has no frames.
-- **B. Painted into each board,** like today, at the positions below.
-
-### Frame positions (either choice)
+### Frame positions
 
 | Frame | Box (x, y, width, height) | Notes |
 |---|---|---|
@@ -79,13 +77,13 @@ The current Alien Planet board has the top-bar and card frames painted in. The g
 | Wave counter | 975, 8, 215 x 58 | Keep a dark box at **987, 18, 196 x 38** empty for "Wave 3 / 6". |
 | Pause button | 1193, 0, 64 x 70 | Include the pause icon (two bars). |
 | Hero card slots | 6 slots, each 126 wide, y 600 to 708: x 256, 382, 508, 634, 760, 886 | All six **empty**, with no "+" (today slots 4 to 6 show a "+" even when a hero is there). The game draws the hero (about 78 x 88 at the top of the slot) and the price (bottom 20 px) inside. |
-| Speed button | 12, 617, 82 x 82 | Optional: the game draws a plain frame here today. |
-| Shovel button | 1186, 617, 82 x 82 | Optional: the game draws a plain frame and shovel icon here today. |
+| Speed button | 12, 617, 82 x 82 | Frame only. The game writes "x1 / x2 / x3" and "SPEED" inside, and stops drawing its own plain frame. |
+| Shovel button | 1186, 617, 82 x 82 | Frame **and** shovel icon. The game stops drawing its own frame and icon, and only adds a red outline when the shovel is selected. |
 
 ---
 
 ## When you send the image
 
-Put the file(s) in `assets/` and say which HUD option you chose. Claude then does step 1.3: **code only**, lining up the grid, click areas, heroes, villains, coins and projectiles with your image.
+Put the file in `assets/` and say so. Claude then does step 1.3: **code only**, lining up the grid, click areas, heroes, villains, coins and projectiles with your image.
 
 If your image comes out slightly different (lawn a few pixels off, a different size), say so or just send it: Claude will measure the real tile edges from the image and match the code to them, without changing the image.

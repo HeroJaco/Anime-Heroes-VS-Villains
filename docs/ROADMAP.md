@@ -38,7 +38,7 @@ What exists, so each step knows what it builds on:
 ## Phase 1: Foundation
 
 - [x] **1.1 Cleanup.** Fix the small bugs above; rename the page title and header to Anime Heroes vs Villains. No gameplay change.
-- [ ] **1.2 New board image (🎨 you make it).** You make `assets/world1-board.png` to the spec in [ART-SPECS.md](ART-SPECS.md), plus the optional HUD overlay. Claude makes no art. Until it arrives the current board stays exactly as it is.
+- [ ] **1.2 New board image (🎨 you make it).** You make `assets/world1-board.png`, with the HUD frames painted in, to the spec in [ART-SPECS.md](ART-SPECS.md). Claude makes no art. Until it arrives the current board stays exactly as it is.
 - [ ] **1.3 Line the code up with the new board.** Code only: one board definition (5 rows x 9 columns) matching the image, tile hit areas, and where heroes, villains, coins and projectiles sit. Load the new image; the old `alien-board.png` stays untouched. *(Harbor Fortress is drawn by code and would need its own board image to use the new grid; decide then.)*
 - [ ] **1.4 3/4-view characters.** Heroes and villains stand on their tile, lower rows draw in front, shadows under feet, shots and beams line up at chest height, one consistent sprite scale.
 - [ ] **1.5 Lane guards (🎨 needs a sprite from you).** The base is part of your board image. The lane sweep (the lawnmower) gets a sprite you make; Claude only places and animates its position.
@@ -90,3 +90,4 @@ Record each decision here when it's made.
 | Date | Decision |
 |---|---|
 | 2026-12-15 | Art is locked: the owner makes all art; Claude only writes code that positions and lines things up with it. Step 1.2's code-drawn lawn and HUD were undone. |
+| 2026-12-15 | HUD frames are painted into each world's board (no shared overlay), so they blend with each world's scenery. |
