@@ -2,6 +2,8 @@
 
 The step-by-step build plan for [DESIGN.md](DESIGN.md).
 
+**Art is locked:** Claude never draws, generates, recolors or replaces art, and never imitates art with shapes drawn in code (see CLAUDE.md). Steps marked 🎨 need art from you first: Claude gives an exact spec (size, contents, file name) in [ART-SPECS.md](ART-SPECS.md) and waits.
+
 **How we work:** one step per session. Before each step, Claude explains what will change and waits for an OK; then builds it, tests it (opened from disk and served), commits it, and explains how to test it. The game stays playable after every step.
 
 Mark steps done by changing `[ ]` to `[x]`.
@@ -36,25 +38,21 @@ What exists, so each step knows what it builds on:
 ## Phase 1: Foundation
 
 - [x] **1.1 Cleanup.** Fix the small bugs above; rename the page title and header to Anime Heroes vs Villains. No gameplay change.
-- [ ] **1.2 Board as data.** Replace the measured corner list with one board definition: 5 rows x 9 columns, straight rows, tiles slightly wider than tall, placed for a 3/4 view. Draw a light checkerboard lawn in code on top of the current art (hiding the old painted grid). Draw the HUD in code for every world instead of relying on painted frames. Both worlds playable on the new grid.
-- [ ] **1.3 Board art.** Pick and make new World 1 art for the new grid. Options:
-  - **A. Backdrop + code lawn (recommended):** one painting per world with scenery on top, the base on the left and an *empty* lawn area. The game draws the tiles. Any grid tweak later costs no new art.
-  - **B. Full painted board:** scenery and tiles painted together, matched exactly to the grid. Prettiest, but every grid change needs new art.
-  - **C. Fully code-drawn:** like the current World 2 scene. No image files, but a simpler look.
-  - Also move World 2 to the same approach.
+- [ ] **1.2 New board image (🎨 you make it).** You make `assets/world1-board.png` to the spec in [ART-SPECS.md](ART-SPECS.md), plus the optional HUD overlay. Claude makes no art. Until it arrives the current board stays exactly as it is.
+- [ ] **1.3 Line the code up with the new board.** Code only: one board definition (5 rows x 9 columns) matching the image, tile hit areas, and where heroes, villains, coins and projectiles sit. Load the new image; the old `alien-board.png` stays untouched. *(Harbor Fortress is drawn by code and would need its own board image to use the new grid; decide then.)*
 - [ ] **1.4 3/4-view characters.** Heroes and villains stand on their tile, lower rows draw in front, shadows under feet, shots and beams line up at chest height, one consistent sprite scale.
-- [ ] **1.5 Base and lane guards.** A base on the left edge; the lane sweep gets a proper sprite and animation.
-- [ ] **1.6 Loading screen polish.** New title text, smoother bar, short pulse on "click to start", handles window sizes cleanly.
-- [ ] **1.7 Main menu.** PvZ-style screen after the loading screen: big clickable signs for each mode (Legacy, Roguelike, Summon, Infinite, Challenges; unbuilt modes show "Coming soon"), a featured hero posed on the side, set from one data field so it can change each update. The old nav stays reachable inside modes.
+- [ ] **1.5 Lane guards (🎨 needs a sprite from you).** The base is part of your board image. The lane sweep (the lawnmower) gets a sprite you make; Claude only places and animates its position.
+- [ ] **1.6 Loading screen polish.** Code only, art untouched: progress-bar timing, "click to start" timing, clean fit at every window size.
+- [ ] **1.7 Main menu (🎨 needs art from you).** PvZ-style screen after the loading screen: big clickable signs for each mode (Legacy, Roguelike, Summon, Infinite, Challenges; unbuilt modes show "Coming soon"), a featured hero posed on the side (your art), set from one data field so it can change each update. The old nav stays reachable inside modes.
 - [ ] **1.8 Data shape.** Give every hero a `role` from the 8 design roles and an `element`; give villains a `tier` (grunt / heavy / boss); move worlds and levels into data. No behavior change; the game plays the same.
 
 ## Phase 2: Legacy, World 1 (Dragon Ball, Alien Planet)
 
 - [ ] **2.1 Split the two sides.** Legacy battles use base stats only: no stars, no traits. Save file gets separate Legacy progress and Legacy-unlocked heroes, with the old save converted, not wiped.
 - [ ] **2.2 Legacy map and authored levels.** A Legacy world screen with 6 level nodes. Each level's waves are written as data instead of random. *(Decision: what happens to Harbor Fortress.)*
-- [ ] **2.3 Status effects, part 1.** A shared effect system and visuals; Ice (slow, then freeze) and Fire (burn). *(Decision: how many elements to start with.)*
+- [ ] **2.3 Status effects, part 1.** A shared effect system; visuals need your art or your OK for simple code effects; Ice (slow, then freeze) and Fire (burn). *(Decision: how many elements to start with.)*
 - [ ] **2.4 Status effects, part 2.** Lightning (chain, stun), Curse (takes more damage), Wind (knockback). Villain weaknesses.
-- [ ] **2.5 World 1 heroes.** Six heroes, one unlocked per level, covering the core roles. Art for each. *(Decision: real names or "inspired by" originals.)*
+- [ ] **2.5 World 1 heroes.** Six heroes, one unlocked per level, covering the core roles. 🎨 You make a sprite for each. *(Decision: real names or "inspired by" originals.)*
 - [ ] **2.6 Team pick screen.** Before each level, choose your team while seeing the villains coming.
 - [ ] **2.7 Villain types, part 1.** Armored grunts (cone- and bucket-style armor that breaks off), fast runners, shield carriers.
 - [ ] **2.8 Villain types, part 2.** Flyers, diggers that pop up behind heroes, healers and buffers.
@@ -91,4 +89,4 @@ Record each decision here when it's made.
 
 | Date | Decision |
 |---|---|
-| | |
+| 2026-12-15 | Art is locked: the owner makes all art; Claude only writes code that positions and lines things up with it. Step 1.2's code-drawn lawn and HUD were undone. |

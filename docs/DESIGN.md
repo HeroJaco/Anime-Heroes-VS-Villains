@@ -38,7 +38,7 @@ This file is the full vision. It is not a to-do list: see [ROADMAP.md](ROADMAP.m
 - **Draw order:** lower rows draw in front of upper rows.
 - **Layout:** world scenery above and behind the lawn; the player's base on the left edge; villains enter from the right.
 - **Same grid for every world**, so a new world only needs new art.
-- **Current art:** the World 1 board (`assets/alien-board.png`) has the old 5 x 8 grid and the HUD frames painted into it. New board art is needed; options are in ROADMAP.md, step 1.3.
+- **Current art:** the World 1 board (`assets/alien-board.png`) has the old 5 x 8 grid and the HUD frames painted into it. The owner makes the new board image; its exact layout is in [ART-SPECS.md](ART-SPECS.md).
 
 ---
 
@@ -180,6 +180,7 @@ Some villains are **weak to certain elements.**
 
 ## 11. Technical rules
 
+- **Art is locked:** the owner makes all art. Code may position, scale and line things up with the art, but never draws, recolors or replaces it (see CLAUDE.md).
 - **Pixel art:** keep `image-rendering: pixelated` and `imageSmoothingEnabled = false`. Characters are chibi pixel sprites; new art keeps the same scale and palette.
 - **Data first:** heroes, villains, worlds and levels are defined as data (role, element, cost, stats, abilities), so a new world is mostly new data plus art.
 - **Always playable:** keep the game playable after every step, and commit each working step with a clear message.

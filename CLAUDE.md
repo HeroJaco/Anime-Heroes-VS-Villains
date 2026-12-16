@@ -2,6 +2,21 @@
 
 A Plants vs. Zombies-style lane-defense game with pixel-art anime heroes (the "plants") and anime villains (the "zombies"). Plain HTML, CSS and JavaScript drawing on a canvas; no build step. Live at https://herojaco.github.io/Anime-Heroes-VS-Villains/
 
+## ART IS LOCKED (highest priority rule)
+
+- NEVER draw, generate, redraw, recolor, or replace any artwork. This includes:
+  backgrounds, world boards, the grid/lawn tiles, the loading screen,
+  hero and villain sprites, coins, UI art, and anything in assets/.
+- NEVER replace an image with shapes, gradients, or pixels drawn in code.
+- NEVER edit, delete, or overwrite files in assets/ or js/hero-art.js.
+- You MAY change code that positions, scales, or lines things up with the
+  existing art (grid coordinates, hitboxes, sprite placement) as long as
+  the art itself looks exactly the same.
+- If a task can't be done without new art, STOP. Tell the owner exactly what
+  image to make (size, what it shows, file name) and wait.
+  The owner makes all art.
+- Before finishing any task, confirm: "No artwork was changed."
+
 ## Files
 
 - `index.html`: page layout (loading screen, nav, views, battle canvas)
