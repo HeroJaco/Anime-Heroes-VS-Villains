@@ -25,7 +25,6 @@ What exists, so each step knows what it builds on:
 - **Battle:** waves are random, per level. Coins fall from the sky and come from money makers. One-time lane sweep per row (the "lawnmower"). Speed x1/x2/x3, pause, shovel, 3-level in-match upgrade.
 - **Summon and traits:** working. Banner per world, 70/25/5 odds, pity at 40, stars from duplicates, traits with reroll tokens.
 - **Gaps against the design:**
-  - Stars and traits currently apply in story levels too (breaks the fair-side rule).
   - Heroes come only from summons; nothing unlocks by playing.
   - Waves are random, not authored per level.
 - **Small bugs found:**
@@ -50,7 +49,7 @@ What exists, so each step knows what it builds on:
 
 ## Phase 2: Legacy, World 1 (Dragon Ball, Alien Planet)
 
-- [ ] **2.1 Split the two sides.** Legacy battles use base stats only: no stars, no traits. Save file gets separate Legacy progress and Legacy-unlocked heroes, with the old save converted, not wiped.
+- [x] **2.1 Split the two sides.** Legacy battles use base stats only: no stars, no traits. Save file gets separate Legacy progress, Legacy heroes and a Legacy team, with the old save converted, not wiped. Legacy heroes unlock by playing: 3 starters, then one per level (for now the current heroes stand in: 1-1 Yuki, 1-2 Bakuha, 1-3 Akane, 2-1 Rook, 2-2 Gus, 2-3 Mae; step 2.8 swaps in the real ones). The Team screen has a Legacy team and a Summon team.
 - [ ] **2.2 Menu look (🎨 art: `ui-kit.png` done, `ui-icons.png` needs a redo).** Code only, using your UI kit on every screen: the panel frame (stretched with its corners kept), a title plaque per screen in its own colour (Legacy gold, Team teal, Summon purple, Traits blue), tabs, the four buttons, the round close button and slot frames. Your icons replace the emoji (gem, reroll token, stars, lock, hourglass). Hero cards in Team and Traits sit in your rarity frames (`rarity-frames 1.png`: Rare blue, Epic purple, Mythic gold). All text stays in the pixel font. *(Waiting on: `ui-icons.png` again with a truly transparent background; until then the emoji stay.)*
 - [ ] **2.3 Legacy map screen (🎨 art done: `legacy-bg.png`, `world1-map.png`, `level-nodes.png`).** Replaces the current world list for Legacy. Left: a list of world cards (picture cropped from each world's board, name, CLEAR stamp, stars). Middle: your World 1 map with a node marker on each of the 6 clearings and the boss arena, each locked, open, cleared or boss. Clicking a node opens a preview panel: level number and name, the villains coming, loot (gems, hero unlocked on first clear), and a big green PLAY. Up to 3 stars per level, decided by a simple rule (for example: clear, no lane guard used, no hero lost). *(Decisions: the star rule; Normal/Hard modes now or later.)*
 - [ ] **2.4 Authored levels.** Each World 1 level's waves are written as data instead of random. *(Decision: what happens to Harbor Fortress.)*
@@ -118,3 +117,4 @@ Record each decision here when it's made.
 |---|---|
 | 2026-12-15 | Art is locked: the owner makes all art; Claude only writes code that positions and lines things up with it. Step 1.2's code-drawn lawn and HUD were undone. |
 | 2026-12-15 | HUD frames are painted into each world's board (no shared overlay), so they blend with each world's scenery. |
+| 2026-12-15 | Legacy is world-based, like PvZ 2: each world unlocks its own anime's heroes as you clear its levels, and unlocked heroes stay usable in every later world. Summoned heroes, stars and traits never enter Legacy. |
