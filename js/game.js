@@ -57,7 +57,9 @@ function sprite(look,k,flip){
 /* ---------------- data ----------------
    Heroes:  role = design role (money, shooter, wall, slow, lobber, area, trap, oneshot)
             element = ice, fire, lightning, curse, wind, or null (no effect yet: step 2.5)
-            attack = how the hero fights in code (coin, shoot, beam, brawl, lob, bomb, wall)
+            attack = how the hero fights in code (coin, shoot, beam, brawl, lob, oneshot, wall)
+            os = a one-shot hero's move (step 2.12): blast (3x3 after a charge) or counter (waits, then one-shots the first villain close by)
+            art = a stand-in hero borrows this hero's sprite, unchanged, until its own art arrives
             move, tag = the special move's name and tag on its banner (step 2.7)
    Villains: tier = grunt, heavy or boss; weak = the element that hits it for WEAK x damage (step 2.6)
    Worlds:  foes (grunt, mid, heavy), boss, hpm (world health boost), soon = shown but not playable yet,
@@ -71,7 +73,8 @@ const HEROES={
   ren:{n:'Brawler',t:'Martial Striker',w:1,rar:'R',cost:80,cd:7,hp:900,role:'shooter',element:null,attack:'brawl',dmg:48,rate:1.0,range:2.4,d:'Rushes nearby foes with powerful punches',look:{hair:'#17121a',style:'spiky',outfit:'#c92d32',accent:'#f2c23b',pants:'#315fb0',item:'fists'}},
   tetsu:{n:'Arcane Striker',t:'Energy Specialist',w:1,rar:'R',cost:100,cd:15,hp:650,role:'area',element:null,attack:'beam',dmg:65,rate:3,ult:25,move:'Arcane Field',tag:'AOE',d:'Fires a lane-wide energy attack and periodic area burst',look:{hair:'#f4f1ff',style:'spiky',outfit:'#20172c',accent:'#7650a8',pants:'#20172c',item:'staff'}},
   yuki:{n:'Yuki',t:'Frost Maiden',w:1,rar:'E',cost:175,cd:7,hp:300,role:'slow',element:'ice',attack:'shoot',dmg:16,rate:1.4,pc:'#bfe9ff',slow:1,d:'Frost charms that slow foes by half',look:{hair:'#bfe9ff',style:'long',outfit:'#f4f7ff',accent:'#5fa8e8',pants:'#dfe9f8',item:'fan'}},
-  bakuha:{n:'Bakuha',t:'Blast Bomber',w:1,rar:'E',cost:150,cd:30,hp:9999,role:'oneshot',element:'fire',attack:'bomb',dmg:900,d:'One-use blast hitting a 3×3 area',look:{hair:'#ff5a2a',style:'spiky',outfit:'#3d2b2b',accent:'#ffd54a',pants:'#2a1f1f',item:'bomb'}},
+  bakuha:{n:'Bakuha',t:'Blast Bomber',w:1,rar:'E',cost:150,cd:30,hp:9999,role:'oneshot',element:'fire',attack:'oneshot',os:'blast',dmg:900,d:'One-use blast hitting a 3×3 area',look:{hair:'#ff5a2a',style:'spiky',outfit:'#3d2b2b',accent:'#ffd54a',pants:'#2a1f1f',item:'bomb'}},
+  jin:{n:'Jin',t:'Counter Monk',w:1,rar:'E',cost:75,cd:25,hp:9999,role:'oneshot',element:null,attack:'oneshot',os:'counter',dmg:3000,art:'ren',d:'Waits in a counter stance, then one-shots the first villain that comes close',look:{}},
   akane:{n:'Akane',t:'Crimson Mask Sorceress',w:1,rar:'M',cost:300,cd:15,hp:500,role:'area',element:'curse',attack:'beam',dmg:65,rate:3,ult:25,move:'Crimson Field',tag:'AOE',d:'Beam hits the whole lane; Domain every 25s hits every foe',look:{hair:'#d22a4a',style:'long',face:'mask',outfit:'#1d1730',accent:'#e8453c',pants:'#151024',item:'staff'}},
   goldie:{n:'Goldie',t:'Treasure Navigator',w:2,rar:'E',cost:75,cd:7,hp:300,role:'money',element:null,attack:'coin',make:25,every:7,d:'Finds treasure: +25 every 7s',look:{hair:'#ffd54a',style:'tricorn',outfit:'#2f6fa8',accent:'#ffd54a',pants:'#1f3a6b',item:'coin'}},
   rook:{n:'Rook',t:'Deckhand Gunner',w:2,rar:'R',cost:175,cd:7,hp:300,role:'shooter',element:null,attack:'shoot',dmg:12,rate:.55,pc:'#ffd54a',d:'Rapid-fire flintlock',look:{hair:'#8a5a34',style:'bandana',band:'#2f6fa8',outfit:'#e9e4d4',accent:'#2f6fa8',pants:'#3b3b46',item:'gun'}},
@@ -139,18 +142,19 @@ const TRAITS={
   piercing:{n:'Piercing',d:'Shots pass through 1 extra foe',w:2.5,pierce:1,r:'M'},
   ascended:{n:'Ascended',d:'+50% damage and +30% speed',w:.5,dmg:1.5,spd:1.3,r:'M'},
 };
-const BANNERS={1:{R:['penny','ren','tetsu'],E:['yuki','bakuha'],M:['akane']}};   // World 2's banner comes with Marineford
+const BANNERS={1:{R:['penny','ren','tetsu'],E:['yuki','bakuha','jin'],M:['akane']}};   // World 2's banner comes with Marineford
 const ODDS={R:70,E:25,M:5},PITY=40,RCOL={R:'#5fa8e8',E:'#b36bff',M:'#ffc93c'},RN={R:'Rare',E:'Epic',M:'Mythic'};
 
 /* ---------------- art cache ---------------- */
 const SPR={},IMG={},FSPR={};
-for(const id in HEROES){SPR[id]=sprite(HEROES[id].look,4);IMG[id]=sprite(HEROES[id].look,6).toDataURL()}
+for(const id in HEROES)if(!HEROES[id].art){SPR[id]=sprite(HEROES[id].look,4);IMG[id]=sprite(HEROES[id].look,6).toDataURL()}
 // Custom uploaded pixel-art PNGs replace the procedural starter portraits.
 for(const id in CUSTOM_HERO_PNG){
   const data='data:image/png;base64,'+CUSTOM_HERO_PNG[id];IMG[id]=data;
   const canvas=document.createElement('canvas');canvas.width=96;canvas.height=110;SPR[id]=canvas;
   const img=new Image();img.onload=()=>{const g=canvas.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,96,110);g.drawImage(img,0,0,96,110)};img.src=data;
 }
+for(const id in HEROES)if(HEROES[id].art){SPR[id]=SPR[HEROES[id].art];IMG[id]=IMG[HEROES[id].art]}   // stand-ins share the art, untouched
 for(const id in FOES)if(!FOES[id].art)FSPR[id]=sprite(FOES[id].look,FOES[id].boss?7:4,true);
 for(const id in FOES)if(FOES[id].art)FSPR[id]=FSPR[FOES[id].art];   // stand-ins share the art, untouched
 
@@ -729,6 +733,32 @@ function hurt(f,dmg,src,col,el,chained,open){
   if(big||dmg>=150)fx({type:'flash',x,y:FOOT(f.r,x)-CHEST*unitScale(f.r,1),t:.18,max:.18,big:dmg>=400});
   if(el)applyElement(f,el,dmg,chained);
 }
+/* One-shot heroes (step 2.12): drop in, pose, strike once, leave. They are never "lost" and villains
+   walk past them once they have struck. blast: charges for 1 s (tile blinks), then hits a 3x3 area.
+   counter: waits in a stance (tile pulses) until a ground villain in its lane comes within about a tile,
+   front or back, then leaps at it for a one-shot hit that goes round shields. */
+function oneShot(h,d,hu,dt){
+  if(h.gone){h.leave-=dt;if(h.leave<=0)h.hp=0;return}
+  const strike=()=>{h.gone=true;h.leave=.45;fx({type:'dust',x:ux(h.r,hu),y:FOOT(h.r,ux(h.r,hu)),t:.5,max:.5,delay:.15})};
+  if(d.os==='blast'){
+    h.fuse-=dt;
+    if(h.fuse<=0){
+      shout(h,'KABOOM!',MOVE_COL[d.element||'none']);quake(.35,7);
+      fx({type:'boom',x:ux(h.r,hu),y:RG[h.r].yc,t:.6,max:.6});
+      B.foes.forEach(f=>{if(Math.abs(f.r-h.r)<=1&&Math.abs(f.u-hu)<1.6)hurt(f,h.dmg,h)});
+      strike();
+    }
+  }
+  if(d.os==='counter'&&h.drop<=0){
+    const f=B.foes.filter(f=>f.r===h.r&&!f.dig&&!f.fly&&Math.abs(f.u-hu)<1.15).sort((a,b)=>Math.abs(a.u-hu)-Math.abs(b.u-hu))[0];
+    if(f){
+      h.jump=f.u-hu;h.lunge=.28;
+      shout(h,'COUNTER!','#7ff0d6');quake(.2,4);
+      hurt(f,h.dmg,h,null,null,false,true);
+      strike();
+    }
+  }
+}
 function breakOff(f,msg){
   const x=ux(f.r,f.u);
   fx({type:'txt',x,y:RG[f.r].top-40,s:msg,col:'#d8e2ec'});
@@ -1031,24 +1061,7 @@ function update(dt) {
       });
     }
 
-    if(d.attack==='bomb') {
-      h.fuse-=dt;
-
-      if(h.fuse<=0) {
-        h.hp=0;
-        shout(h,'KABOOM!',MOVE_COL[d.element||'none']);quake(.35,7);
-        fx({
-          type:'boom',
-          x:ux(h.r,hu),y:RG[h.r].yc,
-          t:.6,max:.6
-        });
-
-        B.foes.forEach(f=>{
-          if(Math.abs(f.r-h.r)<=1&&Math.abs(f.u-hu)<1.6)
-            hurt(f,h.dmg,h);
-        });
-      }
-    }
+    if(d.attack==='oneshot')oneShot(h,d,hu,dt);
   }
 
   for(const s of B.shots) {
@@ -1116,7 +1129,7 @@ function update(dt) {
       for(const o of B.foes)if(o!==f&&!o.boss&&Math.abs(o.r-f.r)<=1&&Math.abs(o.u-f.u)<2)o.rage=.3;
 
     const blk=f.fly?null:B.heroes.find(h=>{   // flyers pass over heroes
-      if(h.r!==f.r||h.hp<=0)return false;
+      if(h.r!==f.r||h.hp<=0||h.gone)return false;
       const d=f.u-(h.c+.5);
       return f.dir>0?d>-.47&&d<.2:d<.47&&d>-.2;   // a popped-up digger bites from behind
     });
@@ -1202,7 +1215,7 @@ function update(dt) {
   B.foes=B.foes.filter(f=>f.hp>0);
   for(const k of B.dying)k.t-=dt;
   B.dying=B.dying.filter(k=>k.t>0);
-  for(const h of B.heroes)if(h.hp<=0&&HEROES[h.id].attack!=='bomb')B.lost=(B.lost||0)+1;   // a bomb going off isn't a lost hero   // for the 'no hero lost' star
+  for(const h of B.heroes)if(h.hp<=0&&HEROES[h.id].attack!=='oneshot')B.lost=(B.lost||0)+1;   // a one-shot leaving isn't a lost hero   // for the 'no hero lost' star
   B.heroes=B.heroes.filter(h=>h.hp>0);
 
   if(B.selH&&!B.heroes.includes(B.selH)) {
@@ -1397,11 +1410,16 @@ function drawScene() {
       if(h.lvl>1)
         text('LV'+h.lvl,x-40*s,RG[h.r].top+4,16,'#3fd0b6');
 
-      if(h.hp<h.max&&HEROES[h.id].attack!=='bomb')
+      if(h.hp<h.max&&HEROES[h.id].attack!=='oneshot')
         hpbar(x-32*s,unitTop(SPR[h.id],h.r,x)-14,64*s,h.hp/h.max,'#3fd0b6');
 
-      if(HEROES[h.id].attack==='bomb'&&Math.floor(B.t*8)%2) {
+      const os=HEROES[h.id].os;
+      if(os==='blast'&&!h.gone&&Math.floor(B.t*8)%2) {   // charging: the tile blinks
         ctx.fillStyle='rgba(255,90,42,.35)';
+        fillPoly(tilePoly(h.r,h.c));
+      }
+      if(os==='counter'&&!h.gone){   // armed: the tile pulses softly
+        ctx.fillStyle=`rgba(127,240,214,${(.12+.1*Math.sin(B.t*4)).toFixed(3)})`;
         fillPoly(tilePoly(h.r,h.c));
       }
 
@@ -1747,7 +1765,10 @@ function heroMotion(h){
     m.rot+=-.1*back+.07*fwd;m.dx+=-4*back+4*fwd;m.sy*=1-.05*back;
   }
   if(h.lunge>0){                                  // melee: dash half a tile forward and back
-    const p=1-h.lunge/.28;m.dx+=Math.sin(p*Math.PI)*RG[h.r].w*.5;m.rot+=.06*Math.sin(p*Math.PI);
+    const p=1-h.lunge/.28,reach=h.jump!==undefined?h.jump:.5;m.dx+=Math.sin(p*Math.PI)*RG[h.r].w*reach;m.rot+=.06*Math.sin(p*Math.PI);
+  }
+  if(h.gone){                                     // one-shot leaving: hop up and shrink away
+    const p=Math.min(1,1-h.leave/.45);m.dy-=90*p*p;m.sx*=1-.7*p;m.sy*=1-.7*p;
   }
   if(h.drop>0){                                   // fall in, then squash on landing
     const p=1-h.drop/.35;

@@ -143,7 +143,7 @@ A hero drops in, strikes a short pose, does their signature move, and leaves. Th
 |---|---|
 | Cherry Bomb | A big ki blast that hits a 3x3 area after a short charge |
 | Jalapeno | A fire-breathing slash down a whole lane |
-| Squash | A hero in counter stance one-shots the first villain that gets close |
+| Squash | A hero in counter stance one-shots the first villain that gets close (Jin, step 2.12) |
 | Potato Mine | A buried explosive tag that arms after a delay |
 | Ice-shroom | Freezes every villain on screen |
 | Doom-shroom | A huge blast that scorches tiles for a while |

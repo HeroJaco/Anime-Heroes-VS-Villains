@@ -328,6 +328,17 @@ Put the 6 files in `assets/heroes/` and tell me. I'll embed them, add the heroes
 
 ---
 
+## Jin, Counter Monk: roadmap step 2.12
+
+A summon-side Epic hero (World 1 banner) who waits in a counter stance and one-shots the first villain that comes close. He borrows Ren's sprite until this art arrives. Original character, inspired by Dragon Ball's martial-arts masters, not a real character.
+
+- **File:** `assets/heroes/jin.png`, **96 x 110**, PNG, transparent background, no shadow, ground or text.
+- Full-body chibi, **facing right**, feet on the bottom edge, centred, same style as Penny, Ren and Tetsu.
+- **Shows:** a calm young monk with a **shaved head and a small topknot**, **dark green and grey training gi** with a rope belt, bare forearms wrapped in cloth, in a **low counter stance**: knees bent, one open palm forward, the other hand pulled back at the hip, eyes narrowed.
+- Use the hero prompt in "World 1 hero sprites" with this line as the character.
+
+---
+
 ## World 1 villain types: roadmap step 2.10
 
 The game already has these villain types working (four from step 2.10, four from 2.11), borrowing current sprites as stand-ins. Your art replaces the stand-ins. Like the heroes, they are **original characters inspired by Dragon Ball** (space soldiers of an alien tyrant's army), not real characters.
