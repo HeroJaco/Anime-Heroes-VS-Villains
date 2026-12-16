@@ -139,7 +139,13 @@ const GRID_W2=[
   [[204.3,593.0],[338.0,590.2],[458.8,589.9],[577.6,590.0],[694.8,589.3],[812.3,590.5],[928.4,590.8],[1041.1,589.7],[1175.0,593.7]]
 ];
 const WORLD_GRID={1:GRID_W1,2:GRID_W2};
-const UNIT_SCALE=1.54;
+/* Character size on the board, per world (sprite pixels -> game pixels).
+   World 1's rows are about 103 px tall: heroes (~100 px sprites) stand about one tile tall and
+   villains are a bit taller, poking into the row above like PvZ zombies. World 2 keeps its original size. */
+const UNIT_SCALES={1:{hero:1.0,foe:1.25},2:{hero:1.54,foe:1.54}};
+let UNIT=UNIT_SCALES[2];
+const unitScale=(r,foe)=>RG[r].s*(foe?UNIT.foe:UNIT.hero);
+const CHEST=40; // sprite pixels from the feet up to where shots fly
 const FOOT_POS=.3;
 const lerp=(a,b,t)=>a+(b-a)*t;
 let CORNERS,ROWS,COLS,GT,GB,RH,LT,RT,LB,RB,BW,RG;
@@ -368,7 +374,7 @@ function makeWaves(w,L){
   return out;
 }
 function startLevel(w,L){
-  setGrid(WORLD_GRID[w]);
+  setGrid(WORLD_GRID[w]);UNIT=UNIT_SCALES[w];
   B={w,L,coins:150,heroes:[],foes:[],shots:[],drops:[],fx:[],t:0,wi:0,next:18,last:0,queue:[],waves:makeWaves(w,L),bells:[1,1,1,1,1],pick:null,shovel:false,cds:{},speed:1,paused:false,over:false,sky:6,banner:null,tint:0,selH:null};
   show('battle');banner('READY?','Place heroes before the first wave',1.8);info();
 }
@@ -971,16 +977,16 @@ function draw() {
     } else {
       const f=e.f,x=ux(f.r,f.u),spr=FSPR[f.id];
       const bob=Math.round(Math.sin(B.t*6+f.u*3)*2);
-      shadow(x,f.r);
-      drawUnit(spr,f.r,x,bob);
+      shadow(x,f.r,1);
+      drawUnit(spr,f.r,x,bob,1);
 
-      const s=RG[f.r].s*UNIT_SCALE,hh=spr.height*s;
-      const yTop=unitTop(spr,f.r,x)+bob;
+      const s=unitScale(f.r,1),hh=spr.height*s;
+      const yTop=unitTop(spr,f.r,x,1)+bob;
 
       if(f.hit>0) {
         ctx.globalCompositeOperation='lighter';
         ctx.globalAlpha=.5;
-        drawUnit(spr,f.r,x,bob);
+        drawUnit(spr,f.r,x,bob,1);
         ctx.globalAlpha=1;
         ctx.globalCompositeOperation='source-over';
       }
@@ -997,7 +1003,7 @@ function draw() {
 
   for(const s of B.shots) {
     const x=ux(s.r,s.u),sc=RG[s.r].s;
-    let y=FOOT(s.r,x)-62*sc;
+    let y=FOOT(s.r,x)-CHEST*unitScale(s.r);
 
     if(s.lob) {
       y-=Math.sin(Math.min(1,s.k)*Math.PI)*130;
@@ -1042,7 +1048,7 @@ function draw() {
     }
 
     if(e.type==='beam') {
-      const x=ux(e.r,e.u),y=FOOT(e.r,x)-62*RG[e.r].s;
+      const x=ux(e.r,e.u),y=FOOT(e.r,x)-CHEST*unitScale(e.r);
       ctx.globalAlpha=a;
       ctx.fillStyle='#e8453c';
       ctx.fillRect(x,y-11,CW-x,22);
@@ -1098,8 +1104,8 @@ function draw() {
   }
 }
 
-function shadow(x,r){
-  const s=RG[r].s*UNIT_SCALE;
+function shadow(x,r,foe){
+  const s=unitScale(r,foe);
   ctx.fillStyle='rgba(10,20,40,.35)';
   ctx.fillRect(x-22*s,FOOT(r,x)-4*s,44*s,7*s);
 }
@@ -1118,12 +1124,12 @@ function bounds(spr){
   if(x1<0)return full;
   const b={x0,y0,x1,y1};BOX.set(spr,b);return b;
 }
-function unitTop(spr,r,x){
-  const b=bounds(spr),s=RG[r].s*UNIT_SCALE;
+function unitTop(spr,r,x,foe){
+  const b=bounds(spr),s=unitScale(r,foe);
   return FOOT(r,x)-(b.y1+1-b.y0)*s;
 }
-function drawUnit(spr,r,x,bob){
-  const b=bounds(spr),s=RG[r].s*UNIT_SCALE;
+function drawUnit(spr,r,x,bob,foe){
+  const b=bounds(spr),s=unitScale(r,foe);
   const w=spr.width*s,h=spr.height*s;
   const cx=(b.x0+b.x1+1)/2*s,foot=(b.y1+1)*s;
   ctx.drawImage(spr,Math.round(x-cx),Math.round(FOOT(r,x)-foot+bob),Math.round(w),Math.round(h));
@@ -1176,7 +1182,11 @@ function hudArt(L){
     const id=save.load[i],w=x1-x0,h=y1-y0,cx=(x0+x1)/2;
     if(!id){btn(x0,y0,w,h,()=>{});return}
     const d=HEROES[id],cd=B.cds[id]||0,ok=B.coins>=d.cost&&cd<=0,spr=SPR[id];
-    if(spr&&spr.width)ctx.drawImage(spr,cx-22,y0+1,44,51);
+    if(spr&&spr.width){
+      const b=bounds(spr),bw=b.x1-b.x0+1,bh=Math.round((b.y1-b.y0+1)*.62); // top 62%: head and shoulders
+      const k=Math.min((w-4)/bw,(h-3)/bh),dw=bw*k,dh=bh*k;
+      ctx.drawImage(spr,b.x0,b.y0,bw,bh,Math.round(cx-dw/2),y0+1,Math.round(dw),Math.round(dh));
+    }
     if(!ok){ctx.fillStyle='rgba(10,6,20,.32)';ctx.fillRect(x0,y0,w,h)}
     if(cd>0){ctx.fillStyle='rgba(10,6,20,.42)';ctx.fillRect(x0,y0,w,h*cd/d.cd)}
     text(String(d.cost),x1-2,y1-8,15,'#ffc93c','right');
