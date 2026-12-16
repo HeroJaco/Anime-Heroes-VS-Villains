@@ -282,11 +282,17 @@ These replace the earlier "original character" specs (Kaito, Jin, Visor Trooper 
 
 ### Format (every file)
 
-- **96 x 110 pixels**, PNG, **transparent background**. No shadow, ground, text or border.
-- One full-body chibi, feet on the bottom edge, centred. Big head (about a third of the height), thick dark outline, flat pixel shading, same style as the current heroes (attach one as the reference).
-- **Heroes face RIGHT**, into `assets/heroes/`. **Villains face LEFT**, into `assets/villains/`.
+**Style reference: the owner's Bulma image (2026-12-16).** Every sprite should look like it belongs next to her:
+- Chibi but not tiny: the head is about 40% of the height, with a sturdy body and big hands and boots.
+- Three-quarter view, turned toward the enemy: **heroes face RIGHT**, **villains face LEFT**.
+- A **dynamic fighting stance**: knees bent, weight forward, fists or attack ready. No stiff standing poses.
+- A thick black pixel outline, flat colours with 2 to 3 shades and bright highlights (shiny hair), and chunky pixels with no blur or anti-aliasing.
+- A full body from the top of the hair to the soles, centred, with feet on the bottom edge. No shadow, ground, text or border.
+- A **transparent background** (not white). If the tool can only do white, the owner clears it before saving.
+- Big images are fine; send them as they are. Claude checks the pixel grid and tells the owner what size to save. The game shows every hero in a 96 x 110 box.
+- Heroes go in `assets/heroes/`, villains in `assets/villains/`.
 - A **"-bare"** file is the same character in the same pose and position with the armor or shield gone, so the game can swap it in when the piece breaks.
-- Heavies and the boss: fill most of the image; the game draws them bigger.
+- Heavies and the boss fill most of the image; the game draws them bigger.
 - The game copies each file into embedded data (browsers block reading pixels from image files opened from disk). The pictures are not changed.
 
 ### Order
@@ -295,7 +301,7 @@ These replace the earlier "original character" specs (Kaito, Jin, Visor Trooper 
 |---|---|---|---|
 | 1 | heroes/goku.png | Goku | starter |
 | 2 | heroes/krillin.png | Krillin | starter |
-| 3 | heroes/bulma.png | Bulma | starter |
+| 3 | heroes/bulma.png | Bulma (owner's image: red scarf, white tank top, jeans, yellow boots) | starter |
 | 4 | villains/frieza-soldier.png | Frieza Force soldier | 1-1 |
 | 5 | villains/appule.png | Appule | 1-1 |
 | 6 | villains/nappa.png | Nappa | 1-1 |
