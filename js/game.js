@@ -90,6 +90,13 @@ const FOES={
   elite:{n:'Elite Trooper',art:'crawler',hp:300,armor:1100,spd:15,dmg:40,tier:'grunt',kind:'Heavy armor',weak:'lightning'},
   scout:{n:'Speed Scout',art:'blob',hp:190,spd:44,dmg:20,tier:'grunt',kind:'Fast',weak:'ice'},
   shield:{n:'Shield Trooper',art:'crawler',hp:300,shield:800,spd:13,dmg:40,tier:'grunt',kind:'Shield',weak:'fire'},
+  // Step 2.11 types (stand-ins too). fly = passes over heroes without stopping; punches and lobs can't reach it.
+  // dig = travels underground where nothing can hit it, pops up at the far left, then walks right into heroes
+  // from behind. heal = every 4 s heals nearby villains. rally = villains near it move faster.
+  drone:{n:'Sky Drone',art:'blob',hp:160,spd:20,dmg:0,tier:'grunt',kind:'Flying',weak:'wind',fly:1},
+  burrower:{n:'Burrow Trooper',art:'crawler',hp:300,spd:15,dmg:40,tier:'grunt',kind:'Digger',weak:'fire',dig:1},
+  medic:{n:'Field Medic',art:'crawler',hp:260,spd:13,dmg:20,tier:'grunt',kind:'Healer',weak:'curse',heal:1},
+  captain:{n:'Squad Captain',art:'hulk',hp:700,spd:10,dmg:50,tier:'heavy',kind:'Rallies allies',weak:'ice',rally:1},
   zorvax:{n:'Overmind Zorvax',hp:9000,spd:5,dmg:300,tier:'boss',weak:'fire',look:{skin:'#7a5cff',hair:'#2a1f4a',style:'long',face:'four',eye:'#ffd54a',horns:1,hornC:'#e7d6ff',outfit:'#2a1f4a',accent:'#7dff9a',pants:'#1a1330',item:'staff'}},
 };
 /* Worlds and their levels, as data (step 2.4).
@@ -108,13 +115,13 @@ const WORLDS=[
       {hp:1.3,unlock:'akane',waves:[
         {blob:3,crawler:3},{blob:4,crawler:3,hulk:1},{blob:4,crawler:2,trooper:1,hulk:3},{blob:4,crawler:3,trooper:1,hulk:4},{blob:4,crawler:3,trooper:1,hulk:6},{blob:6,crawler:4,trooper:2,hulk:12}]},
       {hp:1.4,unlock:'rook',waves:[
-        {blob:4,crawler:2},{blob:3,scout:1,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2},{blob:3,scout:1,crawler:3,trooper:1,hulk:4},{blob:4,scout:1,crawler:3,trooper:1,hulk:5},{blob:6,scout:2,crawler:5,trooper:2,hulk:10}]},
+        {blob:4,crawler:2},{blob:3,scout:1,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2},{blob:3,scout:1,crawler:3,trooper:1,hulk:4,drone:1},{blob:4,scout:1,crawler:3,trooper:1,hulk:5},{blob:6,scout:2,crawler:5,trooper:2,hulk:10,drone:2}]},
       {hp:1.5,unlock:'gus',waves:[
-        {blob:4,crawler:3},{blob:3,scout:1,crawler:3,hulk:2},{blob:3,scout:1,crawler:3,shield:1,hulk:3},{blob:3,scout:1,crawler:3,trooper:1,hulk:4},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:5},{blob:4,scout:1,crawler:3,trooper:1,shield:1,hulk:6},{blob:6,scout:2,crawler:4,trooper:2,shield:2,hulk:11}]},
+        {blob:4,crawler:3},{blob:3,scout:1,crawler:3,hulk:2},{blob:3,scout:1,crawler:3,shield:1,hulk:3,drone:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:4,burrower:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:5},{blob:4,scout:1,crawler:3,trooper:1,shield:1,hulk:6,drone:1,burrower:1},{blob:6,scout:2,crawler:4,trooper:2,shield:2,hulk:11,drone:2,burrower:2}]},
       {hp:1.6,unlock:'mae',waves:[
-        {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2},{blob:4,scout:1,crawler:2,shield:1,elite:1,hulk:3},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:5},{blob:4,scout:1,crawler:2,trooper:1,elite:1,hulk:6},{blob:4,scout:1,crawler:2,trooper:1,shield:1,elite:1,hulk:7},{blob:6,scout:2,crawler:3,trooper:2,shield:2,elite:1,hulk:12}]},
+        {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2},{blob:4,scout:1,crawler:2,shield:1,elite:1,hulk:3,medic:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:5,drone:1,burrower:1},{blob:4,scout:1,crawler:2,trooper:1,elite:1,hulk:6,medic:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,elite:1,hulk:7,drone:1,burrower:1,medic:1},{blob:6,scout:2,crawler:3,trooper:2,shield:2,elite:1,hulk:12,drone:2,burrower:2,medic:2}]},
       {hp:1.6,boss:1,waves:[
-        {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:4},{blob:4,scout:1,crawler:3,elite:1,shield:1,hulk:5},{blob:4,scout:1,crawler:3,trooper:1,elite:1,hulk:6},{blob:4,scout:2,crawler:2,trooper:1,shield:1,elite:1,hulk:7},{blob:6,scout:2,crawler:4,trooper:2,shield:2,elite:1,hulk:12}]},
+        {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2,drone:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:4,burrower:1},{blob:4,scout:1,crawler:3,elite:1,shield:1,hulk:5,medic:1,captain:1},{blob:4,scout:1,crawler:3,trooper:1,elite:1,hulk:6,drone:1,burrower:1},{blob:4,scout:2,crawler:2,trooper:1,shield:1,elite:1,hulk:7,medic:1,captain:1},{blob:6,scout:2,crawler:4,trooper:2,shield:2,elite:1,hulk:12,drone:2,burrower:2,medic:2,captain:2}]},
     ]},
   // World 2 will be Marineford (One Piece). It has no levels or art yet, so it shows locked, then "coming soon".
   {id:2,n:'Marineford',sub:'The great war at the navy fortress.',soon:1,foes:[],levels:[]},
@@ -693,6 +700,7 @@ function applyElement(f,el,dmg,chained){
 function spawnFoe(q){
   const d=FOES[q.id],m=WORLDS[B.w-1].hpm*LEVEL(B.w,B.L).hp;
   const f={id:q.id,r:q.r,u:q.u??COLS+1.7,hp:Math.round(d.hp*m),max:Math.round(d.hp*m),spd:d.spd/T,dmg:d.dmg,atk:0,slow:0,chill:0,frz:0,frzCd:0,burn:0,bdps:0,btick:.5,stun:0,curse:0,boss:!!d.boss,sk:6,hit:0,
+    fly:!!d.fly,dig:d.dig?1:0,dir:-1,rage:0,hcd:d.heal?2:0,dust:0,
     arm:Math.round((d.armor||0)*m),armMax:Math.round((d.armor||0)*m),shd:Math.round((d.shield||0)*m),shdMax:Math.round((d.shield||0)*m)};
   B.foes.push(f);
   if(f.boss){banner(d.n.toUpperCase()+' DESCENDS','Defeat the boss to win',2.8,'#e8453c');B.tint=1.2;quake(.6,8)}
@@ -706,6 +714,7 @@ function hurt(f,dmg,src,col,el,chained,open){
   if(weak)dmg*=WEAK;
   if(f.curse>0)dmg*=ELEMENTS.curse.amp;
   const att=src&&src.id&&HEROES[src.id]?HEROES[src.id].attack:null;
+  if(f.dig||(f.fly&&(att==='brawl'||att==='lob')))return;   // underground, or out of reach in the air
   if(f.shd>0&&!open&&['shoot','beam','brawl'].includes(att)){   // straight hits land on the shield
     const a=Math.min(f.shd,dmg);f.shd-=a;f.hp-=dmg-a;
     if(f.shd<=0)breakOff(f,'SHIELD BROKE!');
@@ -957,7 +966,7 @@ function update(dt) {
     h.cd-=dt;h.kick=Math.max(0,(h.kick||0)-dt);h.lunge=Math.max(0,(h.lunge||0)-dt);h.drop=Math.max(0,(h.drop||0)-dt);
 
     const ahead=B.foes
-      .filter(f=>f.r===h.r&&f.u>hu-.2&&ux(f.r,f.u)<CW-6)
+      .filter(f=>f.r===h.r&&!f.dig&&f.u>hu-.2&&ux(f.r,f.u)<CW-6)
       .sort((a,b)=>a.u-b.u);
 
     if(d.attack==='coin'&&h.cd<=0) {
@@ -999,7 +1008,7 @@ function update(dt) {
     }
 
     if(d.attack==='brawl'&&h.cd<=0) {
-      const f=ahead.find(f=>f.u-hu<d.range);
+      const f=ahead.find(f=>!f.fly&&f.u-hu<d.range);   // fists can't reach flyers
 
       if(f) {
         h.cd=h.rate;h.lunge=.28;   // lunge half a tile at the target, then step back
@@ -1013,10 +1022,11 @@ function update(dt) {
       }
     }
 
-    if(d.attack==='lob'&&ahead.length&&h.cd<=0) {
+    const ground=ahead.filter(f=>!f.fly);   // lobs land on the ground
+    if(d.attack==='lob'&&ground.length&&h.cd<=0) {
       h.cd=h.rate;h.kick=.18;
       B.shots.push({
-        lob:1,r:h.r,su:hu,tu:ahead[0].u,
+        lob:1,r:h.r,su:hu,tu:ground[0].u,
         k:0,dmg:h.dmg,src:h
       });
     }
@@ -1065,7 +1075,7 @@ function update(dt) {
     if(ux(s.r,s.u)>CW+20)s.dead=1;
 
     const f=B.foes.find(f=>
-      f.r===s.r&&!s.hit.has(f)&&Math.abs(f.u-s.u)<.25
+      f.r===s.r&&!f.dig&&!s.hit.has(f)&&Math.abs(f.u-s.u)<.25
     );
 
     if(f) {
@@ -1086,10 +1096,30 @@ function update(dt) {
       if(f.btick<=0){f.btick=.5;hurt(f,f.bdps*.5,null,ELEMENTS.fire.col)}
     }
 
-    const blk=B.heroes.find(h=>
-      h.r===f.r&&h.hp>0&&
-      f.u-(h.c+.5)<.47&&f.u-(h.c+.5)>-.2
-    );
+    f.rage-=dt;
+    if(f.dig){   // underground: move fast, kick up dust, pop up near the left end
+      f.u-=FOES[f.id].spd*2.6/T*dt;f.dust-=dt;
+      if(f.dust<=0){f.dust=.22;const x=ux(f.r,f.u);fx({type:'dust',x,y:FOOT(f.r,x),t:.5,max:.5})}
+      if(f.u<=.55){f.dig=0;f.dir=1;f.stun=.7;const x=ux(f.r,f.u);
+        fx({type:'dust',x,y:FOOT(f.r,x),t:.6,max:.6});fx({type:'txt',x,y:RG[f.r].top-20,s:'POP!',col:'#e8c27a'})}
+      continue;
+    }
+    if(FOES[f.id].heal&&!(f.frz>0||f.stun>0)){   // healer: mends nearby villains every 4 s
+      f.hcd-=dt;
+      if(f.hcd<=0){f.hcd=4;let any=0;
+        for(const o of B.foes)if(o!==f&&!o.boss&&!o.dig&&o.hp<o.max&&Math.abs(o.r-f.r)<=1&&Math.abs(o.u-f.u)<1.6){
+          const add=Math.min(o.max-o.hp,Math.round(o.max*.15));o.hp+=add;any=1;
+          const x=ux(o.r,o.u);fx({type:'txt',x,y:RG[o.r].top-20,s:'+'+add,col:'#7dff9a'})}
+        if(any)fx({type:'ring',x:ux(f.r,f.u),y:RG[f.r].yc,col:'#7dff9a',t:.5,max:.5})}
+    }
+    if(FOES[f.id].rally)   // captain: nearby villains move faster while it lives
+      for(const o of B.foes)if(o!==f&&!o.boss&&Math.abs(o.r-f.r)<=1&&Math.abs(o.u-f.u)<2)o.rage=.3;
+
+    const blk=f.fly?null:B.heroes.find(h=>{   // flyers pass over heroes
+      if(h.r!==f.r||h.hp<=0)return false;
+      const d=f.u-(h.c+.5);
+      return f.dir>0?d>-.47&&d<.2:d<.47&&d>-.2;   // a popped-up digger bites from behind
+    });
 
     if(f.frz>0||f.stun>0) {
       // frozen or stunned: no moving, no biting
@@ -1102,7 +1132,8 @@ function update(dt) {
           knockBack(f);   // a wind wall shoves its biter back
       }
     } else {
-      f.u-=f.spd*(f.slow>0?ELEMENTS.ice.slowBy:1)*dt;
+      f.u+=f.dir*f.spd*(f.slow>0?ELEMENTS.ice.slowBy:1)*(f.rage>0?1.35:1)*dt;
+      if(f.dir>0&&f.u>=COLS-.5)f.dir=-1;   // a digger that reaches the far end turns back
     }
 
     if(f.boss) {
@@ -1376,7 +1407,9 @@ function drawScene() {
 
     } else {
       const f=e.f,x=ux(f.r,f.u),spr=FSPR[f.id];
-      const bob=f.frz>0?0:Math.round(Math.sin(B.t*6+f.u*3)*2);   // frozen villains stand still
+      if(f.dig)continue;   // underground: only its dust trail shows
+      // frozen villains stand still; flyers hover about half a tile up, their shadow stays on the ground
+      const bob=(f.frz>0?0:Math.round(Math.sin(B.t*6+f.u*3)*2))-(f.fly?Math.round((RG[f.r].bot-RG[f.r].top)*.55):0);
       shadow(x,f.r,1);
       const jig=f.hit>0?{dx:Math.round(3*f.hit/.12+Math.sin(f.hit*90)*2),rot:.04*f.hit/.12}:null;
       drawUnit(spr,f.r,x,bob,1,jig);
@@ -1578,14 +1611,15 @@ const ICONS={   // 7x7 pixel icons: 1 = main colour, 2 = light colour
   lightning:['0001110','0011100','0111000','1222210','0011100','0111000','0110000'],
   curse:['0111110','1111111','1001001','1111111','0111110','0101010','0000000'],
   armor:['0011100','0111110','1122211','1111111','1100011','1100011','0000000'],
+  rage:['0001000','0012100','0122210','1112111','0012100','0012100','0012100'],
   shield:['1111111','1222221','1211121','1211121','0121210','0012100','0001000'],
 };
-const ICON_COL={ice:['#5fa8e8','#e6f7ff'],fire:['#e8453c','#ffe066'],lightning:['#ffb020','#fff3a0'],curse:['#8a3cc8','#e7c8ff'],armor:['#8b97a5','#e6edf3'],shield:['#4a6fa5','#cfe0f5']};
+const ICON_COL={ice:['#5fa8e8','#e6f7ff'],fire:['#e8453c','#ffe066'],lightning:['#ffb020','#fff3a0'],curse:['#8a3cc8','#e7c8ff'],armor:['#8b97a5','#e6edf3'],shield:['#4a6fa5','#cfe0f5'],rage:['#e8453c','#ffb08a']};
 function pixIcon(name,x,y,px,c1,c2){
   ICONS[name].forEach((row,j)=>[...row].forEach((v,i)=>{if(v!=='0'){ctx.fillStyle=v==='1'?c1:c2;ctx.fillRect(Math.round(x+i*px),Math.round(y+j*px),px,px)}}));
 }
 function drawStatus(f,x,spr,bob){
-  if(!(f.slow>0||f.frz>0||f.burn>0||f.stun>0||f.curse>0))return;
+  if(!(f.slow>0||f.frz>0||f.burn>0||f.stun>0||f.curse>0||f.rage>0))return;
   const b=bounds(spr),s=unitScale(f.r,1),w=(b.x1+1-b.x0)*s,feet=FOOT(f.r,x),top=unitTop(spr,f.r,x,1)+bob;
   const P=Math.max(2,Math.round(2*s)),t=B.t,ice=ELEMENTS.ice.col,fire=ELEMENTS.fire.col;
   const px=(cx,cy,c,n=1)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(cx),Math.round(cy),P*n,P*n)};
@@ -1630,6 +1664,7 @@ function drawStatus(f,x,spr,bob){
     for(let i=0;i<3;i++){const a=t*7+i*2.1;px(x+Math.cos(a)*w*.35,top-6*s+Math.sin(a)*3*s,i?'#ffe066':'#ffffff')}
     icons.push('lightning');
   }
+  if(f.rage>0)icons.push('rage');
   // icons over the head, left of centre so they clear the health bar text
   icons.forEach((n,i)=>{const ip=Math.max(3,Math.round(2.4*s));pixIcon(n,x-24*s+i*(8*ip+2),top-12-7*ip-(f.shd>0||f.arm>0?12:0),ip,ICON_COL[n][0],ICON_COL[n][1])});
 }

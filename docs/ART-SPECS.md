@@ -330,7 +330,7 @@ Put the 6 files in `assets/heroes/` and tell me. I'll embed them, add the heroes
 
 ## World 1 villain types: roadmap step 2.10
 
-The game already has these four villain types working, borrowing current sprites as stand-ins. Your art replaces the stand-ins. Like the heroes, they are **original characters inspired by Dragon Ball** (space soldiers of an alien tyrant's army), not real characters.
+The game already has these villain types working (four from step 2.10, four from 2.11), borrowing current sprites as stand-ins. Your art replaces the stand-ins. Like the heroes, they are **original characters inspired by Dragon Ball** (space soldiers of an alien tyrant's army), not real characters.
 
 ### The files
 
@@ -343,6 +343,10 @@ The game already has these four villain types working, borrowing current sprites
 | `assets/villains/speed-scout.png` | Speed Scout | 96 x 110 |
 | `assets/villains/shield-trooper.png` | Shield Trooper, with shield | 96 x 110 |
 | `assets/villains/shield-trooper-bare.png` | Shield Trooper, shield broken | 96 x 110 |
+| `assets/villains/sky-drone.png` | Sky Drone (step 2.11) | 96 x 110 |
+| `assets/villains/burrow-trooper.png` | Burrow Trooper (step 2.11) | 96 x 110 |
+| `assets/villains/field-medic.png` | Field Medic (step 2.11) | 96 x 110 |
+| `assets/villains/squad-captain.png` | Squad Captain (step 2.11) | 96 x 110 |
 
 Each **"-bare"** file must be the same character in the same pose and position, only without the armor or shield, so the swap looks like the piece breaking off.
 
@@ -357,6 +361,10 @@ Each **"-bare"** file must be the same character in the same pose and position, 
 2. **Elite Trooper:** a bigger, meaner trooper in **thick full armor**: large shoulder plates, a heavy chest plate and a **horned helmet**, purple and white. Bare: same trooper without the armor and helmet.
 3. **Speed Scout:** a thin, long-legged alien in a **light grey runner's bodysuit with a scarf flapping behind**, leaning forward mid-sprint, small visor.
 4. **Shield Trooper:** a stocky soldier holding up a **big round energy shield** (glowing blue rim) in front of the body. Bare: same soldier holding only the shield's broken handle.
+5. **Sky Drone:** a small alien soldier riding a **round hover-pod** with a glowing jet underneath, no legs showing; it floats, so leave a little empty space under the pod (the game draws the shadow on the ground).
+6. **Burrow Trooper:** a stocky soldier with a **drill helmet** and big digging claws, dirt on the boots.
+7. **Field Medic:** a soldier in a **white and green coat** with a red-cross-style emblem (an original symbol, not the real Red Cross), holding a glowing green healing device.
+8. **Squad Captain:** a big, broad officer with a **long cape, shoulder spikes and a scouter-style visor**, pointing forward, giving orders. Draw him about as big as the Crag Hulk (the game can scale him).
 
 ### Prompt for ChatGPT (one villain per chat)
 
