@@ -115,7 +115,8 @@ if(!save||!save.own)save=JSON.parse(JSON.stringify(DEF));
 for(const id in save.own)if(!HEROES[id]){if(id==='unit_08'&&!save.own.rook)save.own.rook=save.own[id];delete save.own[id]}
 save.load=save.load.filter(id=>save.own[id]);if(!save.load.length)save.load=Object.keys(save.own).slice(0,6);
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
-function cur(){$('#gems').textContent='💎 '+save.gems;$('#toks').textContent='🎲 '+save.tok}
+function cur(){$('#gems').textContent='💎 '+save.gems;$('#toks').textContent='🎲 '+save.tok;
+  const mg=$('#mGems'),mt=$('#mToks');if(mg){mg.textContent='💎 '+save.gems;mt.textContent='🎲 '+save.tok}}
 
 /* Battlefield geometry. Each world has its own grid, matched to its board art.
    A grid is CORNERS[row line][column line] = [x, y] in 1280x720 game pixels; each tile uses its own 4 corners.
@@ -290,7 +291,7 @@ const ALIEN_BOARD=new Image();ALIEN_BOARD.src=ALIEN_BOARD_DATA;
 const BG={1:ALIEN_BOARD,2:scene(2)},BGURL={1:ALIEN_BOARD_DATA,2:BG[2].toDataURL()};
 
 /* ---------------- views ---------------- */
-let view='play';
+let view='menu';
 function show(v){
   view=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
@@ -299,6 +300,55 @@ function show(v){
   cur();
 }
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+
+/* ---------------- main menu (step 1.9) ----------------
+   The owner's art: background, one sheet of mode signs, and a featured hero.
+   Change MENU.hero (and heroCrop) to feature a new hero each update.
+   Positions are game pixels on a 1280 x 720 stage; crops are [x,y,w,h] in the image. */
+const MENU={
+  bg:'assets/menu-bg.png',
+  hero:'assets/menu-hero.png',heroCrop:[42,7,919,1529],heroBox:{x:60,feet:700,h:520},
+  signs:'assets/menu-signs.png',signsSize:[1536,1024],
+  modes:[ // go: a view to open; no go = "Coming soon"
+    {id:'legacy',    label:'Legacy',    crop:[125,10,1286,339],box:[740,215,480],go:'play'},
+    {id:'roguelike', label:'Roguelike', crop:[17,388,692,240], box:[720,375,245]},
+    {id:'summon',    label:'Summon',    crop:[816,388,699,240],box:[975,375,245],go:'summon'},
+    {id:'infinite',  label:'Infinite',  crop:[17,704,695,238], box:[720,480,245]},
+    {id:'challenges',label:'Challenges',crop:[817,704,698,238],box:[975,480,245]},
+  ],
+  bar:{x:720,y:620,w:500,h:60},
+};
+const pct=(v,of)=>(v/of*100).toFixed(3)+'%';
+function cropHTML(src,[cx,cy,cw,ch],[iw,ih]){ // shows only the [cx,cy,cw,ch] part of the image, scaled to fill its box
+  return `<span class="menu-crop" style="inset:0"><img src="${src}" alt="" draggable="false" style="width:${pct(iw,cw)};left:-${pct(cx,cw)};top:-${pct(cy,ch)}"></span>`;
+}
+function buildMenu(){
+  const M=MENU,st=$('#menuStage');
+  const [hx,hy,hw,hh]=M.heroCrop,hb=M.heroBox,w=hb.h*hw/hh;
+  const box=(x,y,bw,bh)=>`left:${pct(x,1280)};top:${pct(y,720)};width:${pct(bw,1280)};height:${pct(bh,720)}`;
+  st.innerHTML=`<img class="menu-bg" src="${M.bg}" alt="" draggable="false">
+    <div class="menu-hero" style="${box(hb.x,hb.feet-hb.h,w,hb.h)}">${cropHTML(M.hero,M.heroCrop,[1024,1536])}</div>
+    ${M.modes.map(m=>{const [,,cw,ch]=m.crop,[x,y,bw]=m.box,bh=bw*ch/cw;
+      return `<button class="menu-sign${m.go?'':' soon'}" data-mode="${m.id}" style="${box(x,y,bw,bh)}" aria-label="${m.label}${m.go?'':' (coming soon)'}">${cropHTML(M.signs,m.crop,M.signsSize)}${m.go?'':'<span class="ribbon">COMING SOON</span>'}</button>`}).join('')}
+    <div class="menu-bar" style="${box(M.bar.x,M.bar.y,M.bar.w,M.bar.h)}">
+      <span class="menu-cur"><span id="mGems"></span><span id="mToks"></span></span>
+      <button data-go="team">Team</button><button data-go="traits">Traits</button>
+    </div>`;
+  // the hero image is 1024 x 1536; size it from its real size once loaded, in case the owner swaps it
+  const him=st.querySelector('.menu-hero img');
+  const fitHero=()=>{if(!him.naturalWidth)return;const [cx,cy,cw,ch]=M.heroCrop;him.style.width=pct(him.naturalWidth,cw);him.style.left='-'+pct(cx,cw);him.style.top='-'+pct(cy,ch)};
+  him.complete?fitHero():him.addEventListener('load',fitHero);
+  st.addEventListener('click',e=>{
+    const s=e.target.closest('.menu-sign'),g=e.target.closest('[data-go]');
+    if(g)return show(g.dataset.go);
+    if(!s)return;
+    const m=M.modes.find(o=>o.id===s.dataset.mode);
+    if(m.go)return show(m.go);
+    s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake');
+  });
+  cur();
+}
+buildMenu();
 
 function renderPlay(){
   $('#worlds').innerHTML=WORLDS.map(W=>{

@@ -132,3 +132,31 @@ main{padding-bottom:40px}
 #modal{position:fixed;inset:0;background:rgba(5,3,12,.78);display:none;place-items:center;padding:16px;z-index:9}
 #modal .panel{max-width:460px;text-align:center}
 #modal h2{font-size:40px}
+
+/* ---------- main menu (step 1.9) ---------- */
+#v-menu.on{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#090617}
+body:has(#v-menu.on){overflow:hidden}
+.menu-stage{position:relative;width:min(100vw,calc(100vh*16/9));width:min(100vw,calc(100dvh*16/9));aspect-ratio:16/9;overflow:hidden;container-type:inline-size;line-height:0}
+.menu-stage img{image-rendering:pixelated;-webkit-user-drag:none;user-select:none}
+.menu-bg{position:absolute;inset:0;width:100%;height:100%}
+.menu-hero{position:absolute;transform-origin:50% 100%;animation:menuBreathe 3.2s ease-in-out infinite;pointer-events:none}
+.menu-hero img{position:absolute}
+@keyframes menuBreathe{50%{transform:scale(1.012,.982) rotate(-.4deg)}}
+.menu-crop{position:absolute;overflow:hidden}
+.menu-crop img{position:absolute;height:auto}
+.menu-sign{position:absolute;padding:0;margin:0;border:0;min-height:0;border-radius:0;background:none;cursor:pointer;box-shadow:none;
+  transition:transform .12s ease,filter .12s ease}
+.menu-sign .menu-crop{inset:0}
+.menu-sign:hover,.menu-sign:focus-visible{transform:translateY(-4%) scale(1.04);filter:brightness(1.15) drop-shadow(0 0 .6cqw #ffd76a);outline:none}
+.menu-sign:active{transform:translateY(1%) scale(.98)}
+.menu-sign.soon{filter:saturate(.75) brightness(.92)}
+.menu-sign.soon:hover,.menu-sign.soon:focus-visible{filter:saturate(.85) brightness(1.02) drop-shadow(0 0 .5cqw #c9b9ff)}
+.menu-sign .ribbon{position:absolute;right:-3%;top:-14%;transform:rotate(8deg);padding:.25cqw .8cqw;line-height:1.1;
+  background:#d9333f;color:#fff6d8;border:.2cqw solid #2a0f1c;border-radius:.3cqw;white-space:nowrap;
+  font:700 1.3cqw "Pixelify Sans",system-ui,sans-serif;letter-spacing:.04em;text-shadow:.15cqw .15cqw 0 #2a0f1c}
+.menu-sign.shake{animation:menuShake .35s}
+@keyframes menuShake{20%{translate:-2% 0}40%{translate:2% 0}60%{translate:-1.5% 0}80%{translate:1% 0}}
+.menu-bar{position:absolute;display:flex;gap:1cqw;align-items:center;justify-content:flex-end;line-height:1.2}
+.menu-bar button{font-size:1.4cqw;padding:.5cqw 1.3cqw}
+.menu-bar .menu-cur{display:flex;gap:.6cqw;font:700 1.35cqw "Pixelify Sans",system-ui,sans-serif;color:#fff2b6}
+.menu-bar .menu-cur span{background:rgba(14,10,28,.82);border:.2cqw solid #000;border-radius:.4cqw;padding:.3cqw .8cqw}

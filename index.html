@@ -24,6 +24,7 @@
   <div class="cur"><span id="gems">💎 0</span><span id="toks">🎲 0</span></div>
 </div></header>
 <nav id="nav"><div class="wrap">
+  <button data-v="menu">Menu</button>
   <button data-v="play" aria-current="true">Play</button>
   <button data-v="team">Team</button>
   <button data-v="summon">Summon</button>
@@ -31,7 +32,12 @@
 </div></nav>
 
 <main class="wrap">
-<section class="view on" id="v-play">
+<!-- MAIN MENU (step 1.9): built from the MENU data in js/game.js -->
+<section class="view on" id="v-menu" aria-label="Main menu">
+  <div class="menu-stage" id="menuStage"></div>
+</section>
+
+<section class="view" id="v-play">
   <div class="intro"><h2 style="font-size:32px">Pick a world</h2><p>Place heroes on the grid, click coins to collect them, and stop every foe before it reaches your base. Clearing a world unlocks the next one and its summon banner; your heroes travel with you.</p></div>
   <div class="worlds" id="worlds"></div>
 </section>

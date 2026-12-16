@@ -15,7 +15,7 @@ Mark steps done by changing `[ ]` to `[x]`.
 What exists, so each step knows what it builds on:
 
 - **Loading screen** (`js/loader.js`, `assets/loading-screen.png`): progress bar and "click to start", then the game appears.
-- **Menu:** a plain nav bar with Play, Team, Summon, Traits. No main menu screen.
+- **Menu:** a main menu after the loading screen (mode signs, featured hero); the nav bar (Menu, Play, Team, Summon, Traits) is still there inside the screens.
 - **Worlds:** two, each with 3 levels (level 3 is the boss):
   - *Alien Planet* (art: `assets/alien-board.png`): villains Goo Blob, Star Raider, Crag Hulk; boss Overmind Zorvax.
   - *Harbor Fortress* (art drawn in code): pirates and marines; boss Admiral Tidebreaker.
@@ -45,7 +45,7 @@ What exists, so each step knows what it builds on:
 - [x] **1.6 Loading screen polish.** Code only, art untouched: progress-bar timing, "click to start" timing, clean fit at every window size.
 - [x] **1.7 Money feel.** Code only, same amounts as today (rebalancing is a separate decision). Collected coins fly in an arc to the coin counter and the number pops as each lands; hero coins pop out with a hop and bounce beside the hero; sky coins drift down slowly with a gentle sway and a soft glow; coin sizes (small 10, normal 25, big 50); the counter flashes and the card shakes when you can't afford a hero. Money is your **yen bundle** sprite (🎨 done), drawn a bit larger than a coin; on-screen text says "yen".
 - [x] **1.8 Game feel.** Code only: moves, scales and tilts your existing sprites, never redraws them. Idle "breathing" (slight squash and stretch, out of sync per hero); attack recoil (lean back, snap forward); a small knockback jiggle when villains are hit; villains tip over, slide and fade when defeated; heroes drop in with a squash bounce and a dust puff when placed; the level-end gift card grows toward the camera. *(Later, needing your art or OK: white hit flash, element deaths like ash and ice, popping heads.)*
-- [ ] **1.9 Main menu (🎨 needs art from you).** PvZ-style screen after the loading screen: big clickable signs for each mode (Legacy, Roguelike, Summon, Infinite, Challenges; unbuilt modes show "Coming soon"), a featured hero posed on the side (your art), set from one data field so it can change each update. The old nav stays reachable inside modes.
+- [x] **1.9 Main menu (🎨 needs art from you).** PvZ-style screen after the loading screen: big clickable signs for each mode (Legacy, Roguelike, Summon, Infinite, Challenges; unbuilt modes show "Coming soon"), a featured hero posed on the side (your art), set from one data field so it can change each update. The old nav stays reachable inside modes.
 - [ ] **1.10 Data shape.** Give every hero a `role` from the 8 design roles and an `element`; give villains a `tier` (grunt / heavy / boss); move worlds and levels into data. No behavior change; the game plays the same.
 
 ## Phase 2: Legacy, World 1 (Dragon Ball, Alien Planet)
