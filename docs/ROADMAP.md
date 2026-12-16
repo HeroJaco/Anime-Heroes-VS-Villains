@@ -38,8 +38,8 @@ What exists, so each step knows what it builds on:
 ## Phase 1: Foundation
 
 - [x] **1.1 Cleanup.** Fix the small bugs above; rename the page title and header to Anime Heroes vs Villains. No gameplay change.
-- [ ] **1.2 New board image (🎨 you make it).** You make `assets/world1-board.png`, with the HUD frames painted in, to the spec in [ART-SPECS.md](ART-SPECS.md). Claude makes no art. Until it arrives the current board stays exactly as it is.
-- [ ] **1.3 Line the code up with the new board.** Code only: one board definition (5 rows x 9 columns) matching the image, tile hit areas, and where heroes, villains, coins and projectiles sit. Load the new image; the old `alien-board.png` stays untouched. *(Harbor Fortress is drawn by code and would need its own board image to use the new grid; decide then.)*
+- [x] **1.2 New board image (🎨 you make it).** You make `assets/world1-board.png`, with the HUD frames painted in, to the spec in [ART-SPECS.md](ART-SPECS.md). Claude makes no art. Until it arrives the current board stays exactly as it is.
+- [x] **1.3 Line the code up with the new board.** Code only: one board definition (5 rows x 9 columns) matching the image, tile hit areas, and where heroes, villains, coins and projectiles sit. Load the new image; the old `alien-board.png` stays untouched. *(Harbor Fortress is drawn by code and would need its own board image to use the new grid; decide then.)*
 - [ ] **1.4 3/4-view characters.** Heroes and villains stand on their tile, lower rows draw in front, shadows under feet, shots and beams line up at chest height, one consistent sprite scale.
 - [ ] **1.5 Lane guards (🎨 needs a sprite from you).** The base is part of your board image. The lane sweep (the lawnmower) gets a sprite you make; Claude only places and animates its position.
 - [ ] **1.6 Loading screen polish.** Code only, art untouched: progress-bar timing, "click to start" timing, clean fit at every window size.
