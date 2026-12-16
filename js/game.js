@@ -79,8 +79,8 @@ const FOES={
   admiral:{n:'Admiral Tidebreaker',hp:15000,spd:5,dmg:300,boss:1,look:{hair:'#e9e4d4',style:'cap',band:'#1f3a6b',outfit:'#1f3a6b',accent:'#ffd54a',pants:'#13254a',item:'sword'}},
 };
 const WORLDS=[
-  {id:1,n:'Alien Planet',sub:'A strange world under a striped giant. Raiders pour out of the canyon.',foes:['blob','crawler','hulk'],boss:'zorvax',hpm:1,lawn:{a:'#6fd4b4',b:'#5cc4a3',dark:'#3f9d84',light:'#a4ecd4',side:'#8a4a2a',sideDark:'#5e3020'}},
-  {id:2,n:'Harbor Fortress',sub:'Pirates have stormed the navy docks. Hold the gate.',foes:['raider','marine','brute'],boss:'admiral',hpm:1.25,lawn:{a:'#c8915e',b:'#a67246',dark:'#7a4e2c',light:'#d9a873',side:'#5e3a20',sideDark:'#3b2414',planks:1}},
+  {id:1,n:'Alien Planet',sub:'A strange world under a striped giant. Raiders pour out of the canyon.',foes:['blob','crawler','hulk'],boss:'zorvax',hpm:1},
+  {id:2,n:'Harbor Fortress',sub:'Pirates have stormed the navy docks. Hold the gate.',foes:['raider','marine','brute'],boss:'admiral',hpm:1.25},
 ];
 const TRAITS={
   swift:{n:'Swift',d:'+25% attack speed',w:28,spd:1.25,r:'R'},
@@ -117,12 +117,18 @@ save.load=save.load.filter(id=>save.own[id]);if(!save.load.length)save.load=Obje
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 function cur(){$('#gems').textContent='💎 '+save.gems;$('#toks').textContent='🎲 '+save.tok}
 
-/* Board: one straight 5x9 grid shared by every world (3/4 view, PvZ-style).
-   Tiles are slightly wider than tall. Values are even so the half-resolution lawn layer stays pixel-crisp.
-   CORNERS[row line][column line] = [x, y] is built from it; everything below derives from CORNERS. */
+/* Battlefield geometry: every grid corner measured from the 1280×720 background.
+   CORNERS[row line][column line] = [x, y] (6 row lines top→bottom, 9 column lines left→right).
+   Each tile uses its own 4 corners, so every square is matched and centered independently. */
 const CW=1280,CH=720;
-const BOARD={x:204,y:182,tw:108,th:82,rows:5,cols:9};
-const CORNERS=Array.from({length:BOARD.rows+1},(_,r)=>Array.from({length:BOARD.cols+1},(_,c)=>[BOARD.x+c*BOARD.tw,BOARD.y+r*BOARD.th]));
+const CORNERS=[
+  [[228.2,233.8],[343.5,233.2],[461.2,232.1],[579.1,232.9],[695.6,232.6],[809.8,232.1],[921.6,233.7],[1034.8,233.0],[1142.0,232.9]],
+  [[221.2,304.7],[343.2,302.9],[460.1,303.0],[579.0,302.9],[696.4,303.4],[810.2,302.9],[923.7,303.1],[1037.0,302.9],[1150.2,302.6]],
+  [[216.8,375.0],[342.3,373.1],[459.5,373.2],[578.9,373.4],[696.8,373.2],[810.8,373.2],[924.7,373.0],[1038.2,373.2],[1154.4,374.1]],
+  [[214.4,445.9],[341.9,444.9],[459.7,444.8],[579.0,444.6],[696.6,445.0],[811.3,444.3],[925.5,444.8],[1040.3,444.6],[1162.3,444.7]],
+  [[209.0,517.1],[340.9,516.0],[459.2,516.1],[579.2,516.5],[696.2,516.7],[811.8,516.5],[927.1,516.6],[1042.6,516.3],[1168.3,516.3]],
+  [[204.3,593.0],[338.0,590.2],[458.8,589.9],[577.6,590.0],[694.8,589.3],[812.3,590.5],[928.4,590.8],[1041.1,589.7],[1175.0,593.7]]
+];
 const UNIT_SCALE=1.54;
 const FOOT_POS=.3;
 const ROWS=CORNERS.length-1,COLS=CORNERS[0].length-1;
@@ -224,32 +230,28 @@ function scene(w){
     R(20,40,40,34,'#1a1430');R(22,42,36,30,'#7b808c');for(let i=22;i<58;i+=8)R(i,36,5,6,'#7b808c');R(38,8,2,32,'#3b2a1f');R(40,10,18,10,'#e8453c');
     R(30,180,30,58,'#1a1430');R(33,183,24,55,'#3b2a1f');
     poly([[rx(gt)-4,gt-4],[640,gt-8],[640,gb+6],[rx(gb)-6,gb+6]],'#1f5f8b');for(let i=0;i<90;i++){const yy=gt+rnd()*(gb-gt),xx=rx(yy)+rnd()*(640-rx(yy));R(xx,yy,8,1,'#5aa8e0')}
+    for(let r=0;r<ROWS;r++)for(let k=0;k<COLS;k++){
+      const q=[CORNERS[r][k],CORNERS[r][k+1],CORNERS[r+1][k+1],CORNERS[r+1][k]].map(p=>[p[0]/2,p[1]/2]);
+      poly(q,'#3b2414');
+      poly([
+        [q[0][0]+1.5,q[0][1]+1.5],
+        [q[1][0]-1.5,q[1][1]+1.5],
+        [q[2][0]-1.5,q[2][1]-1.5],
+        [q[3][0]+1.5,q[3][1]-1.5]
+      ],(r+k)%2?'#a06a3e':'#94603a');
+      for(let j=1;j<4;j++){
+        const t=j/4,lx_=lerp(q[0][0],q[3][0],t),ly=lerp(q[0][1],q[3][1],t);
+        const rx_=lerp(q[1][0],q[2][0],t),ry=lerp(q[1][1],q[2][1],t);
+        R(lx_+2,(ly+ry)/2,rx_-lx_-4,1,'#6b4226');
+      }
+    }
     R(0,gb+8,640,60,'#1f5f8b');for(let i=0;i<60;i++)R(rnd()*640,gb+10+rnd()*50,10,1,'#3f8fc2');
-  }
-  return c;
-}
-/* Lawn layer: the checkerboard tiles, drawn in code at half resolution on top of each world's backdrop,
-   so every world uses the same grid and only needs new colours and scenery. */
-function lawnLayer(W){
-  const c=document.createElement('canvas');c.width=CW/2;c.height=CH/2;const x=c.getContext('2d'),L=W.lawn;
-  const R=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(h))};
-  let sd=W.id*7919+3;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
-  const X=BOARD.x/2,Y=BOARD.y/2,TW=BOARD.tw/2,TH=BOARD.th/2,WD=TW*BOARD.cols,HT=TH*BOARD.rows;
-  R(X-2,Y-2,WD+4,HT+10,'#120e1a');
-  R(X,Y+HT,WD,6,L.side);R(X,Y+HT+4,WD,2,L.sideDark);
-  for(let r=0;r<BOARD.rows;r++)for(let k=0;k<BOARD.cols;k++){
-    const tx=X+k*TW,ty=Y+r*TH;
-    R(tx,ty,TW,TH,(r+k)%2?L.a:L.b);
-    if(L.planks){for(let j=1;j<4;j++)R(tx+1,ty+Math.round(j*TH/4),TW-2,1,L.dark);R(tx,ty,1,TH,L.dark)}
-    else for(let i=0;i<7;i++){const px=tx+3+rnd()*(TW-8),py=ty+3+rnd()*(TH-7);R(px,py,2,1,L.dark);R(px+1,py-1,1,1,L.light)}
   }
   return c;
 }
 const ALIEN_BOARD_DATA='assets/alien-board.png';
 const ALIEN_BOARD=new Image();ALIEN_BOARD.src=ALIEN_BOARD_DATA;
 const BG={1:ALIEN_BOARD,2:scene(2)},BGURL={1:ALIEN_BOARD_DATA,2:BG[2].toDataURL()};
-const LAWN={},LAWNURL={};
-for(const W of WORLDS){LAWN[W.id]=lawnLayer(W);LAWNURL[W.id]=LAWN[W.id].toDataURL()}
 
 /* ---------------- views ---------------- */
 let view='play';
@@ -267,7 +269,7 @@ function renderPlay(){
     const open=W.id===1||save.prog[1]>=3,heroes=Object.keys(HEROES).filter(k=>HEROES[k].w===W.id).slice(0,3);
     const lv=[1,2,3].map(L=>{const ok=open&&(L===1||save.prog[W.id]>=L-1),done=save.prog[W.id]>=L;
       return `<button data-w="${W.id}" data-l="${L}" class="${L===3?'boss':''}" ${ok?'':'disabled'}>${W.id}-${L}${L===3?' Boss':''}${done?' ✓':''}</button>`}).join('');
-    return `<article class="world"><div class="art" style="background-image:url(${LAWNURL[W.id]}),url(${BGURL[W.id]})">${heroes.map((h,i)=>`<img src="${IMG[h]}" alt="" style="left:${22+i*13}%">`).join('')}<img src="${FSPR[W.foes[1]].toDataURL()}" alt="" style="right:12%">
+    return `<article class="world"><div class="art" style="background-image:url(${BGURL[W.id]})">${heroes.map((h,i)=>`<img src="${IMG[h]}" alt="" style="left:${22+i*13}%">`).join('')}<img src="${FSPR[W.foes[1]].toDataURL()}" alt="" style="right:12%">
       </div><div class="body"><h2>${W.n}</h2><div class="small">${W.sub}</div>${open?'':'<p class="lock">Clear 1-3 to unlock.</p>'}<div class="levels">${lv}</div></div></article>`}).join('');
 }
 $('#worlds').addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(b&&!b.disabled)startLevel(+b.dataset.w,+b.dataset.l)});
@@ -892,7 +894,6 @@ function draw() {
   ctx.imageSmoothingEnabled=false;
   UI=[];
   ctx.drawImage(BG[B.w],0,0,CW,CH);
-  ctx.drawImage(LAWN[B.w],0,0,CW,CH);
   if(B.showGrid){
     ctx.strokeStyle='rgba(255,255,0,.9)';ctx.lineWidth=2;
     for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
@@ -1137,9 +1138,11 @@ function hudPause() {
   btn(x,y,72,64,togglePause);
 }
 
+/* Worlds whose background image already has the HUD frames painted in */
+const ART_HUD={1:true};
 function hud() {
-  // HUD frames are drawn in code for every world (they cover the frames painted into older board art).
-  {
+  // HUD frames and six empty slots are part of the background artwork.
+  if(!ART_HUD[B.w]){
     pill(10,8,206,58);
     coinIcon(46,37,16);
     const title=`${WORLDS[B.w-1].n} - ${B.L}`;
