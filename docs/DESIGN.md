@@ -128,21 +128,21 @@ Each world uses real characters from its anime, matched to slots by what they do
 
 #### World 1: Dragon Ball Z (Alien Planet)
 
-**Legacy heroes** (3 starters, then one per level)
+**Legacy heroes** (3 starters, then one per level). The most popular characters come first.
 
 | Unlock | Hero | Role | Element | Why (from the anime) |
 |---|---|---|---|---|
+| Start | **Goku** | Area (lane beam) | none | Kamehameha down the whole lane; special: Spirit Bomb hits every villain. |
+| Start | **Krillin** | Brawler (melee) | none | Close-range martial artist, Goku's best friend. |
 | Start | **Bulma** | Money | none | Capsule Corp heiress; her capsules and gadgets fund everyone. Drops yen. |
-| Start | **Krillin** | Brawler (melee) | none | Close-range martial artist, Goku's sparring partner. |
-| Start | **Master Roshi** | Area (lane beam) | none | Invented the Kamehameha; MAX Power Kamehameha down the lane, plus a periodic special. |
-| 1-1 | **Goku** | Shooter | none | Rapid ki blasts; special: Kamehameha. |
-| 1-2 | **Android 16** | Wall | Wind | Huge, nearly indestructible android; Rocket Punch knocks villains back. |
-| 1-3 | **Tien** | Slow / freeze | Ice (slow, freeze) | Neo Tri-Beam pinned Cell into the ground; Solar Flare blinds. |
-| 1-4 | **Piccolo** | Lobber | none | Hellzone Grenade: ki blasts that circle and drop from above, over shields. |
-| 1-5 | **Vegeta** | One-shot (3x3 blast) | Fire | Final Explosion against Majin Buu: drop in, blow up everything nearby. |
-| 1-6 | **Gohan (Super Saiyan 2)** | Shooter (chain) | Lightning | The lightning aura of Super Saiyan 2 against Cell; shots chain and stun. |
+| 1-1 | **Vegeta** | Shooter | none | Rapid ki-blast barrages; special: Galick Gun. |
+| 1-2 | **Gohan (Super Saiyan 2)** | Shooter (chain) | Lightning | The lightning aura of Super Saiyan 2 against Cell; shots chain and stun. |
+| 1-3 | **Piccolo** | Lobber | none | Hellzone Grenade: ki blasts that circle and drop from above, over shields. |
+| 1-4 | **Tien** | Slow / freeze | Ice (slow, freeze) | Neo Tri-Beam pinned Cell into the ground; Solar Flare blinds. |
+| 1-5 | **Android 16** | Wall | Wind | Huge, nearly indestructible android; Rocket Punch knocks villains back. |
+| 1-6 | **Chiaotzu** | One-shot (3x3 blast) | Fire | Self-destructed on Nappa: drop in, blow up everything nearby. |
 
-**Summon banner** (World 1): Rare: Yamcha (Wolf Fang Fist, brawler), Chiaotzu (telekinesis, stun), Videl (brawler). Epic: **Future Trunks** (the counter one-shot, replaces Jin: arrives and cuts Frieza down in one stroke), Android 18 (energy-disc shooter). Mythic: **Gotenks** (Super Ghost Kamikaze Attack: ghosts drift out and explode, Curse element).
+**Summon banner** (World 1): Rare: Master Roshi (MAX Power Kamehameha, lane beam), Yamcha (Wolf Fang Fist, brawler), Videl (brawler). Epic: **Future Trunks** (the counter one-shot, replaces Jin: arrives and cuts Frieza down in one stroke), Android 18 (energy-disc shooter). Mythic: **Gotenks** (Super Ghost Kamikaze Attack: ghosts drift out and explode, Curse element).
 
 **Villains**
 
@@ -165,16 +165,16 @@ Each world uses real characters from its anime, matched to slots by what they do
 
 #### World 2: One Piece, Marineford
 
-**Legacy heroes** (one per level)
+**Legacy heroes** (one per level). The most popular characters come first.
 
 | Unlock | Hero | Role | Element | Why |
 |---|---|---|---|---|
-| 2-1 | **Ace** | Shooter | Fire | Fire Fist: flame shots that burn. |
-| 2-2 | **Jozu** | Wall | none | Diamond body: the toughest wall. |
-| 2-3 | **Mr. 3** | Slow / freeze | Ice (slow, freeze) | Wax: Candle Lock pins villains' feet. |
+| 2-1 | **Luffy** | Brawler (long reach) | none | Gum-Gum punches stretch further than other brawlers; special: Conqueror's Haki stuns every villain on screen, as it knocked out rows of Marines at Marineford. |
+| 2-2 | **Ace** | Shooter | Fire | Fire Fist: flame shots that burn. |
+| 2-3 | **Whitebeard** | Area | Wind | Quake: shockwaves through the whole board that knock villains back. |
 | 2-4 | **Jinbe** | Lobber | none | Fishman Karate: hurls water shots (Buraikan) that land from above. |
-| 2-5 | **Luffy** | One-shot (screen stun) | Lightning (stun) | His Conqueror's Haki burst at Marineford knocked out rows of Marines. A new one-shot move: stun every villain. |
-| 2-6 | **Whitebeard** | Area | Wind | Quake: shockwaves through the whole board that knock villains back. |
+| 2-5 | **Jozu** | Wall | none | Diamond body: the toughest wall. |
+| 2-6 | **Mr. 3** | Slow / freeze | Ice (slow, freeze) | Wax: Candle Lock pins villains' feet. |
 
 **Summon banner** (World 2): Rare: **Buggy** (money: the treasure hunter; Muggy Ball cannonballs as a later upgrade), Mr. 1 (blade brawler), Inazuma (scissors, ground trap). Epic: Crocodile (sand dries villains out: Curse), Ivankov (support), Marco (phoenix flames heal heroes). Mythic: **Shanks** (ends the war).
 
@@ -195,7 +195,7 @@ Each world uses real characters from its anime, matched to slots by what they do
 | Heavy | **Marine giants** (Vice Admiral John Giant) | Huge and slow. |
 | Boss | **Akainu** | The magma admiral who ended Ace's life; magma fists and Meteor Volcano. |
 
-New mechanics these would need later (not built yet): Aokiji freezing heroes, Pacifista lasers, Luffy's screen-wide stun one-shot, healer heroes (Marco).
+New mechanics these would need later (not built yet): Aokiji freezing heroes, Pacifista lasers, Luffy's screen-wide stun special, healer heroes (Marco).
 
 ### One-shot heroes
 
