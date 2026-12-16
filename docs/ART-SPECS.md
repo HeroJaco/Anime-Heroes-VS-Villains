@@ -276,124 +276,48 @@ Put the files in `assets/` (you can send them a few at a time) and say which one
 
 ---
 
-## World 1 hero sprites: roadmap step 2.8
+## World 1 character sprites: real Dragon Ball Z characters (roster in DESIGN.md)
 
-Six original heroes inspired by Dragon Ball. They must **not** be the real characters: different names, faces, hair and outfits, just the same flavour (martial-arts gi, ki energy, spiky hair, capes, auras). Who they are and what they do is in [DESIGN.md](DESIGN.md), "World 1 heroes".
+These replace the earlier "original character" specs (Kaito, Jin, Visor Trooper and the rest), which are no longer used. Make them in this order: it is the order the game needs them.
 
-### The files
+### Format (every file)
 
-| File | Hero |
-|---|---|
-| `assets/heroes/kaito.png` | Kaito, Ki Blaster |
-| `assets/heroes/borr.png` | Borr, Green Sentinel |
-| `assets/heroes/shiro.png` | Shiro, Frost Monk |
-| `assets/heroes/sanme.png` | Sanme, Third-Eye Mystic |
-| `assets/heroes/hana.png` | Hana, Spirit Bomber |
-| `assets/heroes/raiga.png` | Raiga, Storm Prince |
+- **96 x 110 pixels**, PNG, **transparent background**. No shadow, ground, text or border.
+- One full-body chibi, feet on the bottom edge, centred. Big head (about a third of the height), thick dark outline, flat pixel shading, same style as the current heroes (attach one as the reference).
+- **Heroes face RIGHT**, into `assets/heroes/`. **Villains face LEFT**, into `assets/villains/`.
+- A **"-bare"** file is the same character in the same pose and position with the armor or shield gone, so the game can swap it in when the piece breaks.
+- Heavies and the boss: fill most of the image; the game draws them bigger.
+- The game copies each file into embedded data (browsers block reading pixels from image files opened from disk). The pictures are not changed.
 
-### Format (same as the current heroes)
+### Order
 
-- **96 x 110 pixels**, PNG, **transparent background**. No shadow, no ground, no text, no frame.
-- One full-body chibi character, standing, **facing right** (toward the villains), feet at the bottom edge, centred.
-- Big head, about 1/3 of the height, like Penny, Ren and Tetsu. Same thick dark outline and flat pixel shading.
-- If ChatGPT gives you a big image, that's fine: send it and I'll tell you if it needs fixing before you shrink it. The final file must be 96 x 110.
-- The game turns each file into embedded data (a new file, `js/hero-art-w1.js`), because browsers won't let the game read pixels from image files opened from disk. The picture itself is not changed.
+| # | File | Character | Needed for |
+|---|---|---|---|
+| 1 | heroes/goku.png | Goku | starter |
+| 2 | heroes/krillin.png | Krillin | starter |
+| 3 | heroes/bulma.png | Bulma | starter |
+| 4 | villains/frieza-soldier.png | Frieza Force soldier | 1-1 |
+| 5 | villains/appule.png | Appule | 1-1 |
+| 6 | villains/nappa.png | Nappa | 1-1 |
+| 7 | heroes/vegeta.png | Vegeta | 1-1 unlock |
+| 8 | heroes/gohan-ss2.png | Gohan, Super Saiyan 2 | 1-2 unlock |
+| 9 | villains/cui.png + cui-bare.png | Cui | 1-3 |
+| 10 | heroes/piccolo.png | Piccolo | 1-3 unlock |
+| 11 | villains/burter.png | Burter | 1-4 |
+| 12 | villains/cell-jr.png | Cell Junior | 1-4 |
+| 13 | heroes/tien.png | Tien | 1-4 unlock |
+| 14 | villains/android-19.png + android-19-bare.png | Android 19 | 1-5 |
+| 15 | villains/saibaman.png | Saibaman | 1-5 |
+| 16 | heroes/android-16.png | Android 16 | 1-5 unlock |
+| 17 | villains/zarbon.png + zarbon-bare.png | Zarbon | 1-6 |
+| 18 | villains/babidi.png | Babidi | 1-6 |
+| 19 | villains/raditz.png | Raditz | 1-6 |
+| 20 | heroes/chiaotzu.png | Chiaotzu | 1-6 unlock |
+| 21 | villains/ginyu.png | Captain Ginyu | 1-7 |
+| 22 | villains/fat-buu.png | Majin Buu (Fat) | 1-7 |
+| 23 | villains/frieza-1.png, frieza-2.png, frieza-final.png | Frieza, three forms | boss, steps 2.14 and 2.15 |
 
-### What each one shows
-
-1. **Kaito:** a cheerful young fighter, messy spiky dark-blue hair, **blue and white gi** with a wide belt, wristbands, one hand forward holding a small glowing **white-blue ki ball**.
-2. **Borr:** a tall, calm guardian with **green skin**, pointed ears, a white turban-like headwrap, purple gi and a **long white cape**, arms crossed, solid wide stance.
-3. **Shiro:** a short **bald monk** with a small forehead mark of 3 dots, **pale blue and white gi**, holding up a spinning **icy-blue disc** of energy.
-4. **Sanme:** a lean fighter with a **third eye** on the forehead, short black hair, **green sash over a grey sleeveless top**, one palm up with a floating **yellow ki orb**.
-5. **Hana:** a small, brave girl with two short ponytails, **orange and red gi**, both arms raised holding a **large glowing orange energy sphere** above her head (the sphere may go up to the top edge).
-6. **Raiga:** a proud prince with tall **flame-shaped black hair** shot with a **yellow electric glow**, dark **navy bodysuit with white gloves and boots**, a short red cape, arms crossed, small **yellow sparks** around him.
-
-### Prompt for ChatGPT (one hero per chat; change the last line each time)
-
-```
-Pixel art game sprite, 96 x 110 pixels, transparent background.
-One chibi anime fighter, full body, standing, facing right, feet touching the bottom edge, centred.
-Big head (about one third of the height), thick dark outline, flat pixel shading, bright saturated colours,
-no anti-aliasing, no shadow, no ground, no text, no border.
-An ORIGINAL character inspired by 90s martial-arts anime. Do not copy any existing character's face, hair or outfit.
-Match the style of the attached sprite exactly (same scale, outline and shading).
-Character: <paste that hero's line from "What each one shows">
-```
-
-Attach one of the current hero sprites (Penny, Ren or Tetsu) as the style reference.
-
-### When you send them
-
-Put the 6 files in `assets/heroes/` and tell me. I'll embed them, add the heroes to the game and swap them into Legacy 1-1 to 1-6. You can also send them a few at a time; heroes without art wait.
-
----
-
-## Jin, Counter Monk: roadmap step 2.12
-
-A summon-side Epic hero (World 1 banner) who waits in a counter stance and one-shots the first villain that comes close. He borrows Ren's sprite until this art arrives. Original character, inspired by Dragon Ball's martial-arts masters, not a real character.
-
-- **File:** `assets/heroes/jin.png`, **96 x 110**, PNG, transparent background, no shadow, ground or text.
-- Full-body chibi, **facing right**, feet on the bottom edge, centred, same style as Penny, Ren and Tetsu.
-- **Shows:** a calm young monk with a **shaved head and a small topknot**, **dark green and grey training gi** with a rope belt, bare forearms wrapped in cloth, in a **low counter stance**: knees bent, one open palm forward, the other hand pulled back at the hip, eyes narrowed.
-- Use the hero prompt in "World 1 hero sprites" with this line as the character.
-
----
-
-## World 1 villain types: roadmap step 2.10
-
-The game already has these villain types working (four from step 2.10, four from 2.11, two heavies from 2.13), borrowing current sprites as stand-ins. Your art replaces the stand-ins. Like the heroes, they are **original characters inspired by Dragon Ball** (space soldiers of an alien tyrant's army), not real characters.
-
-### The files
-
-| File | Villain | Size |
-|---|---|---|
-| `assets/villains/visor-trooper.png` | Visor Trooper, with armor | 96 x 110 |
-| `assets/villains/visor-trooper-bare.png` | Visor Trooper, armor broken off | 96 x 110 |
-| `assets/villains/elite-trooper.png` | Elite Trooper, with heavy armor | 96 x 110 |
-| `assets/villains/elite-trooper-bare.png` | Elite Trooper, armor broken off | 96 x 110 |
-| `assets/villains/speed-scout.png` | Speed Scout | 96 x 110 |
-| `assets/villains/shield-trooper.png` | Shield Trooper, with shield | 96 x 110 |
-| `assets/villains/shield-trooper-bare.png` | Shield Trooper, shield broken | 96 x 110 |
-| `assets/villains/sky-drone.png` | Sky Drone (step 2.11) | 96 x 110 |
-| `assets/villains/burrow-trooper.png` | Burrow Trooper (step 2.11) | 96 x 110 |
-| `assets/villains/field-medic.png` | Field Medic (step 2.11) | 96 x 110 |
-| `assets/villains/squad-captain.png` | Squad Captain (step 2.11) | 96 x 110 |
-| `assets/villains/tailed-brute.png` | Tailed Brute (step 2.13) | 96 x 110 |
-| `assets/villains/bubble-glutton.png` | Bubble Glutton (step 2.13) | 96 x 110 |
-
-Each **"-bare"** file must be the same character in the same pose and position, only without the armor or shield, so the swap looks like the piece breaking off.
-
-### Format
-
-- **96 x 110 pixels**, PNG, **transparent background**, no shadow, ground or text.
-- Full-body chibi, **facing left** (toward the heroes), feet on the bottom edge, centred. Same thick outline and flat pixel shading as the heroes.
-
-### What each one shows
-
-1. **Visor Trooper:** a small alien foot soldier with a **one-eye visor over the left eye** (a glowing green lens), and **light shoulder-pad armor and a chest plate** in white with a brown trim, over a dark bodysuit. Bare: same soldier in just the bodysuit, visor kept.
-2. **Elite Trooper:** a bigger, meaner trooper in **thick full armor**: large shoulder plates, a heavy chest plate and a **horned helmet**, purple and white. Bare: same trooper without the armor and helmet.
-3. **Speed Scout:** a thin, long-legged alien in a **light grey runner's bodysuit with a scarf flapping behind**, leaning forward mid-sprint, small visor.
-4. **Shield Trooper:** a stocky soldier holding up a **big round energy shield** (glowing blue rim) in front of the body. Bare: same soldier holding only the shield's broken handle.
-5. **Sky Drone:** a small alien soldier riding a **round hover-pod** with a glowing jet underneath, no legs showing; it floats, so leave a little empty space under the pod (the game draws the shadow on the ground).
-6. **Burrow Trooper:** a stocky soldier with a **drill helmet** and big digging claws, dirt on the boots.
-7. **Field Medic:** a soldier in a **white and green coat** with a red-cross-style emblem (an original symbol, not the real Red Cross), holding a glowing green healing device.
-8. **Squad Captain:** a big, broad officer with a **long cape, shoulder spikes and a scouter-style visor**, pointing forward, giving orders. Draw him about as big as the Crag Hulk (the game can scale him).
-9. **Tailed Brute:** a huge, muscular warrior with **very long spiky black hair down to the knees**, a furry brown tail wrapped round the waist, dark armor with big shoulder plates, fists raised to smash. Draw him filling most of the image (the game draws heavies bigger).
-10. **Bubble Glutton:** a round, **pink, rubbery giant** with a small head tentacle, a big grin, a purple vest and white baggy pants with a gold belt, arms up ready to body-slam. Fill most of the image.
-
-### Prompt for ChatGPT (one villain per chat)
-
-```
-Pixel art game sprite, 96 x 110 pixels, transparent background.
-One chibi anime villain, full body, standing, facing LEFT, feet touching the bottom edge, centred.
-Big head (about one third of the height), thick dark outline, flat pixel shading, bright saturated colours,
-no anti-aliasing, no shadow, no ground, no text, no border.
-An ORIGINAL alien space soldier inspired by 90s martial-arts anime. Do not copy any existing character.
-Match the style of the attached sprite exactly (same scale, outline and shading).
-Villain: <paste that villain's line from "What each one shows">
-```
-
-For each **-bare** file, start a new message in the same chat: "Same character, same pose and position, but without the armor (or shield)."
+Summon-side heroes (Future Trunks, Gotenks, Master Roshi, Yamcha, Videl, Android 18) and World 2 come after these.
 
 ---
 
