@@ -50,7 +50,7 @@ What exists, so each step knows what it builds on:
 ## Phase 2: Legacy, World 1 (Dragon Ball, Alien Planet)
 
 - [x] **2.1 Split the two sides.** Legacy battles use base stats only: no stars, no traits. Save file gets separate Legacy progress, Legacy heroes and a Legacy team, with the old save converted, not wiped. Legacy heroes unlock by playing: 3 starters, then one per level (for now the current heroes stand in: 1-1 Yuki, 1-2 Bakuha, 1-3 Akane, 2-1 Rook, 2-2 Gus, 2-3 Mae; step 2.8 swaps in the real ones). The Team screen has a Legacy team and a Summon team.
-- [ ] **2.2 Menu look (🎨 art: `ui-kit.png` done, `ui-icons.png` needs a redo).** Code only, using your UI kit on every screen: the panel frame (stretched with its corners kept), a title plaque per screen in its own colour (Legacy gold, Team teal, Summon purple, Traits blue), tabs, the four buttons, the round close button and slot frames. Your icons replace the emoji (gem, reroll token, stars, lock, hourglass). Hero cards in Team and Traits sit in your rarity frames (`rarity-frames 1.png`: Rare blue, Epic purple, Mythic gold). All text stays in the pixel font. *(Waiting on: `ui-icons.png` again with a truly transparent background; until then the emoji stay.)*
+- [x] **2.2 Menu look (🎨 art: `ui-kit.png` used, `ui-icons.png` needs a redo).** Done: every screen sits in your panel frame (cut into 9 pieces so the corners keep their shape), each screen title is on your plaque (text colour per screen: Legacy gold, Team teal, Summon purple, Traits blue), nav and team tabs use your tab pieces, buttons use your four colours (level green, boss red, summon gold, back blue), the result box has your round close button, Traits shows the hero in your slot frame, and hero cards sit in your rarity frames with the name on the strip. All text stays in the pixel font. **Still waiting:** `ui-icons.png` again with a truly transparent background; until then the emoji (gem, token, stars) stay.
 - [ ] **2.3 Legacy map screen (🎨 art done: `legacy-bg.png`, `world1-map.png`, `level-nodes.png`).** Replaces the current world list for Legacy. Left: a list of world cards (picture cropped from each world's board, name, CLEAR stamp, stars). Middle: your World 1 map with a node marker on each of the 6 clearings and the boss arena, each locked, open, cleared or boss. Clicking a node opens a preview panel: level number and name, the villains coming, loot (gems, hero unlocked on first clear), and a big green PLAY. Up to 3 stars per level, decided by a simple rule (for example: clear, no lane guard used, no hero lost). *(Decisions: the star rule; Normal/Hard modes now or later.)*
 - [ ] **2.4 Authored levels.** Each World 1 level's waves are written as data instead of random. *(Decision: what happens to Harbor Fortress.)*
 - [ ] **2.5 Status effects, part 1.** A shared effect system; visuals need your art or your OK for simple code effects; Ice (slow, then freeze) and Fire (burn). *(Decision: how many elements to start with.)*
@@ -95,9 +95,9 @@ Art you've made that a later step puts into the game. Files stay untracked in gi
 
 | File | Used in | Status |
 |---|---|---|
-| `assets/ui-kit.png` | 2.2 Menu look | Ready |
+| `assets/ui-kit.png` | 2.2 Menu look | Used |
 | `assets/ui-icons.png` | 2.2 Menu look | **Redo:** background is a grey haze, not transparent |
-| `assets/rarity-frames 1.png` | 2.2 (Team, Traits), 3.2 (reveal) | Ready |
+| `assets/rarity-frames 1.png` | 2.2 (Team), 3.2 (reveal) | Used in Team; reveal waits for 3.2 |
 | `assets/legacy-bg.png` | 2.3 Legacy map screen | Ready |
 | `assets/world1-map.png` | 2.3 Legacy map screen | Ready (Claude measures the 6 clearings and the arena) |
 | `assets/level-nodes.png` | 2.3 Legacy map screen | Ready |
