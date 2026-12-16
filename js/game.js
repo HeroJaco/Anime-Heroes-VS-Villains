@@ -142,6 +142,7 @@ if(!save.legacy){
 for(const W of WORLDS)save.legacy.prog[W.id]=save.legacy.prog[W.id]||0;
 for(const id in save.legacy.own)if(!HEROES[id])delete save.legacy.own[id];
 save.legacy.load=save.legacy.load.filter(id=>save.legacy.own[id]);if(!save.legacy.load.length)save.legacy.load=Object.keys(save.legacy.own).slice(0,6);
+if(!save.legacy.stars)save.legacy.stars={};   // step 2.3: best stars per level, e.g. {'1-2':3}
 const LG=save.legacy;   // shorthand for the Legacy part of the save
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 persist();   // store a converted save straight away
@@ -397,7 +398,7 @@ const KIT={
 };
 const BUTTON_SKINS=[   // which buttons get which colour; the first match wins
   ['#mretry','green'],['#mback','blue'],['#bquit','red'],['.menu-bar button','blue'],['.to-menu','blue'],
-  ['.levels button.boss','red'],['.levels button','green'],['.pull button','gold'],
+  ['.lg-play','green'],['.pull button','gold'],
 ];
 const cropVars=([x,y,w,h])=>`--cx:${x};--cy:${y};--cw:${w};--ch:${h}`;
 function skinHTML(name){
@@ -422,7 +423,7 @@ function dressPanel(el){
   el.insertAdjacentHTML('afterbegin',`<div class="f9" aria-hidden="true">${cells}</div>`);
 }
 function dressAll(){
-  document.querySelectorAll('main > .view:not(#v-menu):not(#v-battle), #mbody').forEach(dressPanel);
+  document.querySelectorAll('main > .view:not(#v-menu):not(#v-battle):not(#v-play), #mbody, #lgSide').forEach(dressPanel);
   document.querySelectorAll('.intro h2, #mbody h2').forEach(h=>{if(!h.classList.contains('plaque'))h.classList.add('plaque','crop','kit')});
   const done=new Set();
   for(const [sel,name] of BUTTON_SKINS)document.querySelectorAll(sel).forEach(b=>{if(!done.has(b)){done.add(b);dressButton(b,name)}});
@@ -439,15 +440,96 @@ new MutationObserver(()=>{if(dressQueued)return;dressQueued=true;queueMicrotask(
   .observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-current','aria-pressed']});
 dressAll();
 
-function renderPlay(){
-  $('#worlds').innerHTML=WORLDS.map(W=>{
-    const open=W.id===1||LG.prog[W.id-1]>=LAST(W.id-1),heroes=Object.keys(HEROES).filter(k=>HEROES[k].w===W.id).slice(0,3);
-    const lv=W.levels.map((lev,i)=>{const L=i+1,ok=open&&(L===1||LG.prog[W.id]>=L-1),done=LG.prog[W.id]>=L;
-      return `<button data-w="${W.id}" data-l="${L}" class="${lev.boss?'boss':''}" ${ok?'':'disabled'}>${W.id}-${L}${lev.boss?' Boss':''}${done?' ✓':''}</button>`}).join('');
-    return `<article class="world"><div class="art" style="background-image:url(${BGURL[W.id]})">${heroes.map((h,i)=>`<img src="${IMG[h]}" alt="" style="left:${22+i*13}%">`).join('')}<img src="${FSPR[W.foes[1]].toDataURL()}" alt="" style="right:12%">
-      </div><div class="body"><h2>${W.n}</h2><div class="small">${W.sub}</div>${open?'':'<p class="lock">Clear 1-3 to unlock.</p>'}<div class="levels">${lv}</div></div></article>`}).join('');
+/* ---------------- Legacy map (step 2.3) ----------------
+   The owner's art: legacy-bg.png behind everything, each world's map, and level-nodes.png markers.
+   MAPS: where each clearing is, in the map image's own pixels (measured from the art). Normal levels take
+   the clearings in order, the boss level takes the arena. A world with no map art yet shows its battle
+   board with the nodes in a row. NODE_ART: [x, y, w, h] of each marker in level-nodes.png. */
+const MAPS={
+  1:{src:'assets/world1-map.png',size:[1672,941],
+     spots:[[324,819],[458,687],[702,616],[868,502],[929,361],[1207,315]],arena:[1445,212]},
+};
+const NODE_ART={locked:[24,416,326,272],open:[378,416,318,272],cleared:[722,416,320,272],boss:[1072,334,432,376]};
+const STAR_RULE=['Clear the level','No lane guard used','No hero lost'];
+let mapW=1,mapSel=null;   // the world shown and the node picked
+const worldOpen=w=>w===1||LG.prog[w-1]>=LAST(w-1);
+const levelOpen=(w,L)=>worldOpen(w)&&(L===1||LG.prog[w]>=L-1);
+const starsOf=(w,L)=>LG.stars[w+'-'+L]||0;
+const starText=n=>`<span class="star-on">${'★'.repeat(n)}</span><span class="star-off">${'★'.repeat(3-n)}</span>`;   // the pixel font draws ☆ like ★, so empty stars are dim ★
+function mapNodes(w){
+  const W=WORLDS[w-1],M=MAPS[w],out=[];let k=0;
+  const pos=M?([x,y])=>[x/M.size[0]*100,y/M.size[1]*100]:null;
+  W.levels.forEach((lev,i)=>{const L=i+1;
+    const at=M?pos(lev.boss?M.arena:M.spots[k++]):(lev.boss?[84,48]:[14+i*24,64]);
+    out.push({L,lev,at});
+  });
+  if(M)for(;k<M.spots.length;k++)out.push({soon:1,at:pos(M.spots[k])});   // clearings with no level yet
+  return out;
 }
-$('#worlds').addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(b&&!b.disabled)startLevel(+b.dataset.w,+b.dataset.l)});
+function nodeState(w,nd){
+  if(nd.soon)return 'soon';
+  if(!levelOpen(w,nd.L))return 'locked';
+  return LG.prog[w]>=nd.L?'cleared':'open';
+}
+function renderPlay(){
+  if(!worldOpen(mapW))mapW=1;
+  const W=WORLDS[mapW-1],M=MAPS[mapW],nodes=mapNodes(mapW);
+  if(!mapSel||mapSel.w!==mapW){   // pick the next level to play
+    const next=nodes.find(nd=>!nd.soon&&nodeState(mapW,nd)==='open')||nodes.filter(nd=>!nd.soon).pop();
+    mapSel={w:mapW,L:next.L};
+  }
+  const cards=WORLDS.map(V=>{
+    const open=worldOpen(V.id),cleared=LG.prog[V.id]>=LAST(V.id);
+    const st=V.levels.reduce((a,_,i)=>a+starsOf(V.id,i+1),0);
+    return `<button class="lg-world ${V.id===mapW?'on':''}" data-world="${V.id}" ${open?'':'disabled'} aria-pressed="${V.id===mapW}">
+      <span class="lg-pic" style="background-image:url(${BGURL[V.id]})">${cleared?'<span class="lg-stamp">CLEAR</span>':''}${open?'':'<span class="lg-lock">🔒</span>'}</span>
+      <span class="lg-wname">${V.id}. ${V.n}</span>
+      <span class="lg-wsub">${open?`★ ${st} / ${V.levels.length*3}`:'Clear '+(V.id-1)+'-'+LAST(V.id-1)+' to unlock'}</span></button>`}).join('');
+  const nodeHTML=nodes.map(nd=>{
+    const s=nodeState(mapW,nd),boss=nd.lev&&nd.lev.boss,art=NODE_ART[boss?'boss':s==='soon'?'locked':s];
+    const sel=!nd.soon&&mapSel.L===nd.L,label=nd.soon?'Coming soon':`Level ${mapW}-${nd.L}${boss?' (boss)':''}, ${s}`;
+    return `<button class="lg-node ${s} ${boss?'boss':''} ${sel?'sel':''} ${s==='open'?'next':''}" style="left:${nd.at[0]}%;top:${nd.at[1]}%" data-l="${nd.L||''}" aria-label="${label}">
+      <i class="crop lnode" style="--cx:${art[0]};--cy:${art[1]};--cw:${art[2]};--ch:${art[3]}"></i>
+      ${nd.soon?'':`<span class="lg-nnum">${mapW}-${nd.L}</span><span class="lg-nstars">${s==='cleared'?starText(starsOf(mapW,nd.L)):boss&&s==='locked'?'LOCKED':''}</span>`}</button>`}).join('');
+  $('#lgStage').innerHTML=`
+    <img class="lg-bg" src="assets/legacy-bg.png" alt="">
+    <button class="go-home to-menu lg-menu">Menu</button>
+    <button class="xbtn crop kit go-home lg-x" aria-label="Back to the menu" title="Back to the menu"></button>
+    <h2 class="plaque crop kit lg-title">Legacy</h2>
+    <div class="lg-worlds">${cards}</div>
+    <div class="lg-map"><div class="lg-mapbox ${M?'':'board'}">
+      <img src="${M?M.src:BGURL[mapW]}" alt="${W.n} map">${nodeHTML}</div>
+      <div class="lg-cap"><b>${W.n}</b> · ${W.sub}</div></div>
+    <div class="lg-side" id="lgSide"></div>`;
+  renderPreview();
+}
+function renderPreview(){
+  const w=mapW,L=mapSel.L,W=WORLDS[w-1],lev=LEVEL(w,L),open=levelOpen(w,L),done=LG.prog[w]>=L,st=starsOf(w,L);
+  const foes=[...W.foes,...(lev.boss?[W.boss]:[])];
+  const u=lev.unlock,newHero=u&&!LG.own[u];
+  const gems=done?100:300+(lev.boss?500:0);
+  $('#lgSide').innerHTML=`
+    <h3>${w}-${L}${lev.boss?' Boss':''}</h3>
+    <div class="lg-sub">${lev.boss?FOES[W.boss].n:'Level '+L} · ${lev.waves} waves</div>
+    <div class="lg-h">Villains</div>
+    <div class="lg-foes">${foes.map(f=>`<img src="${FSPR[f].toDataURL()}" alt="${FOES[f].n}" title="${FOES[f].n}" class="${FOES[f].tier}">`).join('')}</div>
+    <div class="lg-h">Stars <span class="lg-st">${starText(st)}</span></div>
+    <ul class="lg-rule">${STAR_RULE.map((r,i)=>`<li class="${st>i?'got':''}">★ ${r}</li>`).join('')}</ul>
+    <div class="lg-h">${done?'Replay loot':'First clear'}</div>
+    <div class="lg-loot">💎${gems} &nbsp;🎲5${newHero?`<span class="lg-hero"><img src="${IMG[u]}" alt="">${HEROES[u].n} joins!</span>`:''}</div>
+    ${open?'<button class="lg-play">PLAY</button>':`<p class="lg-locked">Clear ${w}-${L-1} first.</p>`}`;
+}
+$('#lgStage').addEventListener('click',e=>{
+  const wb=e.target.closest('.lg-world'),nb=e.target.closest('.lg-node'),pb=e.target.closest('.lg-play');
+  if(wb&&!wb.disabled){mapW=+wb.dataset.world;mapSel=null;renderPlay();return}
+  if(nb){
+    if(!nb.dataset.l){nb.classList.remove('shake');void nb.offsetWidth;nb.classList.add('shake');return}   // coming soon
+    mapSel={w:mapW,L:+nb.dataset.l};
+    document.querySelectorAll('.lg-node').forEach(b=>b.classList.toggle('sel',b===nb));
+    renderPreview();return;
+  }
+  if(pb)startLevel(mapW,mapSel.L);
+});
 
 // Where a Legacy hero is unlocked, e.g. "clear 1-2"
 function unlockAt(id){
@@ -1016,6 +1098,7 @@ function update(dt) {
   B.foes=B.foes.filter(f=>f.hp>0);
   for(const k of B.dying)k.t-=dt;
   B.dying=B.dying.filter(k=>k.t>0);
+  for(const h of B.heroes)if(h.hp<=0)B.lost=(B.lost||0)+1;   // for the 'no hero lost' star
   B.heroes=B.heroes.filter(h=>h.hp>0);
 
   if(B.selH&&!B.heroes.includes(B.selH)) {
@@ -1622,6 +1705,12 @@ function end(win) {
     }
   }
 
+  // stars (step 2.3): clear, no lane guard used, no hero lost; the best result is kept
+  const stars=win?1+(B.bells.every(b=>b)?1:0)+(B.lost?0:1):0,key=w+'-'+L,best=win&&stars>(LG.stars[key]||0);
+  if(best)LG.stars[key]=stars;
+  if(win&&first&&L<LAST(w))mapSel={w,L:L+1};
+  if(win&&first&&L===LAST(w)&&WORLDS[w]){mapW=w+1;mapSel=null}
+
   save.gems+=gems;
   save.tok+=tok;
   persist();
@@ -1630,11 +1719,12 @@ function end(win) {
   $('#mbody').innerHTML=`
     <h2 style="color:${win?'#3fd0b6':'#e8453c'}">${win?'Victory!':'Defeated'}</h2>
     <p>${win?'The lane holds.':'A foe broke through to your base.'}</p>
+    ${win?`<p class="res-stars">${starText(stars)}</p><p class="small">${STAR_RULE.map((r,i)=>`<span class="${i===0||(i===1?B.bells.every(b=>b):!B.lost)?'star-on':'star-off'}">★</span> `+r).join(' · ')}${best&&stars>1?' · New best!':''}</p>`:''}
     <p style="font-size:20px">+💎${gems} &nbsp; +🎲${tok}</p>
     ${extra?`<p>${extra}</p>`:''}
     <div class="pull">
       <button id="mretry">${win?'Play again':'Retry'}</button>
-      <button id="mback">Back to worlds</button>
+      <button id="mback">Back to map</button>
     </div>`;
 
   $('#modal').style.display='grid';

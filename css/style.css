@@ -75,16 +75,6 @@ header h1{font-size:clamp(30px,5vw,44px);color:var(--gold);text-shadow:3px 3px 0
 
 main{padding-bottom:40px}
 .view{display:none}.view.on{display:block}
-.worlds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:18px}
-.world{background:var(--panel);border:3px solid #000;border-radius:10px;overflow:hidden}
-.world .art{position:relative;aspect-ratio:16/9;background-size:cover;background-position:center}
-.world .art img{position:absolute;top:38%;height:30%;image-rendering:pixelated;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
-.world .body{padding:14px 16px 16px}
-.world h2{font-size:30px}
-.levels{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.levels button{flex:1 1 90px;background:var(--teal);color:#08201b;font-weight:700}
-.levels button.boss{background:var(--red);color:#fff}
-.lock{color:var(--dim)}
 .intro{display:grid;gap:4px;margin:0 0 16px}
 .intro p{margin:0;max-width:70ch;color:var(--dim)}
 
@@ -231,3 +221,59 @@ main > .view.skinned-panel{padding:40px 44px 44px;margin-top:6px}
 .home-row{display:flex;justify-content:center;margin-top:6px}
 main > .view > .xbtn{top:-10px;right:-10px;width:56px;height:57px}
 main{padding-top:14px}
+
+/* ---------- Legacy map (step 2.3): a 16:9 stage like the main menu; 1cqw = 12.8px at 1280 wide ---------- */
+#v-play.on{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#090617}
+body:has(#v-play.on){overflow:hidden}
+.lg-stage{position:relative;width:min(100vw,calc(100vh*16/9));width:min(100vw,calc(100dvh*16/9));aspect-ratio:16/9;overflow:hidden;container-type:inline-size}
+.lg-stage img{image-rendering:pixelated}
+.lg-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lg-title.plaque{position:absolute;left:50%;top:.6%;transform:translateX(-50%);width:26cqw;margin:0;font-size:2.4cqw!important;color:#ffd76a}
+.lg-x.xbtn{top:1.2cqw;right:1.2cqw;width:4.4cqw;height:4.5cqw}
+.lg-menu.skinned{position:absolute;left:1.2cqw;top:1.4cqw;min-width:0;min-height:0;height:4cqw;font-size:1.4cqw;padding-inline:3.6cqw}
+.lg-worlds{position:absolute;left:1.4cqw;top:15%;width:16cqw;display:grid;gap:1cqw}
+.lg-world{display:grid;gap:.3cqw;padding:.6cqw;min-height:0;text-align:left;background:rgba(20,10,30,.78);border:.25cqw solid #5a3a20;border-radius:.6cqw;box-shadow:none;color:#fff}
+.lg-world.on{border-color:#ffc93c;box-shadow:0 0 1cqw rgba(255,201,60,.5)}
+.lg-world:disabled{opacity:1;cursor:default}
+.lg-world:not(:disabled):hover{border-color:#ffe08a}
+.lg-pic{position:relative;display:block;aspect-ratio:16/9;background-size:cover;background-position:center;border-radius:.3cqw;image-rendering:pixelated}
+.lg-world:disabled .lg-lock{background:rgba(10,5,20,.62)}   /* a dark layer over the picture, never a filter on the art */
+.lg-stamp{position:absolute;right:.4cqw;bottom:.4cqw;transform:rotate(-10deg);font:700 1.1cqw Silkscreen,monospace;color:#ff5a4a;border:.2cqw solid #ff5a4a;padding:0 .3cqw;background:rgba(0,0,0,.45)}
+.lg-lock{position:absolute;inset:0;display:grid;place-items:center;font-size:2.4cqw}
+.lg-wname{font:700 1.3cqw "Pixelify Sans",system-ui,sans-serif}
+.lg-wsub{font:1cqw Silkscreen,monospace;color:#ffd76a}
+.lg-world:disabled .lg-wsub{color:#b9adcf}
+.lg-map{position:absolute;left:19cqw;top:14%;width:58cqw}
+.lg-mapbox{position:relative;aspect-ratio:1672/941;border:.3cqw solid #1a0c1e;border-radius:.6cqw;overflow:hidden;box-shadow:0 .6cqw 1.6cqw rgba(0,0,0,.6)}
+.lg-mapbox > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lg-cap{margin-top:.6cqw;font:1.05cqw Silkscreen,monospace;color:#f3e9ff;text-shadow:.1cqw .1cqw 0 #000;text-align:center}
+.lg-cap b{font:700 1.4cqw "Pixelify Sans",system-ui,sans-serif;color:#ffd76a}
+.lnode{display:block;width:100%;height:100%;background-image:url(../assets/level-nodes.png);--W:1536;--H:1024}
+.lg-node{position:absolute;width:8.5%;aspect-ratio:320/272;transform:translate(-50%,-45%);padding:0;min-height:0;border:0;background:none;box-shadow:none;cursor:pointer}
+.lg-node.boss{width:11.5%;aspect-ratio:432/376}
+.lg-node.locked,.lg-node.soon{cursor:default}
+.lg-node:hover:not(.soon):not(.locked) .lnode,.lg-node.sel .lnode{filter:drop-shadow(0 0 .5cqw #fff3b0) drop-shadow(0 0 .2cqw #ffc93c)}
+.lg-node.next .lnode{animation:lgBob 1.4s ease-in-out infinite}
+.lg-node.shake{animation:menuShake .35s}
+@keyframes lgBob{50%{transform:translateY(-8%)}}
+.lg-nnum{position:absolute;left:50%;top:92%;transform:translateX(-50%);font:700 1.05cqw "Pixelify Sans",system-ui,sans-serif;color:#fff;white-space:nowrap;
+  text-shadow:.12cqw .12cqw 0 #1a0c1e,-.08cqw -.08cqw 0 #1a0c1e,.08cqw -.08cqw 0 #1a0c1e,-.08cqw .08cqw 0 #1a0c1e;background:rgba(26,12,30,.7);padding:0 .35cqw;border-radius:.3cqw}
+.lg-nstars{position:absolute;left:50%;top:-22%;transform:translateX(-50%);font:1cqw Silkscreen,monospace;color:#ffc93c;white-space:nowrap;text-shadow:.1cqw .1cqw 0 #000}
+.lg-node.boss .lg-nstars{top:-12%}
+.lg-side.skinned-panel{position:absolute;right:1.4cqw;top:15%;width:19.5cqw;padding:3cqw 2.4cqw 2.6cqw;--pc:2.8cqw;display:grid;gap:.5cqw;align-content:start;color:#f3e9ff}
+.lg-side .f9{--pc:2.8cqw}
+.lg-side h3{margin:0;font:700 2.2cqw "Pixelify Sans",system-ui,sans-serif;color:#ffd76a;text-shadow:.15cqw .15cqw 0 #000}
+.lg-sub{font:1cqw Silkscreen,monospace;color:#d6c8ee}
+.lg-h{margin-top:.4cqw;font:700 1.15cqw "Pixelify Sans",system-ui,sans-serif;color:#7ff0d6;display:flex;justify-content:space-between}
+.lg-st{color:#ffc93c}
+.lg-foes{display:flex;gap:.3cqw;align-items:flex-end;min-height:4.4cqw}
+.lg-foes img{height:3.6cqw}.lg-foes img.heavy{height:4.2cqw}.lg-foes img.boss{height:5cqw}
+.lg-rule{margin:0;padding:0;list-style:none;font:.95cqw Silkscreen,monospace;color:#8a7da3;display:grid;gap:.15cqw}
+.lg-rule li.got{color:#ffc93c}
+.lg-loot{font:1.2cqw Silkscreen,monospace;display:flex;flex-wrap:wrap;gap:.4cqw;align-items:center}
+.lg-hero{display:flex;align-items:center;gap:.3cqw;font:700 1.05cqw "Pixelify Sans",system-ui,sans-serif;color:#7ff0d6}
+.lg-hero img{height:2.8cqw}
+.lg-play.skinned{margin-top:.8cqw;min-width:0;min-height:0;height:4.6cqw;font-size:1.9cqw;padding-inline:3cqw}
+.lg-locked{margin:.6cqw 0 0;font:1.05cqw Silkscreen,monospace;color:#ff8a7a}
+.res-stars{font-size:34px;color:#ffc93c;margin:0;text-shadow:2px 2px 0 #000;letter-spacing:4px}
+.star-on{color:#ffc93c}.star-off{color:#5a4d70}
