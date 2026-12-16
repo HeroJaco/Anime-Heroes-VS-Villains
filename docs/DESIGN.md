@@ -161,7 +161,7 @@ Each world uses real characters from its anime, matched to slots by what they do
 | Heavy (Crag Hulk) | **Nappa** | Big, bald, slow Saiyan bruiser. |
 | Heavy smasher (Tailed Brute) | **Raditz** | Long-haired, tailed Saiyan who smashes the first fighter he meets. |
 | Heavy smasher, regrows (Bubble Glutton) | **Majin Buu (Fat)** | Rubbery, regenerates from almost anything. |
-| Boss | **Frieza** | Four phases (2.14, 2.15): hover pod floating over the middle of the far right end, where every lane can hit him; then second form, third form (long head), final form. Summons soldiers. |
+| Boss | **Frieza** | Four phases (2.14, 2.15): hover pod floating over the middle of the far right end, where every lane can hit him; then second form, third form (long head), final form, and a serious, menacing final-form last stand before he is beaten. Summons soldiers. |
 
 #### World 2: One Piece, Marineford
 
