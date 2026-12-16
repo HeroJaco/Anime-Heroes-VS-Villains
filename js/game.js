@@ -56,7 +56,7 @@ function sprite(look,k,flip){
 
 /* ---------------- data ---------------- */
 const HEROES={
-  penny:{n:'Coin Support',t:'Resource Specialist',w:1,rar:'R',cost:80,cd:7,hp:420,role:'coin',make:25,every:9,d:'Generates Ki: +25 every 9s',look:{hair:'#168bd0',style:'bob',outfit:'#f4f7ff',accent:'#e8453c',pants:'#168bd0',item:'coin'}},
+  penny:{n:'Coin Support',t:'Resource Specialist',w:1,rar:'R',cost:80,cd:7,hp:420,role:'coin',make:25,every:9,d:'Generates cash: +25 every 9s',look:{hair:'#168bd0',style:'bob',outfit:'#f4f7ff',accent:'#e8453c',pants:'#168bd0',item:'coin'}},
   ren:{n:'Brawler',t:'Martial Striker',w:1,rar:'R',cost:80,cd:7,hp:900,role:'brawl',dmg:48,rate:1.0,range:2.4,d:'Rushes nearby foes with powerful punches',look:{hair:'#17121a',style:'spiky',outfit:'#c92d32',accent:'#f2c23b',pants:'#315fb0',item:'fists'}},
   tetsu:{n:'Arcane Striker',t:'Energy Specialist',w:1,rar:'R',cost:100,cd:15,hp:650,role:'beam',dmg:65,rate:3,ult:25,d:'Fires a lane-wide energy attack and periodic area burst',look:{hair:'#f4f1ff',style:'spiky',outfit:'#20172c',accent:'#7650a8',pants:'#20172c',item:'staff'}},
   yuki:{n:'Yuki',t:'Frost Maiden',w:1,rar:'E',cost:175,cd:7,hp:300,role:'shoot',dmg:16,rate:1.4,pc:'#bfe9ff',slow:1,d:'Frost charms that slow foes by half',look:{hair:'#bfe9ff',style:'long',outfit:'#f4f7ff',accent:'#5fa8e8',pants:'#dfe9f8',item:'fan'}},
@@ -86,7 +86,7 @@ const TRAITS={
   swift:{n:'Swift',d:'+25% attack speed',w:28,spd:1.25,r:'R'},
   mighty:{n:'Mighty',d:'+30% damage',w:28,dmg:1.3,r:'R'},
   sturdy:{n:'Sturdy',d:'+60% health',w:24,hp:1.6,r:'R'},
-  golden:{n:'Golden',d:'+40% Ki made',w:10,coin:1.4,r:'E'},
+  golden:{n:'Golden',d:'+40% cash made',w:10,coin:1.4,r:'E'},
   lucky:{n:'Lucky',d:'20% chance to crit for 2.5×',w:7,crit:.2,r:'E'},
   piercing:{n:'Piercing',d:'Shots pass through 1 extra foe',w:2.5,pierce:1,r:'M'},
   ascended:{n:'Ascended',d:'+50% damage and +30% speed',w:.5,dmg:1.5,spd:1.3,r:'M'},
@@ -275,15 +275,15 @@ const LANE_GUARD={1:{src:'assets/world1-lane-guard.png',go:null,crop:[304,147,83
 const GUARD_IMG={};
 for(const w in LANE_GUARD){const L=LANE_GUARD[w];GUARD_IMG[w]={park:new Image()};GUARD_IMG[w].park.src=L.src;
   if(L.go){GUARD_IMG[w].go=new Image();GUARD_IMG[w].go.src=L.go}}
-/* Money: the owner's Ki Orb sprite (assets/ki-orb.png), drawn scaled, never edited.
-   KI_CROP = the visible part of the image; KI_COUNTER = the counter icon collected Ki flies to. */
-const KI_ORB=new Image();KI_ORB.src='assets/ki-orb.png';
-const KI_CROP=[92,70,1065,1106],KI_COUNTER=[46,37];
-const orbSize=v=>v<20?30:v<45?36:48;   // small / normal / big
-function drawOrb(x,y,s){
-  if(!KI_ORB.complete||!KI_ORB.naturalWidth){coinIcon(x,y,s/2);return}
-  const [cx,cy,cw,ch]=KI_CROP;
-  ctx.drawImage(KI_ORB,cx,cy,cw,ch,Math.round(x-s/2),Math.round(y-s/2),Math.round(s),Math.round(s));
+/* Money: the owner's cash-stack sprite, drawn scaled, never edited.
+   CASH_CROP = the visible part of the image [x, y, w, h]; CASH_COUNTER = the counter icon collected cash flies to. */
+const CASH_IMG=new Image();CASH_IMG.src='assets/'+encodeURIComponent('Centered Banded Pixel-Art Money Stack.png');
+const CASH_CROP=[86,260,1089,782],CASH_COUNTER=[46,37];
+const cashSize=v=>v<20?52:v<45?62:78;   // width in game pixels: small / normal / big
+function drawCash(x,y,w){
+  if(!CASH_IMG.complete||!CASH_IMG.naturalWidth){coinIcon(x,y,w/3);return}
+  const [cx,cy,cw,ch]=CASH_CROP,h=w*ch/cw;
+  ctx.drawImage(CASH_IMG,cx,cy,cw,ch,Math.round(x-w/2),Math.round(y-h/2),Math.round(w),Math.round(h));
 }
 const ALIEN_BOARD_DATA='assets/world1-board.png';
 const ALIEN_BOARD=new Image();ALIEN_BOARD.src=ALIEN_BOARD_DATA;
@@ -446,7 +446,7 @@ function info() {
       <span>
         HP ${Math.max(0,Math.round(h.hp))}/${h.max}
         ${h.dmg?` · DMG ${Math.round(h.dmg)}`:''}
-        ${h.make?` · +${h.make} Ki`:''}
+        ${h.make?` · +${h.make} cash`:''}
       </span>
       ${h.lvl<3
         ?`<button id="iup" ${B.coins<cost?'disabled':''}>Upgrade · ● ${cost}</button>`
@@ -463,7 +463,7 @@ function info() {
   } else if(B.shovel) {
     el.textContent='Remove mode: click a hero to remove it (refunds half its cost).';
   } else {
-    el.textContent='Pick a hero card, then click a tile. Click a placed hero to upgrade it. Click Ki orbs to collect. Keys: 1–6 pick, S remove, Space pause.';
+    el.textContent='Pick a hero card, then click a tile. Click a placed hero to upgrade it. Click cash to collect. Keys: 1–6 pick, S remove, Space pause.';
   }
 }
 
@@ -547,8 +547,8 @@ cv.addEventListener('click',e=>{
   for(let i=B.drops.length-1;i>=0;i--) {
     const d=B.drops[i];
 
-    if(Math.hypot(d.x+(d.sx||0)-p.x,d.y-p.y)<Math.max(30,orbSize(d.val)*.7)) {
-      B.flying.push({x:d.x+(d.sx||0),y:d.y,val:d.val,s:orbSize(d.val),t:0});
+    if(Math.hypot(d.x+(d.sx||0)-p.x,d.y-p.y)<Math.max(30,cashSize(d.val)*.7)) {
+      B.flying.push({x:d.x+(d.sx||0),y:d.y,val:d.val,s:cashSize(d.val),t:0});
       fx({
         type:'txt',x:d.x,y:d.y-14,
         s:'+'+d.val,col:'#ffc93c'
@@ -872,7 +872,7 @@ function update(dt) {
       }
       landed=!!d.landed;
     } else if(!landed) {
-      d.y=Math.min(d.ty,d.y+90*dt);           // sky Ki drifts down slowly...
+      d.y=Math.min(d.ty,d.y+90*dt);           // sky cash drifts down slowly...
       d.sx=Math.sin(d.age*2.2+d.ph)*7;          // ...swaying side to side
     } else d.sx*=Math.max(0,1-dt*4);
     if(landed)d.life-=dt;                       // the timer starts once it lands
@@ -1078,7 +1078,7 @@ function draw() {
 
   for(const d of B.drops) {
     if(d.life<3&&Math.floor(d.life*6)%2)continue;
-    drawOrb(d.x+(d.sx||0),d.y,orbSize(d.val)*(1+Math.sin(d.age*4+d.ph)*.06));
+    drawCash(d.x+(d.sx||0),d.y,cashSize(d.val)*(1+Math.sin(d.age*4+d.ph)*.06));
   }
 
   for(const e of B.fx) {
@@ -1137,9 +1137,9 @@ function draw() {
 
   hud();
 
-  for(const f of B.flying) {     // collected Ki arcs up to the counter
-    const e=f.t*f.t,[tx,ty]=KI_COUNTER;
-    drawOrb(f.x+(tx-f.x)*e,f.y+(ty-f.y)*e-Math.sin(Math.PI*f.t)*60,f.s*(1-.35*e));
+  for(const f of B.flying) {     // collected cash arcs up to the counter
+    const e=f.t*f.t,[tx,ty]=CASH_COUNTER;
+    drawCash(f.x+(tx-f.x)*e,f.y+(ty-f.y)*e-Math.sin(Math.PI*f.t)*60,f.s*(1-.35*e));
   }
 
   if(B.banner) {
@@ -1269,7 +1269,7 @@ function hud() {
   if(HUD_ART[B.w])return hudArt(HUD_ART[B.w]);
   {
     pill(10,8,206,58);
-    drawOrb(46,37,40);
+    drawCash(46,37,54);
     const title=`${WORLDS[B.w-1].n} - ${B.L}`;
     ctx.font=F(30);
     const tw=Math.max(300,ctx.measureText(title).width+60);
@@ -1328,7 +1328,7 @@ function hud() {
       if(spr&&spr.width)
         ctx.drawImage(spr,cx-39,by+1,78,88);
 
-      drawOrb(cx-20,by+94,22);
+      drawCash(cx-22,by+94,30);
       text(String(d.cost),cx+4,by+94,18,'#fff');
 
       if(!ok) {

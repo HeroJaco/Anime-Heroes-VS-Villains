@@ -12,7 +12,11 @@ The final World 1 board changed the layout below to a PvZ 2-style one: the lawn 
 
 The original spec follows for reference.
 
-## Money: Ki Orb `assets/ki-orb.png`
+## Money: cash stack `assets/Centered Banded Pixel-Art Money Stack.png` (current)
+
+The owner replaced the Ki Orb with a stack of pixel cash: grey-green banknotes with a cream paper band, high 3/4 view, transparent background. The game draws it at 52 / 62 / 78 game pixels wide (small / normal / big) and also uses it for World 2's counter and card prices. In-game text says "cash". The Ki Orb file was removed; its spec below is kept for reference.
+
+## Money: Ki Orb `assets/ki-orb.png` (replaced)
 
 **Final (owner's choice): blue.** The delivered orb is blue and cyan with a white swirl and sparkles, not the gold described below. The game draws it at 30 / 36 / 48 game pixels (small / normal / big) and also uses it for World 2's counter and card prices.
 
