@@ -58,7 +58,7 @@ function sprite(look,k,flip){
    Heroes:  role = design role (money, shooter, wall, slow, lobber, area, trap, oneshot)
             element = ice, fire, lightning, curse, wind, or null (no effect yet: step 2.5)
             attack = how the hero fights in code (coin, shoot, beam, brawl, lob, bomb, wall)
-   Villains: tier = grunt, heavy or boss
+   Villains: tier = grunt, heavy or boss; weak = the element that hits it for WEAK x damage (step 2.6)
    Worlds:  foes (grunt, mid, heavy), boss, hpm (world health boost), soon = shown but not playable yet,
             levels: waves = each wave's villains (id -> count), hp = level health boost, boss = boss shows in the final wave,
                     unlock = the Legacy hero this level unlocks on its first clear
@@ -74,15 +74,15 @@ const HEROES={
   akane:{n:'Akane',t:'Crimson Mask Sorceress',w:1,rar:'M',cost:300,cd:15,hp:500,role:'area',element:'curse',attack:'beam',dmg:65,rate:3,ult:25,d:'Beam hits the whole lane; Domain every 25s hits every foe',look:{hair:'#d22a4a',style:'long',face:'mask',outfit:'#1d1730',accent:'#e8453c',pants:'#151024',item:'staff'}},
   goldie:{n:'Goldie',t:'Treasure Navigator',w:2,rar:'E',cost:75,cd:7,hp:300,role:'money',element:null,attack:'coin',make:25,every:7,d:'Finds treasure: +25 every 7s',look:{hair:'#ffd54a',style:'tricorn',outfit:'#2f6fa8',accent:'#ffd54a',pants:'#1f3a6b',item:'coin'}},
   rook:{n:'Rook',t:'Deckhand Gunner',w:2,rar:'R',cost:175,cd:7,hp:300,role:'shooter',element:null,attack:'shoot',dmg:12,rate:.55,pc:'#ffd54a',d:'Rapid-fire flintlock',look:{hair:'#8a5a34',style:'bandana',band:'#2f6fa8',outfit:'#e9e4d4',accent:'#2f6fa8',pants:'#3b3b46',item:'gun'}},
-  gus:{n:'Gus',t:'Anchor Brute',w:2,rar:'R',cost:125,cd:20,hp:3400,role:'wall',element:'wind',attack:'wall',push:1,d:'Toughest wall; sometimes knocks foes back',look:{hair:'#3b2a1f',style:'bandana',band:'#8b97a5',skin:'#d9a37a',outfit:'#4b5a6b',accent:'#c7d0db',pants:'#2e3540',item:'anchor'}},
+  gus:{n:'Gus',t:'Anchor Brute',w:2,rar:'R',cost:125,cd:20,hp:3400,role:'wall',element:'wind',attack:'wall',d:'Toughest wall; sometimes knocks foes back',look:{hair:'#3b2a1f',style:'bandana',band:'#8b97a5',skin:'#d9a37a',outfit:'#4b5a6b',accent:'#c7d0db',pants:'#2e3540',item:'anchor'}},
   mae:{n:'Mae',t:'Mortar Gunner',w:2,rar:'E',cost:250,cd:8,hp:300,role:'lobber',element:null,attack:'lob',dmg:50,rate:2.6,d:'Lobs shells that splash nearby lanes',look:{hair:'#ff6f61',style:'bun',outfit:'#3a5a40',accent:'#d9b26f',pants:'#2b3f2e',item:'cannon'}},
   ruffo:{n:'Ruffo',t:'Storm Brawler',w:2,rar:'M',cost:225,cd:10,hp:1100,role:'shooter',element:'lightning',attack:'brawl',dmg:70,rate:.8,range:2.6,d:'Close-range storm punches, tanky',look:{hair:'#2fd0b0',style:'bandana',band:'#ff8a1c',outfit:'#7a4e2c',accent:'#ff8a1c',pants:'#3b2a1f',item:'fists',gaunt:'#c7d0db'}},
 };
 const FOES={
-  blob:{n:'Goo Blob',hp:110,spd:26,dmg:20,tier:'grunt',look:{skin:'#9be86b',style:'none',eye:'#1b1426',outfit:'#6bc24f',noLegs:1}},
-  crawler:{n:'Star Raider',hp:300,spd:15,dmg:40,tier:'grunt',look:{skin:'#b48cff',style:'none',face:'four',eye:'#ffd54a',horns:1,hornC:'#e7d6ff',outfit:'#4b2f8a',accent:'#7dff9a',pants:'#2a1f4a',item:'ray'}},
-  hulk:{n:'Crag Hulk',hp:850,spd:10,dmg:50,tier:'heavy',look:{skin:'#5fa38f',style:'none',eye:'#ff4f6d',outfit:'#7b8794',accent:'#ffd54a',pants:'#4b5663',item:'club'}},
-  zorvax:{n:'Overmind Zorvax',hp:9000,spd:5,dmg:300,tier:'boss',look:{skin:'#7a5cff',hair:'#2a1f4a',style:'long',face:'four',eye:'#ffd54a',horns:1,hornC:'#e7d6ff',outfit:'#2a1f4a',accent:'#7dff9a',pants:'#1a1330',item:'staff'}},
+  blob:{n:'Goo Blob',hp:110,spd:26,dmg:20,tier:'grunt',weak:'fire',look:{skin:'#9be86b',style:'none',eye:'#1b1426',outfit:'#6bc24f',noLegs:1}},
+  crawler:{n:'Star Raider',hp:300,spd:15,dmg:40,tier:'grunt',weak:'ice',look:{skin:'#b48cff',style:'none',face:'four',eye:'#ffd54a',horns:1,hornC:'#e7d6ff',outfit:'#4b2f8a',accent:'#7dff9a',pants:'#2a1f4a',item:'ray'}},
+  hulk:{n:'Crag Hulk',hp:850,spd:10,dmg:50,tier:'heavy',weak:'curse',look:{skin:'#5fa38f',style:'none',eye:'#ff4f6d',outfit:'#7b8794',accent:'#ffd54a',pants:'#4b5663',item:'club'}},
+  zorvax:{n:'Overmind Zorvax',hp:9000,spd:5,dmg:300,tier:'boss',weak:'fire',look:{skin:'#7a5cff',hair:'#2a1f4a',style:'long',face:'four',eye:'#ffd54a',horns:1,hornC:'#e7d6ff',outfit:'#2a1f4a',accent:'#7dff9a',pants:'#1a1330',item:'staff'}},
 };
 /* Worlds and their levels, as data (step 2.4).
    Each level's waves are written out: one object per wave, villain id -> how many. The last wave is the
@@ -437,7 +437,8 @@ function renderPreview(){
     <h3>${w}-${L}${lev.boss?' Boss':''}</h3>
     <div class="lg-sub">${lev.boss?FOES[W.boss].n:'Level '+L} · ${lev.waves.length} waves</div>
     <div class="lg-h">Villains</div>
-    <div class="lg-foes">${foes.map(f=>`<img src="${FSPR[f].toDataURL()}" alt="${FOES[f].n}" title="${FOES[f].n}" class="${FOES[f].tier}">`).join('')}</div>
+    <div class="lg-foes">${foes.map(f=>{const wk=FOES[f].weak;return `<span class="lg-foe" title="${FOES[f].n}${wk?' · weak to '+EL_NAME[wk]:''}"><img src="${FSPR[f].toDataURL()}" alt="${FOES[f].n}" class="${FOES[f].tier}">${wk?`<i style="color:${ELEMENTS[wk].col}">${EL_NAME[wk]}</i>`:''}</span>`}).join('')}</div>
+    <div class="lg-weak">Coloured words: what each villain is weak to.</div>
     <div class="lg-h">Stars <span class="lg-st">${starText(st)}</span></div>
     <ul class="lg-rule">${STAR_RULE.map((r,i)=>`<li class="${st>i?'got':''}">★ ${r}</li>`).join('')}</ul>
     <div class="lg-h">${done?'Replay loot':'First clear'}</div>
@@ -582,13 +583,27 @@ function spawnWave(){
          `guard` seconds. Bosses are slowed but never frozen.
    fire: every hit sets the villain burning for `burn` seconds, taking `burnPct` of that hit per second.
          Fire melts ice: a burning hit ends slow, chill and freeze.
-   lightning, curse, wind: step 2.6. col = the element's colour for effects and numbers. */
+   lightning (step 2.6): the hit jumps to up to `chain` more villains within `reach` tiles (this lane or the next)
+         for `chainPct` of the damage; each villain hit has `stunChance` to be stunned for `stun` seconds.
+   curse: the villain is cursed for `time` seconds and takes `amp` times damage from everything.
+   wind:  a hit has `chance` to knock the villain back `knock` tiles. A wind wall (Gus) does it when bitten.
+   Bosses are never frozen, stunned or knocked back. Villains weak to an element (FOES[id].weak) take WEAK
+   times damage from it, shown in that element's colour. col = the element's colour for effects and numbers. */
 const ELEMENTS={
   ice:{col:'#9fe0ff',slow:2.5,slowBy:.5,chill:5,freeze:1.6,guard:4},
   fire:{col:'#ff8a3c',burn:3,burnPct:.3},
-  lightning:{col:'#ffe066'},curse:{col:'#b36bff'},wind:{col:'#bff5e6'},
+  lightning:{col:'#ffe066',chain:2,reach:1.5,chainPct:.5,stunChance:.2,stun:.8},
+  curse:{col:'#c77dff',time:4,amp:1.25},
+  wind:{col:'#dff7ef',chance:.25,knock:.45},
 };
-function applyElement(f,el,dmg){
+const WEAK=1.5;
+const EL_NAME={ice:'Ice',fire:'Fire',lightning:'Lightning',curse:'Curse',wind:'Wind'};
+function knockBack(f){
+  if(f.boss)return;
+  f.u+=ELEMENTS.wind.knock;
+  fx({type:'gust',x:ux(f.r,f.u),y:RG[f.r].yc,t:.35,max:.35});
+}
+function applyElement(f,el,dmg,chained){
   const E=ELEMENTS[el];if(!E||f.hp<=0)return;
   if(el==='ice'){
     if(f.slow<=0)f.chill=0;
@@ -603,18 +618,37 @@ function applyElement(f,el,dmg){
     f.bdps=Math.max(f.burn>0?f.bdps:0,dmg*E.burnPct);   // a weaker hit never lowers a burn already going
     f.burn=E.burn;
   }
+  if(el==='lightning'){
+    if(!f.boss&&Math.random()<E.stunChance)f.stun=E.stun;
+    if(!chained){   // jump to the nearest villains; a jump never jumps again
+      const near=B.foes.filter(o=>o!==f&&o.hp>0&&Math.abs(o.r-f.r)<=1&&Math.abs(o.u-f.u)<=E.reach)
+        .sort((a,b)=>Math.abs(a.u-f.u)+Math.abs(a.r-f.r)-Math.abs(b.u-f.u)-Math.abs(b.r-f.r)).slice(0,E.chain);
+      for(const o of near){
+        const ax=ux(f.r,f.u),bx=ux(o.r,o.u);
+        fx({type:'zap',x1:ax,y1:RG[f.r].yc-20,x2:bx,y2:RG[o.r].yc-20,t:.25,max:.25,j:Array.from({length:5},()=>Math.random()*16-8)});
+        hurt(o,dmg*E.chainPct,null,null,'lightning',true);
+      }
+    }
+  }
+  if(el==='curse')f.curse=E.time;
+  if(el==='wind'&&Math.random()<E.chance)knockBack(f);
 }
 function spawnFoe(q){
   const d=FOES[q.id],m=WORLDS[B.w-1].hpm*LEVEL(B.w,B.L).hp;
-  const f={id:q.id,r:q.r,u:q.u??COLS+1.7,hp:Math.round(d.hp*m),max:Math.round(d.hp*m),spd:d.spd/T,dmg:d.dmg,atk:0,slow:0,chill:0,frz:0,frzCd:0,burn:0,bdps:0,btick:.5,boss:!!d.boss,sk:6,hit:0};
+  const f={id:q.id,r:q.r,u:q.u??COLS+1.7,hp:Math.round(d.hp*m),max:Math.round(d.hp*m),spd:d.spd/T,dmg:d.dmg,atk:0,slow:0,chill:0,frz:0,frzCd:0,burn:0,bdps:0,btick:.5,stun:0,curse:0,boss:!!d.boss,sk:6,hit:0};
   B.foes.push(f);
   if(f.boss){banner(d.n.toUpperCase()+' DESCENDS','Defeat the boss to win',2.8,'#e8453c');B.tint=1.2}
 }
-function hurt(f,dmg,src,col){
+// el: the element of the hit (by default the element of src, the hero that hit); chained: a lightning jump
+function hurt(f,dmg,src,col,el,chained){
   const crit=src&&src.crit&&Math.random()<src.crit;if(crit)dmg*=2.5;
-  f.hp-=dmg;f.hit=.12;fx({type:'txt',x:ux(f.r,f.u),y:RG[f.r].top-(f.boss?60:10),s:Math.round(dmg)+(crit?'!':''),col:crit?'#ffc93c':col||'#fff'});
-  const el=src&&src.id&&HEROES[src.id]&&HEROES[src.id].element;   // src is the hero that hit
-  if(el)applyElement(f,el,dmg);
+  el=el||(src&&src.id&&HEROES[src.id]&&HEROES[src.id].element)||null;
+  const weak=el&&FOES[f.id].weak===el;
+  if(weak)dmg*=WEAK;
+  if(f.curse>0)dmg*=ELEMENTS.curse.amp;
+  f.hp-=dmg;f.hit=.12;
+  fx({type:'txt',x:ux(f.r,f.u),y:RG[f.r].top-(f.boss?60:10),s:Math.round(dmg)+(crit||weak?'!':''),col:crit?'#ffc93c':weak?ELEMENTS[el].col:col||'#fff'});
+  if(el)applyElement(f,el,dmg,chained);
 }
 function place(r,c){
   const id=B.pick,d=HEROES[id];if(B.heroes.some(h=>h.r===r&&h.c===c))return;
@@ -969,7 +1003,7 @@ function update(dt) {
   for(const f of B.foes) {
     f.slow-=dt;
     f.hit-=dt;
-    f.frz-=dt;f.frzCd-=dt;
+    f.frz-=dt;f.frzCd-=dt;f.stun-=dt;f.curse-=dt;
     if(f.burn>0){   // burning: a small fire tick every half second
       f.burn-=dt;f.btick-=dt;
       if(f.btick<=0){f.btick=.5;hurt(f,f.bdps*.5,null,ELEMENTS.fire.col)}
@@ -980,15 +1014,15 @@ function update(dt) {
       f.u-(h.c+.5)<.47&&f.u-(h.c+.5)>-.2
     );
 
-    if(f.frz>0) {
-      // frozen solid: no moving, no biting
+    if(f.frz>0||f.stun>0) {
+      // frozen or stunned: no moving, no biting
     } else if(blk) {
       f.atk-=dt;
       if(f.atk<=0) {
         f.atk=1;
         blk.hp-=f.dmg;
-        if(HEROES[blk.id].push&&Math.random()<.25&&!f.boss)
-          f.u+=.45;
+        if(HEROES[blk.id].element==='wind'&&Math.random()<ELEMENTS.wind.chance)
+          knockBack(f);   // a wind wall shoves its biter back
       }
     } else {
       f.u-=f.spd*(f.slow>0?ELEMENTS.ice.slowBy:1)*dt;
@@ -1347,6 +1381,19 @@ function draw() {
       ctx.globalAlpha=1;
     }
 
+    if(e.type==='zap') {   // lightning jump: a jagged pixel line, white core on yellow
+      const pts=[[e.x1,e.y1],...e.j.map((o,i)=>[e.x1+(e.x2-e.x1)*(i+1)/6,e.y1+(e.y2-e.y1)*(i+1)/6+o]),[e.x2,e.y2]];
+      ctx.globalAlpha=a;
+      for(const [lw,c] of [[6,'#ffe066'],[2,'#ffffff']]){ctx.lineWidth=lw;ctx.strokeStyle=c;ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke()}
+      ctx.globalAlpha=1;
+    }
+
+    if(e.type==='gust') {   // wind knockback: three streaks blowing right
+      ctx.globalAlpha=a;ctx.fillStyle='#dff7ef';
+      for(let i=0;i<3;i++)ctx.fillRect(Math.round(e.x+10+(1-a)*40+i*6),Math.round(e.y-34+i*16),24-i*4,4);
+      ctx.globalAlpha=1;
+    }
+
     if(e.type==='sweep') {
       const y=RG[e.r].yc;
       ctx.globalAlpha=a;
@@ -1404,12 +1451,15 @@ function drawGuard(g,r){
 const ICONS={   // 7x7 pixel icons: 1 = main colour, 2 = light colour
   ice:['0010100','1012101','0122210','1221221','0122210','1012101','0010100'],
   fire:['0001000','0011000','0012100','0112210','1122211','1222221','0112210'],
+  lightning:['0001110','0011100','0111000','1222210','0011100','0111000','0110000'],
+  curse:['0111110','1111111','1001001','1111111','0111110','0101010','0000000'],
 };
+const ICON_COL={ice:['#5fa8e8','#e6f7ff'],fire:['#e8453c','#ffe066'],lightning:['#ffb020','#fff3a0'],curse:['#8a3cc8','#e7c8ff']};
 function pixIcon(name,x,y,px,c1,c2){
   ICONS[name].forEach((row,j)=>[...row].forEach((v,i)=>{if(v!=='0'){ctx.fillStyle=v==='1'?c1:c2;ctx.fillRect(Math.round(x+i*px),Math.round(y+j*px),px,px)}}));
 }
 function drawStatus(f,x,spr,bob){
-  if(!(f.slow>0||f.frz>0||f.burn>0))return;
+  if(!(f.slow>0||f.frz>0||f.burn>0||f.stun>0||f.curse>0))return;
   const b=bounds(spr),s=unitScale(f.r,1),w=(b.x1+1-b.x0)*s,feet=FOOT(f.r,x),top=unitTop(spr,f.r,x,1)+bob;
   const P=Math.max(2,Math.round(2*s)),t=B.t,ice=ELEMENTS.ice.col,fire=ELEMENTS.fire.col;
   const px=(cx,cy,c,n=1)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(cx),Math.round(cy),P*n,P*n)};
@@ -1443,8 +1493,19 @@ function drawStatus(f,x,spr,bob){
     for(let i=0;i<3;i++){const k=(t*.9+i/3)%1;px(x+(i-1)*w*.5+Math.sin(t*5+i)*4*s,feet-(feet-top)*k*1.1,k<.5?'#ffe066':fire)}
     icons.push('fire');
   }
+  if(f.curse>0){
+    // curse: purple wisps curling up beside the body
+    for(let i=0;i<4;i++){const k=(t*.7+i/4)%1,wx=x+(i%2?1:-1)*(w*.5+Math.sin(t*4+i)*3*s),wy=feet-(feet-top)*k;
+      px(wx,wy,k<.6?'#c77dff':'#8a3cc8');if(k<.4)px(wx+(i%2?P:-P),wy+P,'#e7c8ff')}
+    icons.push('curse');
+  }
+  if(f.stun>0){
+    // stun: three sparks circling over the head
+    for(let i=0;i<3;i++){const a=t*7+i*2.1;px(x+Math.cos(a)*w*.35,top-6*s+Math.sin(a)*3*s,i?'#ffe066':'#ffffff')}
+    icons.push('lightning');
+  }
   // icons over the head, left of centre so they clear the health bar text
-  icons.forEach((n,i)=>{const ip=Math.max(3,Math.round(2.4*s));pixIcon(n,x-24*s+i*(8*ip+2),top-12-7*ip,ip,n==='ice'?'#5fa8e8':'#e8453c',n==='ice'?'#e6f7ff':'#ffe066')});
+  icons.forEach((n,i)=>{const ip=Math.max(3,Math.round(2.4*s));pixIcon(n,x-24*s+i*(8*ip+2),top-12-7*ip,ip,ICON_COL[n][0],ICON_COL[n][1])});
 }
 function shadow(x,r,foe){
   const s=unitScale(r,foe);

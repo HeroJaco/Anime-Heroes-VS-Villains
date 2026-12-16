@@ -269,6 +269,9 @@ body:has(#v-play.on){overflow:hidden}
 .lg-st{color:#ffc93c}
 .lg-foes{display:flex;gap:.3cqw;align-items:flex-end;min-height:4.4cqw}
 .lg-foes img{height:3.6cqw}.lg-foes img.heavy{height:4.2cqw}.lg-foes img.boss{height:5cqw}
+.lg-foe{display:grid;justify-items:center;gap:.1cqw}
+.lg-foe i{font:normal .75cqw Silkscreen,monospace;text-shadow:.08cqw .08cqw 0 #000}
+.lg-weak{font:.75cqw Silkscreen,monospace;color:#8a7da3}
 .lg-rule{margin:0;padding:0;list-style:none;font:.95cqw Silkscreen,monospace;color:#8a7da3;display:grid;gap:.15cqw}
 .lg-rule li.got{color:#ffc93c}
 .lg-loot{font:1.2cqw Silkscreen,monospace;display:flex;flex-wrap:wrap;gap:.4cqw;align-items:center}
