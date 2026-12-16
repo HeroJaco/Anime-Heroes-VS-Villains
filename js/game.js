@@ -54,34 +54,46 @@ function sprite(look,k,flip){
   return c;
 }
 
-/* ---------------- data ---------------- */
+/* ---------------- data ----------------
+   Heroes:  role = design role (money, shooter, wall, slow, lobber, area, trap, oneshot)
+            element = ice, fire, lightning, curse, wind, or null (no effect yet: step 2.3)
+            attack = how the hero fights in code (coin, shoot, beam, brawl, lob, bomb, wall)
+   Villains: tier = grunt, heavy or boss
+   Worlds:  foes (grunt, mid, heavy), boss, hpm (world health boost), crowd (extra foes per wave),
+            levels: waves = number of waves, hp = level health boost, boss = boss shows in the final wave,
+                    gift = a hero given on the first clear */
 const HEROES={
-  penny:{n:'Coin Support',t:'Resource Specialist',w:1,rar:'R',cost:80,cd:7,hp:420,role:'coin',make:25,every:9,d:'Generates yen: +25 every 9s',look:{hair:'#168bd0',style:'bob',outfit:'#f4f7ff',accent:'#e8453c',pants:'#168bd0',item:'coin'}},
-  ren:{n:'Brawler',t:'Martial Striker',w:1,rar:'R',cost:80,cd:7,hp:900,role:'brawl',dmg:48,rate:1.0,range:2.4,d:'Rushes nearby foes with powerful punches',look:{hair:'#17121a',style:'spiky',outfit:'#c92d32',accent:'#f2c23b',pants:'#315fb0',item:'fists'}},
-  tetsu:{n:'Arcane Striker',t:'Energy Specialist',w:1,rar:'R',cost:100,cd:15,hp:650,role:'beam',dmg:65,rate:3,ult:25,d:'Fires a lane-wide energy attack and periodic area burst',look:{hair:'#f4f1ff',style:'spiky',outfit:'#20172c',accent:'#7650a8',pants:'#20172c',item:'staff'}},
-  yuki:{n:'Yuki',t:'Frost Maiden',w:1,rar:'E',cost:175,cd:7,hp:300,role:'shoot',dmg:16,rate:1.4,pc:'#bfe9ff',slow:1,d:'Frost charms that slow foes by half',look:{hair:'#bfe9ff',style:'long',outfit:'#f4f7ff',accent:'#5fa8e8',pants:'#dfe9f8',item:'fan'}},
-  bakuha:{n:'Bakuha',t:'Blast Bomber',w:1,rar:'E',cost:150,cd:30,hp:9999,role:'bomb',dmg:900,d:'One-use blast hitting a 3×3 area',look:{hair:'#ff5a2a',style:'spiky',outfit:'#3d2b2b',accent:'#ffd54a',pants:'#2a1f1f',item:'bomb'}},
-  akane:{n:'Akane',t:'Crimson Mask Sorceress',w:1,rar:'M',cost:300,cd:15,hp:500,role:'beam',dmg:65,rate:3,ult:25,d:'Beam hits the whole lane; Domain every 25s hits every foe',look:{hair:'#d22a4a',style:'long',face:'mask',outfit:'#1d1730',accent:'#e8453c',pants:'#151024',item:'staff'}},
-  goldie:{n:'Goldie',t:'Treasure Navigator',w:2,rar:'E',cost:75,cd:7,hp:300,role:'coin',make:25,every:7,d:'Finds treasure: +25 every 7s',look:{hair:'#ffd54a',style:'tricorn',outfit:'#2f6fa8',accent:'#ffd54a',pants:'#1f3a6b',item:'coin'}},
-  rook:{n:'Rook',t:'Deckhand Gunner',w:2,rar:'R',cost:175,cd:7,hp:300,role:'shoot',dmg:12,rate:.55,pc:'#ffd54a',d:'Rapid-fire flintlock',look:{hair:'#8a5a34',style:'bandana',band:'#2f6fa8',outfit:'#e9e4d4',accent:'#2f6fa8',pants:'#3b3b46',item:'gun'}},
-  gus:{n:'Gus',t:'Anchor Brute',w:2,rar:'R',cost:125,cd:20,hp:3400,role:'wall',push:1,d:'Toughest wall; sometimes knocks foes back',look:{hair:'#3b2a1f',style:'bandana',band:'#8b97a5',skin:'#d9a37a',outfit:'#4b5a6b',accent:'#c7d0db',pants:'#2e3540',item:'anchor'}},
-  mae:{n:'Mae',t:'Mortar Gunner',w:2,rar:'E',cost:250,cd:8,hp:300,role:'lob',dmg:50,rate:2.6,d:'Lobs shells that splash nearby lanes',look:{hair:'#ff6f61',style:'bun',outfit:'#3a5a40',accent:'#d9b26f',pants:'#2b3f2e',item:'cannon'}},
-  ruffo:{n:'Ruffo',t:'Storm Brawler',w:2,rar:'M',cost:225,cd:10,hp:1100,role:'brawl',dmg:70,rate:.8,range:2.6,d:'Close-range storm punches, tanky',look:{hair:'#2fd0b0',style:'bandana',band:'#ff8a1c',outfit:'#7a4e2c',accent:'#ff8a1c',pants:'#3b2a1f',item:'fists',gaunt:'#c7d0db'}},
+  penny:{n:'Coin Support',t:'Resource Specialist',w:1,rar:'R',cost:80,cd:7,hp:420,role:'money',element:null,attack:'coin',make:25,every:9,d:'Generates yen: +25 every 9s',look:{hair:'#168bd0',style:'bob',outfit:'#f4f7ff',accent:'#e8453c',pants:'#168bd0',item:'coin'}},
+  ren:{n:'Brawler',t:'Martial Striker',w:1,rar:'R',cost:80,cd:7,hp:900,role:'shooter',element:null,attack:'brawl',dmg:48,rate:1.0,range:2.4,d:'Rushes nearby foes with powerful punches',look:{hair:'#17121a',style:'spiky',outfit:'#c92d32',accent:'#f2c23b',pants:'#315fb0',item:'fists'}},
+  tetsu:{n:'Arcane Striker',t:'Energy Specialist',w:1,rar:'R',cost:100,cd:15,hp:650,role:'area',element:null,attack:'beam',dmg:65,rate:3,ult:25,d:'Fires a lane-wide energy attack and periodic area burst',look:{hair:'#f4f1ff',style:'spiky',outfit:'#20172c',accent:'#7650a8',pants:'#20172c',item:'staff'}},
+  yuki:{n:'Yuki',t:'Frost Maiden',w:1,rar:'E',cost:175,cd:7,hp:300,role:'slow',element:'ice',attack:'shoot',dmg:16,rate:1.4,pc:'#bfe9ff',slow:1,d:'Frost charms that slow foes by half',look:{hair:'#bfe9ff',style:'long',outfit:'#f4f7ff',accent:'#5fa8e8',pants:'#dfe9f8',item:'fan'}},
+  bakuha:{n:'Bakuha',t:'Blast Bomber',w:1,rar:'E',cost:150,cd:30,hp:9999,role:'oneshot',element:'fire',attack:'bomb',dmg:900,d:'One-use blast hitting a 3×3 area',look:{hair:'#ff5a2a',style:'spiky',outfit:'#3d2b2b',accent:'#ffd54a',pants:'#2a1f1f',item:'bomb'}},
+  akane:{n:'Akane',t:'Crimson Mask Sorceress',w:1,rar:'M',cost:300,cd:15,hp:500,role:'area',element:'curse',attack:'beam',dmg:65,rate:3,ult:25,d:'Beam hits the whole lane; Domain every 25s hits every foe',look:{hair:'#d22a4a',style:'long',face:'mask',outfit:'#1d1730',accent:'#e8453c',pants:'#151024',item:'staff'}},
+  goldie:{n:'Goldie',t:'Treasure Navigator',w:2,rar:'E',cost:75,cd:7,hp:300,role:'money',element:null,attack:'coin',make:25,every:7,d:'Finds treasure: +25 every 7s',look:{hair:'#ffd54a',style:'tricorn',outfit:'#2f6fa8',accent:'#ffd54a',pants:'#1f3a6b',item:'coin'}},
+  rook:{n:'Rook',t:'Deckhand Gunner',w:2,rar:'R',cost:175,cd:7,hp:300,role:'shooter',element:null,attack:'shoot',dmg:12,rate:.55,pc:'#ffd54a',d:'Rapid-fire flintlock',look:{hair:'#8a5a34',style:'bandana',band:'#2f6fa8',outfit:'#e9e4d4',accent:'#2f6fa8',pants:'#3b3b46',item:'gun'}},
+  gus:{n:'Gus',t:'Anchor Brute',w:2,rar:'R',cost:125,cd:20,hp:3400,role:'wall',element:'wind',attack:'wall',push:1,d:'Toughest wall; sometimes knocks foes back',look:{hair:'#3b2a1f',style:'bandana',band:'#8b97a5',skin:'#d9a37a',outfit:'#4b5a6b',accent:'#c7d0db',pants:'#2e3540',item:'anchor'}},
+  mae:{n:'Mae',t:'Mortar Gunner',w:2,rar:'E',cost:250,cd:8,hp:300,role:'lobber',element:null,attack:'lob',dmg:50,rate:2.6,d:'Lobs shells that splash nearby lanes',look:{hair:'#ff6f61',style:'bun',outfit:'#3a5a40',accent:'#d9b26f',pants:'#2b3f2e',item:'cannon'}},
+  ruffo:{n:'Ruffo',t:'Storm Brawler',w:2,rar:'M',cost:225,cd:10,hp:1100,role:'shooter',element:'lightning',attack:'brawl',dmg:70,rate:.8,range:2.6,d:'Close-range storm punches, tanky',look:{hair:'#2fd0b0',style:'bandana',band:'#ff8a1c',outfit:'#7a4e2c',accent:'#ff8a1c',pants:'#3b2a1f',item:'fists',gaunt:'#c7d0db'}},
 };
 const FOES={
-  blob:{n:'Goo Blob',hp:110,spd:26,dmg:20,look:{skin:'#9be86b',style:'none',eye:'#1b1426',outfit:'#6bc24f',noLegs:1}},
-  crawler:{n:'Star Raider',hp:300,spd:15,dmg:40,look:{skin:'#b48cff',style:'none',face:'four',eye:'#ffd54a',horns:1,hornC:'#e7d6ff',outfit:'#4b2f8a',accent:'#7dff9a',pants:'#2a1f4a',item:'ray'}},
-  hulk:{n:'Crag Hulk',hp:850,spd:10,dmg:50,look:{skin:'#5fa38f',style:'none',eye:'#ff4f6d',outfit:'#7b8794',accent:'#ffd54a',pants:'#4b5663',item:'club'}},
-  zorvax:{n:'Overmind Zorvax',hp:9000,spd:5,dmg:300,boss:1,look:{skin:'#7a5cff',hair:'#2a1f4a',style:'long',face:'four',eye:'#ffd54a',horns:1,hornC:'#e7d6ff',outfit:'#2a1f4a',accent:'#7dff9a',pants:'#1a1330',item:'staff'}},
-  raider:{n:'Raider',hp:200,spd:24,dmg:30,look:{skin:'#e8b98f',hair:'#2b2440',style:'bandana',band:'#c0392b',outfit:'#5a3a2a',accent:'#c9a227',pants:'#2e2a33',item:'sword'}},
-  marine:{n:'Rogue Marine',hp:520,spd:14,dmg:45,look:{hair:'#3b2a1f',style:'cap',outfit:'#f4f7ff',accent:'#2f6fa8',pants:'#1f3a6b',item:'gun'}},
-  brute:{n:'Keg Brute',hp:1150,spd:9,dmg:70,look:{skin:'#c98d6a',style:'none',outfit:'#3b4a3b',accent:'#6b4a2a',pants:'#2b2b33',item:'bomb'}},
-  admiral:{n:'Admiral Tidebreaker',hp:15000,spd:5,dmg:300,boss:1,look:{hair:'#e9e4d4',style:'cap',band:'#1f3a6b',outfit:'#1f3a6b',accent:'#ffd54a',pants:'#13254a',item:'sword'}},
+  blob:{n:'Goo Blob',hp:110,spd:26,dmg:20,tier:'grunt',look:{skin:'#9be86b',style:'none',eye:'#1b1426',outfit:'#6bc24f',noLegs:1}},
+  crawler:{n:'Star Raider',hp:300,spd:15,dmg:40,tier:'grunt',look:{skin:'#b48cff',style:'none',face:'four',eye:'#ffd54a',horns:1,hornC:'#e7d6ff',outfit:'#4b2f8a',accent:'#7dff9a',pants:'#2a1f4a',item:'ray'}},
+  hulk:{n:'Crag Hulk',hp:850,spd:10,dmg:50,tier:'heavy',look:{skin:'#5fa38f',style:'none',eye:'#ff4f6d',outfit:'#7b8794',accent:'#ffd54a',pants:'#4b5663',item:'club'}},
+  zorvax:{n:'Overmind Zorvax',hp:9000,spd:5,dmg:300,tier:'boss',look:{skin:'#7a5cff',hair:'#2a1f4a',style:'long',face:'four',eye:'#ffd54a',horns:1,hornC:'#e7d6ff',outfit:'#2a1f4a',accent:'#7dff9a',pants:'#1a1330',item:'staff'}},
+  raider:{n:'Raider',hp:200,spd:24,dmg:30,tier:'grunt',look:{skin:'#e8b98f',hair:'#2b2440',style:'bandana',band:'#c0392b',outfit:'#5a3a2a',accent:'#c9a227',pants:'#2e2a33',item:'sword'}},
+  marine:{n:'Rogue Marine',hp:520,spd:14,dmg:45,tier:'grunt',look:{hair:'#3b2a1f',style:'cap',outfit:'#f4f7ff',accent:'#2f6fa8',pants:'#1f3a6b',item:'gun'}},
+  brute:{n:'Keg Brute',hp:1150,spd:9,dmg:70,tier:'heavy',look:{skin:'#c98d6a',style:'none',outfit:'#3b4a3b',accent:'#6b4a2a',pants:'#2b2b33',item:'bomb'}},
+  admiral:{n:'Admiral Tidebreaker',hp:15000,spd:5,dmg:300,tier:'boss',look:{hair:'#e9e4d4',style:'cap',band:'#1f3a6b',outfit:'#1f3a6b',accent:'#ffd54a',pants:'#13254a',item:'sword'}},
 };
 const WORLDS=[
-  {id:1,n:'Alien Planet',sub:'A strange world under a striped giant. Raiders pour out of the canyon.',foes:['blob','crawler','hulk'],boss:'zorvax',hpm:1},
-  {id:2,n:'Harbor Fortress',sub:'Pirates have stormed the navy docks. Hold the gate.',foes:['raider','marine','brute'],boss:'admiral',hpm:1.25},
+  {id:1,n:'Alien Planet',sub:'A strange world under a striped giant. Raiders pour out of the canyon.',foes:['blob','crawler','hulk'],boss:'zorvax',hpm:1,crowd:0,
+    levels:[{waves:4,hp:1},{waves:5,hp:1.15},{waves:6,hp:1.3,boss:1}]},
+  {id:2,n:'Harbor Fortress',sub:'Pirates have stormed the navy docks. Hold the gate.',foes:['raider','marine','brute'],boss:'admiral',hpm:1.25,crowd:2,
+    levels:[{waves:5,hp:1,gift:'rook'},{waves:6,hp:1.15},{waves:7,hp:1.3,boss:1}]},
 ];
+for(const id in FOES)FOES[id].boss=FOES[id].tier==='boss'?1:0;   // older code reads .boss
+const LEVEL=(w,L)=>WORLDS[w-1].levels[L-1];
+const LAST=w=>WORLDS[w-1].levels.length;   // the last level of a world (clearing it opens the next world)
 const TRAITS={
   swift:{n:'Swift',d:'+25% attack speed',w:28,spd:1.25,r:'R'},
   mighty:{n:'Mighty',d:'+30% damage',w:28,dmg:1.3,r:'R'},
@@ -352,9 +364,9 @@ buildMenu();
 
 function renderPlay(){
   $('#worlds').innerHTML=WORLDS.map(W=>{
-    const open=W.id===1||save.prog[1]>=3,heroes=Object.keys(HEROES).filter(k=>HEROES[k].w===W.id).slice(0,3);
-    const lv=[1,2,3].map(L=>{const ok=open&&(L===1||save.prog[W.id]>=L-1),done=save.prog[W.id]>=L;
-      return `<button data-w="${W.id}" data-l="${L}" class="${L===3?'boss':''}" ${ok?'':'disabled'}>${W.id}-${L}${L===3?' Boss':''}${done?' ✓':''}</button>`}).join('');
+    const open=W.id===1||save.prog[W.id-1]>=LAST(W.id-1),heroes=Object.keys(HEROES).filter(k=>HEROES[k].w===W.id).slice(0,3);
+    const lv=W.levels.map((lev,i)=>{const L=i+1,ok=open&&(L===1||save.prog[W.id]>=L-1),done=save.prog[W.id]>=L;
+      return `<button data-w="${W.id}" data-l="${L}" class="${lev.boss?'boss':''}" ${ok?'':'disabled'}>${W.id}-${L}${lev.boss?' Boss':''}${done?' ✓':''}</button>`}).join('');
     return `<article class="world"><div class="art" style="background-image:url(${BGURL[W.id]})">${heroes.map((h,i)=>`<img src="${IMG[h]}" alt="" style="left:${22+i*13}%">`).join('')}<img src="${FSPR[W.foes[1]].toDataURL()}" alt="" style="right:12%">
       </div><div class="body"><h2>${W.n}</h2><div class="small">${W.sub}</div>${open?'':'<p class="lock">Clear 1-3 to unlock.</p>'}<div class="levels">${lv}</div></div></article>`}).join('');
 }
@@ -379,7 +391,7 @@ $('#team').addEventListener('click',e=>{
 
 function renderSummon(){
   $('#banners').innerHTML=WORLDS.map(W=>{
-    const open=W.id===1||save.prog[1]>=3,B=BANNERS[W.id],feat=[...B.E,...B.M];
+    const open=W.id===1||save.prog[W.id-1]>=LAST(W.id-1),B=BANNERS[W.id],feat=[...B.E,...B.M];
     return `<div class="banner ${W.id===2?'w2':''}"><h2 style="font-size:28px">${W.n} banner</h2>
       <div class="feat">${feat.map(id=>`<img src="${IMG[id]}" alt="${HEROES[id].n}" class="${HEROES[id].rar==='M'?'big':''}">`).join('')}</div>
       <div class="small">Featured: ${feat.map(id=>HEROES[id].n+' ('+RN[HEROES[id].rar]+')').join(', ')}</div>
@@ -431,11 +443,11 @@ function stats(id,lvl){
   return{hp:Math.round(d.hp*st*lv*(tr.hp||1)),dmg:(d.dmg||0)*st*lv*(tr.dmg||1),rate:(d.rate||1)/(tr.spd||1),make:Math.round((d.make||0)*(tr.coin||1)*lv),crit:tr.crit||0,pierce:tr.pierce||0};
 }
 function makeWaves(w,L){
-  const W=WORLDS[w-1],n=3+L+(w-1),out=[];
+  const W=WORLDS[w-1],lv=LEVEL(w,L),n=lv.waves,out=[];
   for(let i=0;i<n;i++){
-    const fin=i===n-1,cnt=Math.round((3+i*2+L)*(fin?1.5:1)+(w-1)*2),list=[];
+    const fin=i===n-1,cnt=Math.round((3+i*2+L)*(fin?1.5:1)+W.crowd),list=[];
     for(let k=0;k<cnt;k++){const r=Math.random()*(1+i*.4+L*.3);list.push(r<1?W.foes[0]:r<1.9?W.foes[1]:W.foes[2])}
-    if(fin&&L===3)list.push(W.boss);
+    if(fin&&lv.boss)list.push(W.boss);
     out.push({list,fin});
   }
   return out;
@@ -461,7 +473,7 @@ function spawnWave(){
   for(const id of wv.list){const boss=FOES[id].boss;B.queue.push({id,at:boss?at+3:at,r:boss?2:Math.floor(Math.random()*ROWS)});at+=wv.fin?.7:1.3}
 }
 function spawnFoe(q){
-  const d=FOES[q.id],m=WORLDS[B.w-1].hpm*(1+(B.L-1)*.15);
+  const d=FOES[q.id],m=WORLDS[B.w-1].hpm*LEVEL(B.w,B.L).hp;
   const f={id:q.id,r:q.r,u:q.u??COLS+1.7,hp:Math.round(d.hp*m),max:Math.round(d.hp*m),spd:d.spd/T,dmg:d.dmg,atk:0,slow:0,boss:!!d.boss,sk:6,hit:0};
   B.foes.push(f);
   if(f.boss){banner(d.n.toUpperCase()+' DESCENDS','Defeat the boss to win',2.8,'#e8453c');B.tint=1.2}
@@ -474,7 +486,7 @@ function place(r,c){
   const id=B.pick,d=HEROES[id];if(B.heroes.some(h=>h.r===r&&h.c===c))return;
   if(B.coins<d.cost||(B.cds[id]||0)>0)return;
   B.coins-=d.cost;B.cds[id]=d.cd;
-  const s=stats(id,1);B.heroes.push(Object.assign({id,r,c,lvl:1,cd:d.role==='coin'?d.every*.5:.3,ult:d.ult||0,fuse:1,max:s.hp,ph:Math.random()*6,drop:.35,kick:0},s));
+  const s=stats(id,1);B.heroes.push(Object.assign({id,r,c,lvl:1,cd:d.attack==='coin'?d.every*.5:.3,ult:d.ult||0,fuse:1,max:s.hp,ph:Math.random()*6,drop:.35,kick:0},s));
   fx({type:'dust',x:ux(r,c+.5),y:FOOT(r,ux(r,c+.5)),t:.6,max:.6,delay:.2});
   fx({type:'ring',x:ux(r,c+.5),y:RG[r].yc,col:'#ffc93c',t:.4,max:.4});
   B.pick=null;info();
@@ -703,7 +715,7 @@ function update(dt) {
       .filter(f=>f.r===h.r&&f.u>hu-.2&&ux(f.r,f.u)<CW-6)
       .sort((a,b)=>a.u-b.u);
 
-    if(d.role==='coin'&&h.cd<=0) {
+    if(d.attack==='coin'&&h.cd<=0) {
       h.cd=d.every;h.kick=.18;
       const hx=ux(h.r,hu);
       B.drops.push({
@@ -713,7 +725,7 @@ function update(dt) {
       });
     }
 
-    if(d.role==='shoot'&&ahead.length&&h.cd<=0) {
+    if(d.attack==='shoot'&&ahead.length&&h.cd<=0) {
       h.cd=h.rate;h.kick=.18;
       B.shots.push({
         r:h.r,u:hu+.3,dmg:h.dmg,
@@ -722,7 +734,7 @@ function update(dt) {
       });
     }
 
-    if(d.role==='beam') {
+    if(d.attack==='beam') {
       if(ahead.length&&h.cd<=0) {
         h.cd=h.rate;h.kick=.18;
         ahead.forEach(f=>hurt(f,h.dmg,h));
@@ -743,7 +755,7 @@ function update(dt) {
       }
     }
 
-    if(d.role==='brawl'&&h.cd<=0) {
+    if(d.attack==='brawl'&&h.cd<=0) {
       const f=ahead.find(f=>f.u-hu<d.range);
 
       if(f) {
@@ -757,7 +769,7 @@ function update(dt) {
       }
     }
 
-    if(d.role==='lob'&&ahead.length&&h.cd<=0) {
+    if(d.attack==='lob'&&ahead.length&&h.cd<=0) {
       h.cd=h.rate;h.kick=.18;
       B.shots.push({
         lob:1,r:h.r,su:hu,tu:ahead[0].u,
@@ -765,7 +777,7 @@ function update(dt) {
       });
     }
 
-    if(d.role==='bomb') {
+    if(d.attack==='bomb') {
       h.fuse-=dt;
 
       if(h.fuse<=0) {
@@ -1084,10 +1096,10 @@ function draw() {
       if(h.lvl>1)
         text('LV'+h.lvl,x-40*s,RG[h.r].top+4,16,'#3fd0b6');
 
-      if(h.hp<h.max&&HEROES[h.id].role!=='bomb')
+      if(h.hp<h.max&&HEROES[h.id].attack!=='bomb')
         hpbar(x-32*s,unitTop(SPR[h.id],h.r,x)-14,64*s,h.hp/h.max,'#3fd0b6');
 
-      if(HEROES[h.id].role==='bomb'&&Math.floor(B.t*8)%2) {
+      if(HEROES[h.id].attack==='bomb'&&Math.floor(B.t*8)%2) {
         ctx.fillStyle='rgba(255,90,42,.35)';
         fillPoly(tilePoly(h.r,h.c));
       }
@@ -1291,7 +1303,7 @@ function drawReward(R){
   const p=Math.min(1,R.t/1.1),e=1-Math.pow(1-p,3);
   const x=R.x+(CW/2-R.x)*e,y=R.y+(CH/2-30-R.y)*e-Math.sin(p*Math.PI)*90;
   const w=Math.round(40+170*e),h=Math.round(w*1.25);
-  const gift=B.w===2&&B.L===1&&!save.own.rook?SPR.rook:null;
+  const g=LEVEL(B.w,B.L).gift,gift=g&&!save.own[g]?SPR[g]:null;
   pill(Math.round(x-w/2),Math.round(y-h/2),w,h);
   if(gift&&gift.width)ctx.drawImage(gift,Math.round(x-w*.4),Math.round(y-h*.42),Math.round(w*.8),Math.round(w*.8*gift.height/gift.width));
   else drawCash(x,y-h*.08,w*.72);
@@ -1496,19 +1508,20 @@ function end(win) {
 
   const {w,L}=B;
   const first=win&&save.prog[w]<L;
-  const gems=win?(first?300+(L===3?500:0):100):25;
+  const gems=win?(first?300+(LEVEL(w,L).boss?500:0):100):25;
   const tok=win?5:1;
   let extra='';
 
   if(win&&first) {
     save.prog[w]=L;
 
-    if(w===1&&L===3)
-      extra='World 2 and its summon banner are unlocked!';
+    if(L===LAST(w)&&WORLDS[w])
+      extra='World '+(w+1)+' and its summon banner are unlocked!';
 
-    if(w===2&&L===1&&!save.own.rook) {
-      save.own.rook={s:1};
-      extra='Gift: Rook joins your team.';
+    const gift=LEVEL(w,L).gift;
+    if(gift&&!save.own[gift]) {
+      save.own[gift]={s:1};
+      extra='Gift: '+HEROES[gift].n+' joins your team.';
     }
   }
 
