@@ -43,8 +43,10 @@
 </section>
 
 <section class="view" id="v-team">
-  <div class="intro"><h2 style="font-size:32px">Your team</h2><p>Click owned heroes to add or remove them from your loadout (up to 6 slots). Duplicates from summons add stars: +10% damage and health each.</p></div>
-  <div class="row"><span>Loadout:</span><span id="loadN" class="tag"></span></div>
+  <div class="intro"><h2 style="font-size:32px">Your team</h2><p>Click heroes to add or remove them from a team (up to 6). Legacy and summon heroes are kept apart, so the story stays fair.</p></div>
+  <div class="row" id="teamTabs"><button data-side="legacy" aria-pressed="true">Legacy team</button><button data-side="summon" aria-pressed="false">Summon team</button></div>
+  <p class="small" id="teamNote"></p>
+  <div class="row"><span>Team:</span><span id="loadN" class="tag"></span></div>
   <div class="grid" id="team"></div>
 </section>
 

@@ -160,3 +160,4 @@ body:has(#v-menu.on){overflow:hidden}
 .menu-bar button{font-size:1.4cqw;padding:.5cqw 1.3cqw}
 .menu-bar .menu-cur{display:flex;gap:.6cqw;font:700 1.35cqw "Pixelify Sans",system-ui,sans-serif;color:#fff2b6}
 .menu-bar .menu-cur span{background:rgba(14,10,28,.82);border:.2cqw solid #000;border-radius:.4cqw;padding:.3cqw .8cqw}
+#teamTabs button[aria-pressed=true]{background:var(--red)}

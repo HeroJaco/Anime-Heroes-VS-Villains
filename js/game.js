@@ -61,7 +61,10 @@ function sprite(look,k,flip){
    Villains: tier = grunt, heavy or boss
    Worlds:  foes (grunt, mid, heavy), boss, hpm (world health boost), crowd (extra foes per wave),
             levels: waves = number of waves, hp = level health boost, boss = boss shows in the final wave,
-                    gift = a hero given on the first clear */
+                    unlock = the Legacy hero this level unlocks on its first clear
+   Legacy (fair side): heroes are unlocked by playing (LEGACY_START, then each level's unlock),
+            used at base stats, and stay usable in every later world. Summoned heroes, stars
+            and traits belong to the summon side (save.own / save.load) and never enter Legacy. */
 const HEROES={
   penny:{n:'Coin Support',t:'Resource Specialist',w:1,rar:'R',cost:80,cd:7,hp:420,role:'money',element:null,attack:'coin',make:25,every:9,d:'Generates yen: +25 every 9s',look:{hair:'#168bd0',style:'bob',outfit:'#f4f7ff',accent:'#e8453c',pants:'#168bd0',item:'coin'}},
   ren:{n:'Brawler',t:'Martial Striker',w:1,rar:'R',cost:80,cd:7,hp:900,role:'shooter',element:null,attack:'brawl',dmg:48,rate:1.0,range:2.4,d:'Rushes nearby foes with powerful punches',look:{hair:'#17121a',style:'spiky',outfit:'#c92d32',accent:'#f2c23b',pants:'#315fb0',item:'fists'}},
@@ -87,13 +90,14 @@ const FOES={
 };
 const WORLDS=[
   {id:1,n:'Alien Planet',sub:'A strange world under a striped giant. Raiders pour out of the canyon.',foes:['blob','crawler','hulk'],boss:'zorvax',hpm:1,crowd:0,
-    levels:[{waves:4,hp:1},{waves:5,hp:1.15},{waves:6,hp:1.3,boss:1}]},
+    levels:[{waves:4,hp:1,unlock:'yuki'},{waves:5,hp:1.15,unlock:'bakuha'},{waves:6,hp:1.3,boss:1,unlock:'akane'}]},
   {id:2,n:'Harbor Fortress',sub:'Pirates have stormed the navy docks. Hold the gate.',foes:['raider','marine','brute'],boss:'admiral',hpm:1.25,crowd:2,
-    levels:[{waves:5,hp:1,gift:'rook'},{waves:6,hp:1.15},{waves:7,hp:1.3,boss:1}]},
+    levels:[{waves:5,hp:1,unlock:'rook'},{waves:6,hp:1.15,unlock:'gus'},{waves:7,hp:1.3,boss:1,unlock:'mae'}]},
 ];
 for(const id in FOES)FOES[id].boss=FOES[id].tier==='boss'?1:0;   // older code reads .boss
 const LEVEL=(w,L)=>WORLDS[w-1].levels[L-1];
 const LAST=w=>WORLDS[w-1].levels.length;   // the last level of a world (clearing it opens the next world)
+const LEGACY_START=['penny','ren','tetsu'];   // the Legacy heroes you begin with
 const TRAITS={
   swift:{n:'Swift',d:'+25% attack speed',w:28,spd:1.25,r:'R'},
   mighty:{n:'Mighty',d:'+30% damage',w:28,dmg:1.3,r:'R'},
@@ -119,14 +123,28 @@ for(const id in FOES){FSPR[id]=sprite(FOES[id].look,FOES[id].boss?7:4,true)}
 
 /* ---------------- save ---------------- */
 const KEY='chibi-lane-save-v2';
-const DEF={gems:500,tok:10,own:{penny:{s:1},ren:{s:1},tetsu:{s:1}},load:['penny','ren','tetsu'],prog:{1:0,2:0},pity:{1:0,2:0}};
+const DEF={gems:500,tok:10,own:{penny:{s:1},ren:{s:1},tetsu:{s:1}},load:['penny','ren','tetsu'],pity:{1:0,2:0}};
 let save=null;
 try{save=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!save||!save.own)save=JSON.parse(JSON.stringify(DEF));
 // Drop hero ids that no longer exist (older builds gifted a removed 'unit_08').
 for(const id in save.own)if(!HEROES[id]){if(id==='unit_08'&&!save.own.rook)save.own.rook=save.own[id];delete save.own[id]}
 save.load=save.load.filter(id=>save.own[id]);if(!save.load.length)save.load=Object.keys(save.own).slice(0,6);
+/* Legacy (fair side) has its own heroes, team and progress. Older saves kept one shared list:
+   convert them, keeping progress and giving the Legacy heroes for every level already cleared. */
+if(!save.legacy){
+  const prog=save.prog||{},own={};
+  for(const id of LEGACY_START)own[id]=1;
+  for(const W of WORLDS)W.levels.forEach((lv,i)=>{if((prog[W.id]||0)>=i+1&&lv.unlock)own[lv.unlock]=1});
+  save.legacy={own,load:Object.keys(own).slice(0,6),prog};
+  delete save.prog;
+}
+for(const W of WORLDS)save.legacy.prog[W.id]=save.legacy.prog[W.id]||0;
+for(const id in save.legacy.own)if(!HEROES[id])delete save.legacy.own[id];
+save.legacy.load=save.legacy.load.filter(id=>save.legacy.own[id]);if(!save.legacy.load.length)save.legacy.load=Object.keys(save.legacy.own).slice(0,6);
+const LG=save.legacy;   // shorthand for the Legacy part of the save
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+persist();   // store a converted save straight away
 function cur(){$('#gems').textContent='💎 '+save.gems;$('#toks').textContent='🎲 '+save.tok;
   const mg=$('#mGems'),mt=$('#mToks');if(mg){mg.textContent='💎 '+save.gems;mt.textContent='🎲 '+save.tok}}
 
@@ -364,34 +382,50 @@ buildMenu();
 
 function renderPlay(){
   $('#worlds').innerHTML=WORLDS.map(W=>{
-    const open=W.id===1||save.prog[W.id-1]>=LAST(W.id-1),heroes=Object.keys(HEROES).filter(k=>HEROES[k].w===W.id).slice(0,3);
-    const lv=W.levels.map((lev,i)=>{const L=i+1,ok=open&&(L===1||save.prog[W.id]>=L-1),done=save.prog[W.id]>=L;
+    const open=W.id===1||LG.prog[W.id-1]>=LAST(W.id-1),heroes=Object.keys(HEROES).filter(k=>HEROES[k].w===W.id).slice(0,3);
+    const lv=W.levels.map((lev,i)=>{const L=i+1,ok=open&&(L===1||LG.prog[W.id]>=L-1),done=LG.prog[W.id]>=L;
       return `<button data-w="${W.id}" data-l="${L}" class="${lev.boss?'boss':''}" ${ok?'':'disabled'}>${W.id}-${L}${lev.boss?' Boss':''}${done?' ✓':''}</button>`}).join('');
     return `<article class="world"><div class="art" style="background-image:url(${BGURL[W.id]})">${heroes.map((h,i)=>`<img src="${IMG[h]}" alt="" style="left:${22+i*13}%">`).join('')}<img src="${FSPR[W.foes[1]].toDataURL()}" alt="" style="right:12%">
       </div><div class="body"><h2>${W.n}</h2><div class="small">${W.sub}</div>${open?'':'<p class="lock">Clear 1-3 to unlock.</p>'}<div class="levels">${lv}</div></div></article>`}).join('');
 }
 $('#worlds').addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(b&&!b.disabled)startLevel(+b.dataset.w,+b.dataset.l)});
 
-function heroCard(id,extra=''){
-  const d=HEROES[id],o=save.own[id],tr=o&&o.tr?TRAITS[o.tr]:null;
+// Where a Legacy hero is unlocked, e.g. "clear 1-2"
+function unlockAt(id){
+  if(LEGACY_START.includes(id))return 'start';
+  for(const W of WORLDS){const i=W.levels.findIndex(l=>l.unlock===id);if(i>=0)return W.id+'-'+(i+1)}
+  return null;
+}
+function heroCard(id,extra='',side='summon'){
+  const d=HEROES[id],legacy=side==='legacy',o=legacy?(LG.own[id]?{s:1}:null):save.own[id],tr=!legacy&&o&&o.tr?TRAITS[o.tr]:null,at=legacy&&unlockAt(id);
+  const info=o?(legacy?`<span class="small">Base stats (Legacy)</span>`:`<span class="small">${'★'.repeat(o.s)}${'☆'.repeat(5-o.s)} · ${tr?tr.n:'No trait'}</span>`)+`<span class="small">${d.d}</span>`
+    :legacy?`<span class="small">${at?'Unlock: clear level '+at:'Not in Legacy yet'}</span>`:'<span class="small">Not owned — summon on World '+d.w+'</span>';
   return `<button class="card ${d.rar} ${o?'':'locked'} ${extra}" data-id="${id}"><img src="${IMG[id]}" alt=""><b>${d.n}</b><span class="small">${d.t}</span>
   <span><span class="tag ${d.rar}">${RN[d.rar]}</span> <span class="tag">● ${d.cost}</span> <span class="tag">W${d.w}</span></span>
-  ${o?`<span class="small">${'★'.repeat(o.s)}${'☆'.repeat(5-o.s)} · ${tr?tr.n:'No trait'}</span><span class="small">${d.d}</span>`:'<span class="small">Not owned — summon on World '+d.w+'</span>'}</button>`;
+  ${info}</button>`;
 }
+let teamSide='legacy';
 function renderTeam(){
-  $('#loadN').textContent=save.load.length+' / 6';
-  $('#team').innerHTML=Object.keys(HEROES).map(id=>heroCard(id,save.load.includes(id)?'sel':'')).join('');
+  const legacy=teamSide==='legacy',load=legacy?LG.load:save.load;
+  document.querySelectorAll('#teamTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.side===teamSide));
+  $('#teamNote').textContent=legacy
+    ?'Legacy team: heroes you unlock by clearing levels, at base stats (no stars, no traits). They stay usable in every later world. Used in story levels.'
+    :'Summon team: heroes from summons, with stars and traits. Used in summon-side modes (Infinite and more, coming soon).';
+  $('#loadN').textContent=load.length+' / 6';
+  $('#team').innerHTML=Object.keys(HEROES).map(id=>heroCard(id,load.includes(id)?'sel':'',teamSide)).join('');
 }
+$('#teamTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-side]');if(b){teamSide=b.dataset.side;renderTeam()}});
 $('#team').addEventListener('click',e=>{
-  const b=e.target.closest('.card');if(!b)return;const id=b.dataset.id;if(!save.own[id])return;
-  const i=save.load.indexOf(id);
-  if(i>=0){if(save.load.length>1)save.load.splice(i,1)}else if(save.load.length<6)save.load.push(id);
+  const b=e.target.closest('.card');if(!b)return;const id=b.dataset.id,legacy=teamSide==='legacy';
+  if(legacy?!LG.own[id]:!save.own[id])return;
+  const load=legacy?LG.load:save.load,i=load.indexOf(id);
+  if(i>=0){if(load.length>1)load.splice(i,1)}else if(load.length<6)load.push(id);
   persist();renderTeam();
 });
 
 function renderSummon(){
   $('#banners').innerHTML=WORLDS.map(W=>{
-    const open=W.id===1||save.prog[W.id-1]>=LAST(W.id-1),B=BANNERS[W.id],feat=[...B.E,...B.M];
+    const open=W.id===1||LG.prog[W.id-1]>=LAST(W.id-1),B=BANNERS[W.id],feat=[...B.E,...B.M];
     return `<div class="banner ${W.id===2?'w2':''}"><h2 style="font-size:28px">${W.n} banner</h2>
       <div class="feat">${feat.map(id=>`<img src="${IMG[id]}" alt="${HEROES[id].n}" class="${HEROES[id].rar==='M'?'big':''}">`).join('')}</div>
       <div class="small">Featured: ${feat.map(id=>HEROES[id].n+' ('+RN[HEROES[id].rar]+')').join(', ')}</div>
@@ -438,8 +472,11 @@ $('#tauto').addEventListener('click',()=>{
 const cv=$('#cv'),ctx=cv.getContext('2d');
 let B=null,mouse=null,UI=[];
 const T=64;
+// Which side a battle is on: every battle today is Legacy; summon-side modes (Infinite...) will set 'summon'.
+const TEAM=()=>B&&B.side==='summon'?save.load:LG.load;
 function stats(id,lvl){
-  const d=HEROES[id],o=save.own[id]||{s:1},tr=o.tr?TRAITS[o.tr]:{},st=1+(o.s-1)*.1,lv=1+(lvl-1)*.4;
+  const legacy=!B||B.side!=='summon';   // Legacy: base stats only, no stars, no traits
+  const d=HEROES[id],o=legacy?{s:1}:(save.own[id]||{s:1}),tr=o.tr?TRAITS[o.tr]:{},st=1+(o.s-1)*.1,lv=1+(lvl-1)*.4;
   return{hp:Math.round(d.hp*st*lv*(tr.hp||1)),dmg:(d.dmg||0)*st*lv*(tr.dmg||1),rate:(d.rate||1)/(tr.spd||1),make:Math.round((d.make||0)*(tr.coin||1)*lv),crit:tr.crit||0,pierce:tr.pierce||0};
 }
 function makeWaves(w,L){
@@ -454,7 +491,7 @@ function makeWaves(w,L){
 }
 function startLevel(w,L){
   setGrid(WORLD_GRID[w]);UNIT=UNIT_SCALES[w];
-  B={w,L,coins:150,heroes:[],foes:[],shots:[],drops:[],fx:[],t:0,wi:0,next:18,last:0,queue:[],waves:makeWaves(w,L),bells:[1,1,1,1,1],pick:null,shovel:false,cds:{},speed:1,paused:false,over:false,sky:6,banner:null,tint:0,selH:null,flying:[],pop:0,poor:0,shake:{},dying:[],lastKill:null,reward:null};
+  B={w,L,side:'legacy',coins:150,heroes:[],foes:[],shots:[],drops:[],fx:[],t:0,wi:0,next:18,last:0,queue:[],waves:makeWaves(w,L),bells:[1,1,1,1,1],pick:null,shovel:false,cds:{},speed:1,paused:false,over:false,sky:6,banner:null,tint:0,selH:null,flying:[],pop:0,poor:0,shake:{},dying:[],lastKill:null,reward:null};
   B.guards=LANE_GUARD[w]?Array.from({length:ROWS},()=>({u:-.35,go:false,gone:false,hit:new Set()})):null;
   show('battle');banner('READY?','Place heroes before the first wave',1.8);info();
 }
@@ -660,8 +697,8 @@ document.addEventListener('keydown',e=>{
   } else if(e.key===' ') {
     e.preventDefault();
     togglePause();
-  } else if(/^[1-6]$/.test(e.key)&&save.load[+e.key-1]) {
-    pick(save.load[+e.key-1]);
+  } else if(/^[1-6]$/.test(e.key)&&TEAM()[+e.key-1]) {
+    pick(TEAM()[+e.key-1]);
   }
 });
 
@@ -1303,7 +1340,7 @@ function drawReward(R){
   const p=Math.min(1,R.t/1.1),e=1-Math.pow(1-p,3);
   const x=R.x+(CW/2-R.x)*e,y=R.y+(CH/2-30-R.y)*e-Math.sin(p*Math.PI)*90;
   const w=Math.round(40+170*e),h=Math.round(w*1.25);
-  const g=LEVEL(B.w,B.L).gift,gift=g&&!save.own[g]?SPR[g]:null;
+  const g=LEVEL(B.w,B.L).unlock,gift=g&&!LG.own[g]?SPR[g]:null;
   pill(Math.round(x-w/2),Math.round(y-h/2),w,h);
   if(gift&&gift.width)ctx.drawImage(gift,Math.round(x-w*.4),Math.round(y-h*.42),Math.round(w*.8),Math.round(w*.8*gift.height/gift.width));
   else drawCash(x,y-h*.08,w*.72);
@@ -1370,7 +1407,7 @@ function hudArt(L){
   text('SPEED',L.speed.x,685,11,'#b9aedb','center');
   btn(...L.speed.hit,()=>{B.speed=B.speed===1?2:B.speed===2?3:1});
   L.cards.forEach(([x0,y0,x1,y1],i)=>{
-    const id=save.load[i],w=x1-x0,h=y1-y0;
+    const id=TEAM()[i],w=x1-x0,h=y1-y0;
     if(id&&B.shake[id]>0){x0+=shakeX(id);x1+=shakeX(id)}
     const cx=(x0+x1)/2;
     if(!id){btn(x0,y0,w,h,()=>{});return}
@@ -1406,7 +1443,7 @@ function hud() {
     for(let i=0;i<6;i++){
       const x=256+i*126;
       pill(x+3,600,120,108);
-      if(!save.load[i]){
+      if(!TEAM()[i]){
         ctx.fillStyle='#8a80a8';
         ctx.fillRect(x+59,634,8,36);
         ctx.fillRect(x+45,648,36,8);
@@ -1444,7 +1481,7 @@ function hud() {
   });
 
   for(let i=0;i<6;i++) {
-    const id=save.load[i],x=x0+i*(sw+gap)+(id?shakeX(id):0),cx=x+sw/2;
+    const id=TEAM()[i],x=x0+i*(sw+gap)+(id?shakeX(id):0),cx=x+sw/2;
 
     if(id) {
       const d=HEROES[id],cd=B.cds[id]||0;
@@ -1507,21 +1544,22 @@ function end(win) {
   draw();
 
   const {w,L}=B;
-  const first=win&&save.prog[w]<L;
+  const first=win&&LG.prog[w]<L;
   const gems=win?(first?300+(LEVEL(w,L).boss?500:0):100):25;
   const tok=win?5:1;
   let extra='';
 
   if(win&&first) {
-    save.prog[w]=L;
+    LG.prog[w]=L;
 
     if(L===LAST(w)&&WORLDS[w])
       extra='World '+(w+1)+' and its summon banner are unlocked!';
 
-    const gift=LEVEL(w,L).gift;
-    if(gift&&!save.own[gift]) {
-      save.own[gift]={s:1};
-      extra='Gift: '+HEROES[gift].n+' joins your team.';
+    const u=LEVEL(w,L).unlock;
+    if(u&&!LG.own[u]) {
+      LG.own[u]=1;
+      if(LG.load.length<6)LG.load.push(u);
+      extra+=(extra?' ':'')+'New Legacy hero: '+HEROES[u].n+' joins your team!';
     }
   }
 
