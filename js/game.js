@@ -1227,6 +1227,7 @@ function hudPause() {
    The game only writes text, numbers, hero portraits and prices into those frames. */
 const HUD_ART={1:{
   coin:[137,38],title:[640,38],wave:[1101,38],
+  moneyIcon:[46,37,84],   // the owner's yen sprite, sized to sit over the coin painted in the board's counter
   pause:[1205,0,70,72],
   speed:{hit:[8,628,84,86],x:49},
   // left card column: [x0, y0, x1, y1] of each painted slot's dark interior, top to bottom
@@ -1234,6 +1235,7 @@ const HUD_ART={1:{
   shovel:[1188,630,84,80]
 }};
 function hudArt(L){
+  drawCash(...L.moneyIcon);
   text(String(B.coins),L.coin[0],L.coin[1],Math.round(29*(1+B.pop*1.2)),kiCol(),'center');
   text(`${WORLDS[B.w-1].n} - ${B.L}`,L.title[0],L.title[1],30,'#fff','center');
   text(`Wave ${Math.max(1,B.wi)} / ${B.waves.length}`,L.wave[0],L.wave[1],24,'#fff','center');
