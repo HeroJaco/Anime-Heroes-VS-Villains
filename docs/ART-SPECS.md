@@ -276,6 +276,58 @@ Put the files in `assets/` (you can send them a few at a time) and say which one
 
 ---
 
+## World 1 hero sprites: roadmap step 2.8
+
+Six original heroes inspired by Dragon Ball. They must **not** be the real characters: different names, faces, hair and outfits, just the same flavour (martial-arts gi, ki energy, spiky hair, capes, auras). Who they are and what they do is in [DESIGN.md](DESIGN.md), "World 1 heroes".
+
+### The files
+
+| File | Hero |
+|---|---|
+| `assets/heroes/kaito.png` | Kaito, Ki Blaster |
+| `assets/heroes/borr.png` | Borr, Green Sentinel |
+| `assets/heroes/shiro.png` | Shiro, Frost Monk |
+| `assets/heroes/sanme.png` | Sanme, Third-Eye Mystic |
+| `assets/heroes/hana.png` | Hana, Spirit Bomber |
+| `assets/heroes/raiga.png` | Raiga, Storm Prince |
+
+### Format (same as the current heroes)
+
+- **96 x 110 pixels**, PNG, **transparent background**. No shadow, no ground, no text, no frame.
+- One full-body chibi character, standing, **facing right** (toward the villains), feet at the bottom edge, centred.
+- Big head, about 1/3 of the height, like Penny, Ren and Tetsu. Same thick dark outline and flat pixel shading.
+- If ChatGPT gives you a big image, that's fine: send it and I'll tell you if it needs fixing before you shrink it. The final file must be 96 x 110.
+- The game turns each file into embedded data (a new file, `js/hero-art-w1.js`), because browsers won't let the game read pixels from image files opened from disk. The picture itself is not changed.
+
+### What each one shows
+
+1. **Kaito:** a cheerful young fighter, messy spiky dark-blue hair, **blue and white gi** with a wide belt, wristbands, one hand forward holding a small glowing **white-blue ki ball**.
+2. **Borr:** a tall, calm guardian with **green skin**, pointed ears, a white turban-like headwrap, purple gi and a **long white cape**, arms crossed, solid wide stance.
+3. **Shiro:** a short **bald monk** with a small forehead mark of 3 dots, **pale blue and white gi**, holding up a spinning **icy-blue disc** of energy.
+4. **Sanme:** a lean fighter with a **third eye** on the forehead, short black hair, **green sash over a grey sleeveless top**, one palm up with a floating **yellow ki orb**.
+5. **Hana:** a small, brave girl with two short ponytails, **orange and red gi**, both arms raised holding a **large glowing orange energy sphere** above her head (the sphere may go up to the top edge).
+6. **Raiga:** a proud prince with tall **flame-shaped black hair** shot with a **yellow electric glow**, dark **navy bodysuit with white gloves and boots**, a short red cape, arms crossed, small **yellow sparks** around him.
+
+### Prompt for ChatGPT (one hero per chat; change the last line each time)
+
+```
+Pixel art game sprite, 96 x 110 pixels, transparent background.
+One chibi anime fighter, full body, standing, facing right, feet touching the bottom edge, centred.
+Big head (about one third of the height), thick dark outline, flat pixel shading, bright saturated colours,
+no anti-aliasing, no shadow, no ground, no text, no border.
+An ORIGINAL character inspired by 90s martial-arts anime. Do not copy any existing character's face, hair or outfit.
+Match the style of the attached sprite exactly (same scale, outline and shading).
+Character: <paste that hero's line from "What each one shows">
+```
+
+Attach one of the current hero sprites (Penny, Ren or Tetsu) as the style reference.
+
+### When you send them
+
+Put the 6 files in `assets/heroes/` and tell me. I'll embed them, add the heroes to the game and swap them into Legacy 1-1 to 1-6. You can also send them a few at a time; heroes without art wait.
+
+---
+
 ## Money: yen bundle `assets/Pixel Yen Money Stack Icon.png` (current)
 
 A bundle of Japanese yen: pale gold bills, thick brown outline, a big brown "¥", a white paper band around the middle, high 3/4 view, transparent background. The game draws it at 52 / 62 / 78 game pixels wide (small / normal / big) and also uses it for World 2's counter and card prices. In-game text says "yen". Earlier money art (the green cash stack, then the Ki Orb) was removed by the owner; the Ki Orb spec below is kept for reference.

@@ -122,6 +122,19 @@ Every hero has **one clear PvZ-style role**:
 | Ground trap | Spikeweed | Damages villains walking over it |
 | One-shot | Cherry Bomb, Squash | Drops in, does one move, leaves |
 
+### World 1 heroes (step 2.8)
+
+Original characters inspired by Dragon Ball, not the real ones (decided 2026-12-15: safer if the game goes on Roblox). One unlocks per level. Together with the 3 starters (Coin Support, Brawler, Arcane Striker) they cover the core roles. The current stand-ins (Yuki, Bakuha, Akane, Rook, Gus, Mae) move to the summon side only.
+
+| Level | Hero | Title | Role | Element | What it does (numbers are a first guess; 2.17 tunes them) |
+|---|---|---|---|---|---|
+| 1-1 | Kaito | Ki Blaster | Shooter | none | Fires a ki shot down its lane, about 1 a second. The basic damage hero. |
+| 1-2 | Borr | Green Sentinel | Wall | none | Tall green guardian with a cape. Very high health, blocks the lane; regrows a little health while no one bites him. |
+| 1-3 | Shiro | Frost Monk | Slow / freeze | Ice | Bald monk throwing frost ki discs that slow, then freeze on stacking. |
+| 1-4 | Sanme | Third-Eye Mystic | Lobber | none | Three-eyed fighter who arcs ki orbs over shields and walls; small splash. |
+| 1-5 | Hana | Spirit Bomber | One-shot | Fire | Drops in, raises a giant ki sphere, throws it: 3x3 blast, then leaves. High cost, long cooldown. |
+| 1-6 | Raiga | Storm Prince | Shooter (chain) | Lightning | Proud prince with a sparking aura; his ki shots chain to nearby villains and can stun. Brings Lightning to Legacy. |
+
 ### One-shot heroes
 
 A hero drops in, strikes a short pose, does their signature move, and leaves. They **cost a lot and have long cooldowns.**
@@ -193,6 +206,5 @@ Some villains are **weak to certain elements.**
 
 | Decision | Comes up at |
 |---|---|
-| Real anime character names, or original characters "inspired by" each anime (safer if the game goes on Roblox)? | Before naming World 1 heroes and villains (roadmap step 2.8) |
 | Do Legacy-unlocked heroes also unlock on the Roblox side? | Before the summon rework (roadmap step 3.1) |
 | Does the game stay in the browser, move to Roblox later, or both? | Before anything online: leaderboards, co-op, PvP (Phase 4) |
