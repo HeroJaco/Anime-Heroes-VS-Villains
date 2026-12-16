@@ -117,6 +117,165 @@ Put the three files in `assets/` and say so. Claude then builds step 1.9, code o
 
 ---
 
+## Menus: world and level select, and summon (prompt list)
+
+Art for the next menus, after studying Anime Pixel Defense, Anime Pixel Legends, Universal Tower Defense and the owner's summon screenshot. Use them for ideas, not as a copy: these menus keep **our** look (dusk shrine, cherry blossoms, wooden signs, gold trim), matching `menu-bg.png` and `menu-signs.png`.
+
+**The approach: art pieces, with the code building the screens.** All text (names, numbers, odds, button labels) is written by the code in the pixel font, so **no prompt asks for text**. That way one frame works for every hero, world and banner, and a new world needs very little new art. The code also builds things that are plain data: odds lists, pity bars and stars.
+
+### What we took from the videos (the code will do these)
+
+- **One colour per screen:** each screen has a dark panel with a title plaque in its own colour (Legacy = gold, Summon = purple, Team = teal).
+- **Story select:** a list of world cards on the left (picture, name, CLEAR stamp, 3 stars). A big preview of the chosen world sits on the right, with level nodes 1 → 2 → 3 joined by dots, Normal/Hard, the enemy type and a loot box. A big green PLAY button is at the bottom.
+- **Summon banner:**
+  - Banner tabs along the top (World 1, World 2, Standard).
+  - The featured heroes standing on lit pedestals, each with a name plate, rarity and odds.
+  - A secret hero shown as a silhouette with "???".
+  - A side column with odds in rarity colours and the pity counter ("Mythic pity 72 / 100").
+  - Big Summon ×1 and ×10 buttons with their cost.
+- **Summon reveal:** heroes come out one at a time on a dark screen: a framed card with the hero, name, rarity stars and "NEW!" (or "+1 STAR" for a duplicate). It shows a "3 / 10" counter, "tap for next" and a Skip button.
+- **After-level screen** (later): each hero's damage as coloured bars.
+
+### Paste this style block at the start of every prompt
+
+Attach `assets/menu-bg.png` and `assets/menu-signs.png` as style references each time.
+
+```
+Style: match the attached images exactly. Chibi anime pixel art, crisp square pixels (no blur, no anti-aliasing, no smooth gradients), thick dark purple-black outlines, warm dusk palette (pink, orange, purple), dark lacquered wood with gold trim and small cherry-blossom details. Japanese shrine theme. NO TEXT, NO LETTERS, NO NUMBERS anywhere in the image.
+```
+
+### The files, in order of need
+
+| # | File | What | Background |
+|---|---|---|---|
+| 1 | `assets/ui-kit.png` | Panel frame, title plaque, tabs, buttons, close button | Transparent |
+| 2 | `assets/ui-icons.png` | Gem, reroll token, stars, lock, boss skull, CLEAR stamp, hourglass | Transparent |
+| 3 | `assets/rarity-frames.png` | Hero card frames for Rare, Epic, Mythic | Transparent |
+| 4 | `assets/legacy-bg.png` | Background of the world and level select screen | Full picture, 16:9 |
+| 5 | `assets/world1-map.png` | World 1 Legacy map: a path with 6 level clearings and a boss arena | Full picture, 16:9 |
+| 6 | `assets/level-nodes.png` | Level node markers: locked, open, cleared, boss | Transparent |
+| 7 | `assets/summon-bg.png` | Summon shrine background | Full picture, 16:9 |
+| 8 | `assets/summon-pedestal.png` | One lit pedestal that a hero stands on | Transparent |
+| 9 | `assets/summon-seals.png` | Summon seals, closed and bursting, in the three rarity colours | Transparent |
+
+**Not needed as art:**
+- **World cards:** the code uses a crop of each world's board (`world1-board.png`) as the card picture.
+- **Hero portraits:** the hero sprites already exist.
+
+Rarity colours, for every prompt that mentions them: **Rare = blue #5fa8e8, Epic = purple #b36bff, Mythic = gold #ffc93c.**
+
+### 1. UI kit: `assets/ui-kit.png`
+
+```
+[style block]
+
+Make a pixel-art UI sprite sheet on a TRANSPARENT background, 1536 x 1024. Every piece is separate with empty transparent space around it; nothing touches.
+
+1. A large empty window panel: dark navy-purple inside, a thick dark-lacquered-wood border with gold trim, a small cherry-blossom ornament in each corner. The middle is PLAIN and EMPTY (flat dark color, no pattern) so it can stretch.
+2. An empty title plaque that sits on top of a window: a wide gold-and-wood nameplate with rope tassels on each side, blank middle.
+3. A tab, two versions side by side: "on" (bright gold, raised) and "off" (dark wood, pressed down). Blank.
+4. Four wide blank buttons, same shape: green, gold, red, blue. Chunky, beveled, with a 1-pixel light highlight on top and a darker bottom edge.
+5. A small round red close button with a white X shape (a symbol, not a letter).
+6. A small square empty slot frame (wood with gold corners) for an item or hero icon.
+```
+
+### 2. Icons: `assets/ui-icons.png`
+
+```
+[style block]
+
+Make a pixel-art icon sheet on a TRANSPARENT background, 1536 x 1024. Each icon about the same size, separate, with transparent space between them. Single icons only, no frames behind them:
+1. A blue diamond gem.
+2. A reroll token: a round gold coin with a die face on it.
+3. A star, filled gold.
+4. The same star, empty (dark outline only).
+5. A padlock (locked).
+6. A red skull-and-crown boss emblem.
+7. A round red ink stamp mark like a Japanese hanko seal, with an empty middle (used for "cleared").
+8. An hourglass.
+9. A cherry blossom flower.
+```
+
+### 3. Rarity card frames: `assets/rarity-frames.png`
+
+```
+[style block]
+
+Make a pixel-art sprite sheet on a TRANSPARENT background, 1536 x 1024: three tall empty character card frames side by side, same size and shape (portrait, about 2:3), with a big EMPTY transparent window in the middle where a character will be placed, and an empty name strip at the bottom.
+1. Rare: blue (#5fa8e8) frame, simple.
+2. Epic: purple (#b36bff) frame, a little more ornate, small sparkles.
+3. Mythic: gold (#ffc93c) frame, the most ornate, rainbow-sparkle gems in the corners, small cherry blossoms.
+No characters, no text.
+```
+
+### 4. World select background: `assets/legacy-bg.png`
+
+```
+[style block]
+
+Make a 16:9 pixel-art background (1280 x 720) for a "choose your world" story screen: the inside of a shrine library at dusk. Paper sliding doors, warm lanterns, shelves of scrolls, a few cherry blossom petals drifting in. Calm and slightly blurred-looking through simple shapes and soft lighting (still crisp pixels), darker toward the edges. The whole middle is quiet and uncluttered because menu panels will cover it. No characters, no text.
+```
+
+### 5. World 1 Legacy map: `assets/world1-map.png`
+
+World 1's Legacy screen (roadmap step 2.2) uses this instead of a plain list: you see the whole world, and the code puts a node marker on each clearing.
+
+```
+[style block, but the palette is World 1's: use the attached world1-board.png as the main reference for the planet's colors]
+
+Make a 16:9 pixel-art map (1280 x 720) of an alien planet seen from a high, tilted top-down camera, like a game's world map. Same planet, ground and colors as the attached battle board. A winding dirt path starts at the bottom left and snakes to the top right. Along the path are 6 small round flat clearings, evenly spaced (where level markers will go), and at the end, top right, one bigger round arena with a dark, ominous feel (the boss). Small details along the way: rocks, odd trees, a dome house near the start. No characters, no markers, no text.
+```
+
+When it's in, tell Claude where the 6 clearings and the arena are, or Claude will measure them.
+
+### 6. Level nodes: `assets/level-nodes.png`
+
+```
+[style block]
+
+Make a pixel-art sprite sheet on a TRANSPARENT background, 1536 x 1024: round level markers for a world map, all the same size, separate with space between them. Seen from a slightly tilted top-down camera (round stone discs on the ground).
+1. Locked: grey stone disc, dull, with a small padlock.
+2. Open: stone disc with a glowing gold ring around the edge.
+3. Cleared: stone disc with a gold ring and a small red hanko seal mark in the middle.
+4. Boss: a bigger disc, dark red, with a skull-and-crown emblem, glowing red ring.
+No text, no numbers (the game writes the level number).
+```
+
+### 7. Summon background: `assets/summon-bg.png`
+
+```
+[style block]
+
+Make a 16:9 pixel-art background (1280 x 720) for a gacha summon screen: a sacred shrine hall at night. In the center of the floor, a large stone summoning circle with faint glowing purple runes (symbols only, no letters). Behind it, a big torii gate framing a starry purple-pink sky. Paper lanterns, falling cherry petals. The lower middle (the floor around the circle) is open and flat: 4 pedestals with heroes will be placed there. Keep the left and right edges darker and calm (panels go there). No characters, no text.
+```
+
+### 8. Summon pedestal: `assets/summon-pedestal.png`
+
+```
+[style block]
+
+Make one pixel-art sprite on a TRANSPARENT background, 512 x 512: a short round stone pedestal with gold trim, seen from a slightly high front angle, with a soft column of light rising from its top (fading to transparent toward the top). A character will stand on it. No character, no text, no shadow under it.
+```
+
+### 9. Summon seals: `assets/summon-seals.png`
+
+This is the summon animation. The code shows a closed seal, shakes it, then swaps in the burst in the hero's rarity colour, then shows the reveal card.
+
+```
+[style block]
+
+Make a pixel-art sprite sheet on a TRANSPARENT background, 1536 x 1024, two rows of three, all the same size, separate with space between them:
+Top row, closed: a glowing paper talisman seal (an ofuda charm wrapped around a small orb), in three versions: blue (#5fa8e8), purple (#b36bff), gold (#ffc93c).
+Bottom row, bursting: the same seal breaking open in a bright starburst of light, rays and sparkles, in the same three colors: blue, purple, gold (the gold one the most dramatic, with a few rainbow sparkles).
+No characters, no text.
+```
+
+### When you send them
+
+Put the files in `assets/` (you can send them a few at a time) and say which ones. Claude checks each is transparent where it should be, measures every piece, and builds the screens in code. If a prompt comes back with text in it, ask ChatGPT for the same image "with no text at all". Claude won't paint over text.
+
+---
+
 ## Money: yen bundle `assets/Pixel Yen Money Stack Icon.png` (current)
 
 A bundle of Japanese yen: pale gold bills, thick brown outline, a big brown "¥", a white paper band around the middle, high 3/4 view, transparent background. The game draws it at 52 / 62 / 78 game pixels wide (small / normal / big) and also uses it for World 2's counter and card prices. In-game text says "yen". Earlier money art (the green cash stack, then the Ki Orb) was removed by the owner; the Ki Orb spec below is kept for reference.
