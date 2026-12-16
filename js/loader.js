@@ -19,10 +19,14 @@
     fill.style.width=(shown*100).toFixed(1)+'%';
     if(shown>=.999 && elapsed>=1.8){
       ready=true; root.classList.add('ready'); root.setAttribute('aria-label','Ready. Click or press any key to start.');
-      cancelAnimationFrame(raf); return;
+      cancelAnimationFrame(raf); clearInterval(timer); return;
     }
-    raf=requestAnimationFrame(tick);
+    cancelAnimationFrame(raf); raf=requestAnimationFrame(tick); // only one frame loop at a time
   }
+  // Animation frames pause in background tabs; this timer keeps loading moving anyway.
+  const timer=setInterval(()=>tick(performance.now()),100);
+  // Touch screens have no keyboard: say "tap".
+  if(window.matchMedia && matchMedia('(hover:none) and (pointer:coarse)').matches) prompt.textContent='TAP TO START';
   function begin(){
     if(!ready || finished) return;
     finished=true; root.classList.add('is-fading');
