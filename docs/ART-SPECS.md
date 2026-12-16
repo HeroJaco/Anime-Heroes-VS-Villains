@@ -295,7 +295,7 @@ These replace the earlier "original character" specs (Kaito, Jin, Visor Trooper 
 - Heavies and the boss fill most of the image; the game draws them bigger.
 - The game copies each file into embedded data (browsers block reading pixels from image files opened from disk). The pictures are not changed.
 
-**Ready-to-paste prompts** (researched against the Dragon Ball Wiki): [ART-PROMPTS-W1.md](ART-PROMPTS-W1.md).
+**Ready-to-paste prompts** (researched against the Dragon Ball Wiki): [ART-PROMPTS-W1.md](ART-PROMPTS-W1.md). World 2 (One Piece, Marineford): [ART-PROMPTS-W2.md](ART-PROMPTS-W2.md).
 
 ### Order
 
