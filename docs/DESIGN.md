@@ -122,18 +122,80 @@ Every hero has **one clear PvZ-style role**:
 | Ground trap | Spikeweed | Damages villains walking over it |
 | One-shot | Cherry Bomb, Squash | Drops in, does one move, leaves |
 
-### World 1 heroes (step 2.8)
+### Character roster (decided 2026-12-16: real characters)
 
-Original characters inspired by Dragon Ball, not the real ones (decided 2026-12-15: safer if the game goes on Roblox). One unlocks per level. Together with the 3 starters (Coin Support, Brawler, Arcane Striker) they cover the core roles. The current stand-ins (Yuki, Bakuha, Akane, Rook, Gus, Mae) move to the summon side only.
+Each world uses real characters from its anime, matched to slots by what they do in the show. This replaces the earlier "inspired-by originals" plan. Stand-in art stays until the owner's sprites arrive. Numbers are set in code and tuned in 2.17.
 
-| Level | Hero | Title | Role | Element | What it does (numbers are a first guess; 2.17 tunes them) |
-|---|---|---|---|---|---|
-| 1-1 | Kaito | Ki Blaster | Shooter | none | Fires a ki shot down its lane, about 1 a second. The basic damage hero. |
-| 1-2 | Borr | Green Sentinel | Wall | none | Tall green guardian with a cape. Very high health, blocks the lane; regrows a little health while no one bites him. |
-| 1-3 | Shiro | Frost Monk | Slow / freeze | Ice | Bald monk throwing frost ki discs that slow, then freeze on stacking. |
-| 1-4 | Sanme | Third-Eye Mystic | Lobber | none | Three-eyed fighter who arcs ki orbs over shields and walls; small splash. |
-| 1-5 | Hana | Spirit Bomber | One-shot | Fire | Drops in, raises a giant ki sphere, throws it: 3x3 blast, then leaves. High cost, long cooldown. |
-| 1-6 | Raiga | Storm Prince | Shooter (chain) | Lightning | Proud prince with a sparking aura; his ki shots chain to nearby villains and can stun. Brings Lightning to Legacy. |
+#### World 1: Dragon Ball Z (Alien Planet)
+
+**Legacy heroes** (3 starters, then one per level)
+
+| Unlock | Hero | Role | Element | Why (from the anime) |
+|---|---|---|---|---|
+| Start | **Bulma** | Money | none | Capsule Corp heiress; her capsules and gadgets fund everyone. Drops yen. |
+| Start | **Krillin** | Brawler (melee) | none | Close-range martial artist, Goku's sparring partner. |
+| Start | **Master Roshi** | Area (lane beam) | none | Invented the Kamehameha; MAX Power Kamehameha down the lane, plus a periodic special. |
+| 1-1 | **Goku** | Shooter | none | Rapid ki blasts; special: Kamehameha. |
+| 1-2 | **Android 16** | Wall | Wind | Huge, nearly indestructible android; Rocket Punch knocks villains back. |
+| 1-3 | **Tien** | Slow / freeze | Ice (slow, freeze) | Neo Tri-Beam pinned Cell into the ground; Solar Flare blinds. |
+| 1-4 | **Piccolo** | Lobber | none | Hellzone Grenade: ki blasts that circle and drop from above, over shields. |
+| 1-5 | **Vegeta** | One-shot (3x3 blast) | Fire | Final Explosion against Majin Buu: drop in, blow up everything nearby. |
+| 1-6 | **Gohan (Super Saiyan 2)** | Shooter (chain) | Lightning | The lightning aura of Super Saiyan 2 against Cell; shots chain and stun. |
+
+**Summon banner** (World 1): Rare: Yamcha (Wolf Fang Fist, brawler), Chiaotzu (telekinesis, stun), Videl (brawler). Epic: **Future Trunks** (the counter one-shot, replaces Jin: arrives and cuts Frieza down in one stroke), Android 18 (energy-disc shooter). Mythic: **Gotenks** (Super Ghost Kamikaze Attack: ghosts drift out and explode, Curse element).
+
+**Villains**
+
+| Slot | Villain | Why |
+|---|---|---|
+| Basic grunt (Goo Blob) | **Frieza Force soldier** | The army's endless foot soldiers. |
+| Grunt (Star Raider) | **Appule** | A typical scouter-wearing Frieza soldier on Namek. |
+| Armor, light (Visor Trooper) | **Cui** | Saiyan-style battle armor and scouter; armor breaks off. |
+| Armor, heavy (Elite Trooper) | **Zarbon** | Heavy armor; when it breaks he is "unmasked" (his monster form, later art). |
+| Fast (Speed Scout) | **Burter** | "Fastest in the universe" of the Ginyu Force. |
+| Shield (Shield Trooper) | **Android 19** | Absorbs ki blasts through his palms, so shots and beams are soaked. (Small rule tweak to consider: let punches go through his shield, as in the show.) |
+| Flying (Sky Drone) | **Cell Juniors** | Small, fast, flying swarm. |
+| Digger (Burrow Trooper) | **Saibamen** | Grown from seeds in the ground; they burst out of the soil behind you. |
+| Healer (Field Medic) | **Babidi** | His magic keeps his minions going. |
+| Captain (rallies) | **Captain Ginyu** | Leader of the Ginyu Force; his squad fights harder around him. |
+| Heavy (Crag Hulk) | **Nappa** | Big, bald, slow Saiyan bruiser. |
+| Heavy smasher (Tailed Brute) | **Raditz** | Long-haired, tailed Saiyan who smashes the first fighter he meets. |
+| Heavy smasher, regrows (Bubble Glutton) | **Majin Buu (Fat)** | Rubbery, regenerates from almost anything. |
+| Boss | **Frieza** | Changes form at each phase (2.14, 2.15), summons soldiers. |
+
+#### World 2: One Piece, Marineford
+
+**Legacy heroes** (one per level)
+
+| Unlock | Hero | Role | Element | Why |
+|---|---|---|---|---|
+| 2-1 | **Ace** | Shooter | Fire | Fire Fist: flame shots that burn. |
+| 2-2 | **Jozu** | Wall | none | Diamond body: the toughest wall. |
+| 2-3 | **Mr. 3** | Slow / freeze | Ice (slow, freeze) | Wax: Candle Lock pins villains' feet. |
+| 2-4 | **Jinbe** | Lobber | none | Fishman Karate: hurls water shots (Buraikan) that land from above. |
+| 2-5 | **Luffy** | One-shot (screen stun) | Lightning (stun) | His Conqueror's Haki burst at Marineford knocked out rows of Marines. A new one-shot move: stun every villain. |
+| 2-6 | **Whitebeard** | Area | Wind | Quake: shockwaves through the whole board that knock villains back. |
+
+**Summon banner** (World 2): Rare: **Buggy** (money: the treasure hunter; Muggy Ball cannonballs as a later upgrade), Mr. 1 (blade brawler), Inazuma (scissors, ground trap). Epic: Crocodile (sand dries villains out: Curse), Ivankov (support), Marco (phoenix flames heal heroes). Mythic: **Shanks** (ends the war).
+
+**Villains**
+
+| Slot | Villain | Why |
+|---|---|---|
+| Basic grunts | **Marine soldiers** (sword and rifle) | The war's front lines. |
+| Armor, light / heavy | **Helmeted Marine** / **Pacifista** | Pacifistas are cyborg Kumas: heavy armor, and they fire lasers (later). |
+| Fast | **Kizaru** | Light-speed kicks: rare, fast and tough. |
+| Shield | **Smoker** | Smoke logia: straight shots pass through him until his "shield" is broken. |
+| Flying | **Doflamingo** | Walks on the clouds with his strings. |
+| Digger | **Moria's shadows** | Shadow soldiers rise out of the ground behind heroes. |
+| Healer | **Doc Q** | Blackbeard's doctor. |
+| Captain (rallies) | **Sengoku** | Fleet Admiral commanding the whole war. |
+| Heavy smasher | **Garp** | Fist of Love: smashes whatever is in front. |
+| Heavy smasher, absorbs | **Blackbeard** | Darkness swallows attacks, so he "regrows". |
+| Heavy | **Marine giants** (Vice Admiral John Giant) | Huge and slow. |
+| Boss | **Akainu** | The magma admiral who ended Ace's life; magma fists and Meteor Volcano. |
+
+New mechanics these would need later (not built yet): Aokiji freezing heroes, Pacifista lasers, Luffy's screen-wide stun one-shot, healer heroes (Marco).
 
 ### One-shot heroes
 
