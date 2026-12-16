@@ -121,9 +121,14 @@ function cur(){$('#gems').textContent='💎 '+save.gems;$('#toks').textContent='
    A grid is CORNERS[row line][column line] = [x, y] in 1280x720 game pixels; each tile uses its own 4 corners.
    setGrid() switches the active grid; everything below derives from it. */
 const CW=1280,CH=720;
-// World 1: straight 5x9 grid measured from the tile seams in assets/world1-board.png (1672x941, shown at 1280x720).
-const GRID_W1=(()=>{const g={x:221.7,y:233.4,tw:102.34,th:69.93,rows:5,cols:9};
-  return Array.from({length:g.rows+1},(_,r)=>Array.from({length:g.cols+1},(_,c)=>[g.x+c*g.tw,g.y+r*g.th]))})();
+// World 1: straight 5x9 grid. Each seam line was measured from assets/world1-board.png (1671x941, shown at 1280x720);
+// the painted columns are not perfectly even, so every line is listed rather than one tile size.
+const GRID_W1=(()=>{
+  const sx=1280/1671,sy=720/941;
+  const xs=[286,429,570,711,850,987,1124,1261,1395,1531].map(x=>x*sx);  // column lines, image pixels
+  const ys=[265,398,532,670,806,926].map(y=>y*sy);                      // row lines, image pixels
+  return ys.map(y=>xs.map(x=>[x,y]));
+})();
 // World 2: the original hand-measured 5x8 grid; Harbor Fortress's code-drawn scene is built on it.
 const GRID_W2=[
   [[228.2,233.8],[343.5,233.2],[461.2,232.1],[579.1,232.9],[695.6,232.6],[809.8,232.1],[921.6,233.7],[1034.8,233.0],[1142.0,232.9]],
@@ -1150,11 +1155,12 @@ function hudPause() {
 /* Worlds whose board image has the HUD frames painted in: positions (game pixels) measured from that art.
    The game only writes text, numbers, hero portraits and prices into those frames. */
 const HUD_ART={1:{
-  coin:[137.5,37],title:[640,37],wave:[1100.5,37],
+  coin:[137,38],title:[640,38],wave:[1101,38],
   pause:[1205,0,70,72],
-  speed:{hit:[8,629,84,84],x:49.5},
-  cards:{y0:618,y1:708,x:[[268,372],[391,494],[511,616],[635,743],[762,870],[888,995]]},
-  shovel:[1190,631,84,80]
+  speed:{hit:[8,628,84,86],x:49},
+  // left card column: [x0, y0, x1, y1] of each painted slot's dark interior, top to bottom
+  cards:[[12,182,78,236],[12,258,78,311],[12,331,78,387],[12,405,78,459],[12,481,78,536],[12,553,78,608]],
+  shovel:[1188,630,84,80]
 }};
 function hudArt(L){
   text(String(B.coins),L.coin[0],L.coin[1],29,'#fff','center');
@@ -1163,21 +1169,19 @@ function hudArt(L){
   btn(...L.pause,togglePause);
   const boss=B.foes.find(f=>f.boss);
   if(boss){const w=460,x=CW/2-w/2;pill(x,84,w,44);text(FOES[boss.id].n,x+16,98,16,'#ffc93c');hpbar(x+16,110,w-32,boss.hp/boss.max,'#e8453c')}
-  text('x'+B.speed,L.speed.x,662,23,'#3fd0b6','center');
-  text('SPEED',L.speed.x,686,11,'#b9aedb','center');
+  text('x'+B.speed,L.speed.x,660,23,'#3fd0b6','center');
+  text('SPEED',L.speed.x,685,11,'#b9aedb','center');
   btn(...L.speed.hit,()=>{B.speed=B.speed===1?2:B.speed===2?3:1});
-  const {y0,y1}=L.cards;
-  L.cards.x.forEach(([x0,x1],i)=>{
-    const id=save.load[i],cx=(x0+x1)/2,w=x1-x0;
-    if(!id){btn(x0,y0,w,y1-y0,()=>{});return}
+  L.cards.forEach(([x0,y0,x1,y1],i)=>{
+    const id=save.load[i],w=x1-x0,h=y1-y0,cx=(x0+x1)/2;
+    if(!id){btn(x0,y0,w,h,()=>{});return}
     const d=HEROES[id],cd=B.cds[id]||0,ok=B.coins>=d.cost&&cd<=0,spr=SPR[id];
-    if(spr&&spr.width)ctx.drawImage(spr,cx-32,y0+2,64,72);
-    coinIcon(cx-18,y1-10,8);
-    text(String(d.cost),cx+2,y1-10,16,'#fff');
-    if(!ok){ctx.fillStyle='rgba(10,6,20,.28)';ctx.fillRect(x0+4,y0+2,w-8,72)}
-    if(cd>0){ctx.fillStyle='rgba(10,6,20,.42)';ctx.fillRect(x0+4,y0+2,w-8,72*cd/d.cd)}
-    if(B.pick===id){ctx.strokeStyle='#ffc93c';ctx.lineWidth=4;ctx.strokeRect(x0-2,y0-2,w+4,y1-y0+4)}
-    btn(x0,y0,w,y1-y0,()=>pick(id));
+    if(spr&&spr.width)ctx.drawImage(spr,cx-22,y0+1,44,51);
+    if(!ok){ctx.fillStyle='rgba(10,6,20,.32)';ctx.fillRect(x0,y0,w,h)}
+    if(cd>0){ctx.fillStyle='rgba(10,6,20,.42)';ctx.fillRect(x0,y0,w,h*cd/d.cd)}
+    text(String(d.cost),x1-2,y1-8,15,'#ffc93c','right');
+    if(B.pick===id){ctx.strokeStyle='#ffc93c';ctx.lineWidth=4;ctx.strokeRect(x0-3,y0-3,w+6,h+6)}
+    btn(x0-4,y0-4,w+8,h+8,()=>pick(id));
   });
   if(B.shovel){ctx.strokeStyle='#e8453c';ctx.lineWidth=4;ctx.strokeRect(...L.shovel)}
   btn(...L.shovel,()=>pick('shovel'));
