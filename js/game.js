@@ -575,15 +575,46 @@ function spawnWave(){
   let at=B.t+(wv.fin?2:.5);
   for(const id of wv.list){const boss=FOES[id].boss;B.queue.push({id,at:boss?at+3:at,r:boss?2:Math.floor(Math.random()*ROWS)});at+=wv.fin?.7:1.3}
 }
+/* ---------------- elements and status effects (step 2.5) ----------------
+   A hero's element (HEROES[id].element) decides what its hits do to a villain:
+   ice:  every hit slows for `slow` seconds (moves at slowBy speed). Hits while slowed build chill; at `chill`
+         hits the villain freezes for `freeze` seconds (no moving, no biting), then can't freeze again for
+         `guard` seconds. Bosses are slowed but never frozen.
+   fire: every hit sets the villain burning for `burn` seconds, taking `burnPct` of that hit per second.
+         Fire melts ice: a burning hit ends slow, chill and freeze.
+   lightning, curse, wind: step 2.6. col = the element's colour for effects and numbers. */
+const ELEMENTS={
+  ice:{col:'#9fe0ff',slow:2.5,slowBy:.5,chill:5,freeze:1.6,guard:4},
+  fire:{col:'#ff8a3c',burn:3,burnPct:.3},
+  lightning:{col:'#ffe066'},curse:{col:'#b36bff'},wind:{col:'#bff5e6'},
+};
+function applyElement(f,el,dmg){
+  const E=ELEMENTS[el];if(!E||f.hp<=0)return;
+  if(el==='ice'){
+    if(f.slow<=0)f.chill=0;
+    f.slow=E.slow;
+    if(!f.boss&&f.frz<=0&&f.frzCd<=0&&++f.chill>=E.chill){
+      f.frz=E.freeze;f.frzCd=E.freeze+E.guard;f.chill=0;
+      fx({type:'txt',x:ux(f.r,f.u),y:RG[f.r].top-34,s:'FROZEN',col:E.col});
+    }
+  }
+  if(el==='fire'){
+    if(f.slow>0||f.frz>0){f.slow=0;f.frz=0;f.chill=0;fx({type:'txt',x:ux(f.r,f.u),y:RG[f.r].top-34,s:'MELT',col:E.col})}
+    f.bdps=Math.max(f.burn>0?f.bdps:0,dmg*E.burnPct);   // a weaker hit never lowers a burn already going
+    f.burn=E.burn;
+  }
+}
 function spawnFoe(q){
   const d=FOES[q.id],m=WORLDS[B.w-1].hpm*LEVEL(B.w,B.L).hp;
-  const f={id:q.id,r:q.r,u:q.u??COLS+1.7,hp:Math.round(d.hp*m),max:Math.round(d.hp*m),spd:d.spd/T,dmg:d.dmg,atk:0,slow:0,boss:!!d.boss,sk:6,hit:0};
+  const f={id:q.id,r:q.r,u:q.u??COLS+1.7,hp:Math.round(d.hp*m),max:Math.round(d.hp*m),spd:d.spd/T,dmg:d.dmg,atk:0,slow:0,chill:0,frz:0,frzCd:0,burn:0,bdps:0,btick:.5,boss:!!d.boss,sk:6,hit:0};
   B.foes.push(f);
   if(f.boss){banner(d.n.toUpperCase()+' DESCENDS','Defeat the boss to win',2.8,'#e8453c');B.tint=1.2}
 }
-function hurt(f,dmg,src){
+function hurt(f,dmg,src,col){
   const crit=src&&src.crit&&Math.random()<src.crit;if(crit)dmg*=2.5;
-  f.hp-=dmg;f.hit=.12;fx({type:'txt',x:ux(f.r,f.u),y:RG[f.r].top-(f.boss?60:10),s:Math.round(dmg)+(crit?'!':''),col:crit?'#ffc93c':'#fff'});
+  f.hp-=dmg;f.hit=.12;fx({type:'txt',x:ux(f.r,f.u),y:RG[f.r].top-(f.boss?60:10),s:Math.round(dmg)+(crit?'!':''),col:crit?'#ffc93c':col||'#fff'});
+  const el=src&&src.id&&HEROES[src.id]&&HEROES[src.id].element;   // src is the hero that hit
+  if(el)applyElement(f,el,dmg);
 }
 function place(r,c){
   const id=B.pick,d=HEROES[id];if(B.heroes.some(h=>h.r===r&&h.c===c))return;
@@ -832,7 +863,7 @@ function update(dt) {
       h.cd=h.rate;h.kick=.18;
       B.shots.push({
         r:h.r,u:hu+.3,dmg:h.dmg,
-        slow:d.slow,p:h.pierce,
+        p:h.pierce,
         col:d.pc,src:h,hit:new Set()
       });
     }
@@ -927,8 +958,7 @@ function update(dt) {
     );
 
     if(f) {
-      hurt(f,s.dmg,s.src);
-      if(s.slow)f.slow=2.5;
+      hurt(f,s.dmg,s.src);   // ice shots slow through the hero's element
       s.hit.add(f);
       if(!(s.p-->0))s.dead=1;
     }
@@ -939,13 +969,20 @@ function update(dt) {
   for(const f of B.foes) {
     f.slow-=dt;
     f.hit-=dt;
+    f.frz-=dt;f.frzCd-=dt;
+    if(f.burn>0){   // burning: a small fire tick every half second
+      f.burn-=dt;f.btick-=dt;
+      if(f.btick<=0){f.btick=.5;hurt(f,f.bdps*.5,null,ELEMENTS.fire.col)}
+    }
 
     const blk=B.heroes.find(h=>
       h.r===f.r&&h.hp>0&&
       f.u-(h.c+.5)<.47&&f.u-(h.c+.5)>-.2
     );
 
-    if(blk) {
+    if(f.frz>0) {
+      // frozen solid: no moving, no biting
+    } else if(blk) {
       f.atk-=dt;
       if(f.atk<=0) {
         f.atk=1;
@@ -954,7 +991,7 @@ function update(dt) {
           f.u+=.45;
       }
     } else {
-      f.u-=f.spd*(f.slow>0?.5:1)*dt;
+      f.u-=f.spd*(f.slow>0?ELEMENTS.ice.slowBy:1)*dt;
     }
 
     if(f.boss) {
@@ -1023,7 +1060,7 @@ function update(dt) {
   B.foes=B.foes.filter(f=>f.hp>0);
   for(const k of B.dying)k.t-=dt;
   B.dying=B.dying.filter(k=>k.t>0);
-  for(const h of B.heroes)if(h.hp<=0)B.lost=(B.lost||0)+1;   // for the 'no hero lost' star
+  for(const h of B.heroes)if(h.hp<=0&&HEROES[h.id].attack!=='bomb')B.lost=(B.lost||0)+1;   // a bomb going off isn't a lost hero   // for the 'no hero lost' star
   B.heroes=B.heroes.filter(h=>h.hp>0);
 
   if(B.selH&&!B.heroes.includes(B.selH)) {
@@ -1210,7 +1247,7 @@ function draw() {
 
     } else {
       const f=e.f,x=ux(f.r,f.u),spr=FSPR[f.id];
-      const bob=Math.round(Math.sin(B.t*6+f.u*3)*2);
+      const bob=f.frz>0?0:Math.round(Math.sin(B.t*6+f.u*3)*2);   // frozen villains stand still
       shadow(x,f.r,1);
       const jig=f.hit>0?{dx:Math.round(3*f.hit/.12+Math.sin(f.hit*90)*2),rot:.04*f.hit/.12}:null;
       drawUnit(spr,f.r,x,bob,1,jig);
@@ -1226,10 +1263,7 @@ function draw() {
         ctx.globalCompositeOperation='source-over';
       }
 
-      if(f.slow>0) {
-        ctx.fillStyle='rgba(150,210,255,.3)';
-        ctx.fillRect(x-spr.width*s/2+8,yTop+8,spr.width*s-16,hh-12);
-      }
+      drawStatus(f,x,spr,bob);
 
       if(!f.boss)
         hpbar(x-24*s,yTop-8,48*s,f.hp/f.max,'#e8453c');
@@ -1363,6 +1397,54 @@ function drawGuard(g,r){
   const [cx,cy,cw,ch]=L.crop,w=cw/L.px,h=ch/L.px,x=ux(r,g.u),foot=FOOT(r,x);
   shadow(x,r);
   ctx.drawImage(img,cx,cy,cw,ch,Math.round(x-w/2),Math.round(foot-h),Math.round(w),Math.round(h));
+}
+/* Status effects on a villain (step 2.5): simple pixel effects drawn by code AROUND the villain, never over
+   or recolouring its sprite. Slowed: frost ring at the feet and drifting snowflakes. Frozen: an ice-block
+   outline with icicles. Burning: flames at the feet and rising embers. Plus a small icon over the head. */
+const ICONS={   // 7x7 pixel icons: 1 = main colour, 2 = light colour
+  ice:['0010100','1012101','0122210','1221221','0122210','1012101','0010100'],
+  fire:['0001000','0011000','0012100','0112210','1122211','1222221','0112210'],
+};
+function pixIcon(name,x,y,px,c1,c2){
+  ICONS[name].forEach((row,j)=>[...row].forEach((v,i)=>{if(v!=='0'){ctx.fillStyle=v==='1'?c1:c2;ctx.fillRect(Math.round(x+i*px),Math.round(y+j*px),px,px)}}));
+}
+function drawStatus(f,x,spr,bob){
+  if(!(f.slow>0||f.frz>0||f.burn>0))return;
+  const b=bounds(spr),s=unitScale(f.r,1),w=(b.x1+1-b.x0)*s,feet=FOOT(f.r,x),top=unitTop(spr,f.r,x,1)+bob;
+  const P=Math.max(2,Math.round(2*s)),t=B.t,ice=ELEMENTS.ice.col,fire=ELEMENTS.fire.col;
+  const px=(cx,cy,c,n=1)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(cx),Math.round(cy),P*n,P*n)};
+  const icons=[];
+  if(f.frz>0){
+    // ice block: a double outline around the villain, icicles on the top edge, a blinking glint
+    const pad=5*s,L=x-w/2-pad,T=top-pad,W=w+pad*2,H=feet-top+pad;
+    ctx.lineWidth=P;ctx.strokeStyle=ice;ctx.strokeRect(Math.round(L),Math.round(T),Math.round(W),Math.round(H));
+    ctx.strokeStyle='rgba(255,255,255,.75)';ctx.strokeRect(Math.round(L+P*1.5),Math.round(T+P*1.5),Math.round(W-P*3),Math.round(H-P*3));
+    for(let i=1;i<5;i++){const ix=L+W*i/5;px(ix,T+P,ice);px(ix,T+P*2,ice);if(i%2)px(ix,T+P*3,'#ffffff')}
+    if(Math.floor(t*3)%2){px(L+W-P*3,T+P*3,'#ffffff');px(L+W-P*4,T+P*4,'#ffffff')}
+    icons.push('ice');
+  }else if(f.slow>0){
+    // frost ring at the feet and three snowflakes drifting down beside the body
+    ctx.lineWidth=P;ctx.strokeStyle='rgba(159,224,255,.85)';
+    ctx.beginPath();ctx.ellipse(x,feet-P,w*.55,5*s,0,0,Math.PI*2);ctx.stroke();
+    for(let i=0;i<3;i++){
+      const k=(t*.6+i/3)%1,sx=x+(i-1)*w*.55+Math.sin(t*2+i*2)*3*s,sy=top+(feet-top)*k;
+      px(sx-P,sy,ice);px(sx+P,sy,ice);px(sx,sy-P,ice);px(sx,sy+P,ice);px(sx,sy,'#ffffff');
+    }
+    icons.push('ice');
+  }
+  if(f.burn>0){
+    // flames flickering at the feet, embers rising beside the body
+    for(let i=0;i<4;i++){
+      const fx_=x-w*.45+w*.3*i,h=(3+Math.round(2*Math.sin(t*14+i*1.7)+2))*P;
+      ctx.fillStyle='#e8453c';ctx.fillRect(Math.round(fx_-P),Math.round(feet-h),P*3,h);
+      ctx.fillStyle=fire;ctx.fillRect(Math.round(fx_),Math.round(feet-h+P),P,h-P);
+      px(fx_,feet-h-P,'#ffe066');
+    }
+    for(let i=0;i<3;i++){const k=(t*.9+i/3)%1;px(x+(i-1)*w*.5+Math.sin(t*5+i)*4*s,feet-(feet-top)*k*1.1,k<.5?'#ffe066':fire)}
+    icons.push('fire');
+  }
+  // icons over the head, left of centre so they clear the health bar text
+  icons.forEach((n,i)=>{const ip=Math.max(3,Math.round(2.4*s));pixIcon(n,x-24*s+i*(8*ip+2),top-12-7*ip,ip,n==='ice'?'#5fa8e8':'#e8453c',n==='ice'?'#e6f7ff':'#ffe066')});
 }
 function shadow(x,r,foe){
   const s=unitScale(r,foe);
