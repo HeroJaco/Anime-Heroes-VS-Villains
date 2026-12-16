@@ -56,7 +56,7 @@ function sprite(look,k,flip){
 
 /* ---------------- data ----------------
    Heroes:  role = design role (money, shooter, wall, slow, lobber, area, trap, oneshot)
-            element = ice, fire, lightning, curse, wind, or null (no effect yet: step 2.3)
+            element = ice, fire, lightning, curse, wind, or null (no effect yet: step 2.5)
             attack = how the hero fights in code (coin, shoot, beam, brawl, lob, bomb, wall)
    Villains: tier = grunt, heavy or boss
    Worlds:  foes (grunt, mid, heavy), boss, hpm (world health boost), crowd (extra foes per wave),

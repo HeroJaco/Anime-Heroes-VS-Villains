@@ -218,7 +218,7 @@ Make a 16:9 pixel-art background (1280 x 720) for a "choose your world" story sc
 
 ### 5. World 1 Legacy map: `assets/world1-map.png`
 
-World 1's Legacy screen (roadmap step 2.2) uses this instead of a plain list: you see the whole world, and the code puts a node marker on each clearing.
+World 1's Legacy screen (roadmap step 2.3) uses this instead of a plain list: you see the whole world, and the code puts a node marker on each clearing.
 
 ```
 [style block, but the palette is World 1's: use the attached world1-board.png as the main reference for the planet's colors]

@@ -51,31 +51,35 @@ What exists, so each step knows what it builds on:
 ## Phase 2: Legacy, World 1 (Dragon Ball, Alien Planet)
 
 - [ ] **2.1 Split the two sides.** Legacy battles use base stats only: no stars, no traits. Save file gets separate Legacy progress and Legacy-unlocked heroes, with the old save converted, not wiped.
-- [ ] **2.2 Legacy map and authored levels.** A Legacy world screen with 6 level nodes. Each level's waves are written as data instead of random. *(Decision: what happens to Harbor Fortress.)*
-- [ ] **2.3 Status effects, part 1.** A shared effect system; visuals need your art or your OK for simple code effects; Ice (slow, then freeze) and Fire (burn). *(Decision: how many elements to start with.)*
-- [ ] **2.4 Status effects, part 2.** Lightning (chain, stun), Curse (takes more damage), Wind (knockback). Villain weaknesses.
-- [ ] **2.5 Battle effects.** Code only (ideas from the Anime Pixel Legends videos): (1) a special-move banner that slides across with the move name, hero name and a tag like "AOE", coloured by element (orange fire, blue ice, gold holy), upgrading today's "Ultimate Burst" banner; (2) a short shout callout over the hero ("HYAAAH!", the move name); (3) bigger, bolder damage numbers coloured by type (white hit, yellow crit, green heal) with short forms like "12.5K"; (4) loot pop text ("+300 GEMS!", new hero) at level end; (5) melee heroes lunge half a tile at their target and return; (6) a quick impact flash where big hits land and a short screen shake for bosses and one-shot heroes. *(Later, needing your art or OK: element effect sprites such as explosions, ice crystals, feathers and spinning blades; a glowing outline on powered-up heroes.)*
-- [ ] **2.6 World 1 heroes.** Six heroes, one unlocked per level, covering the core roles. 🎨 You make a sprite for each. *(Decision: real names or "inspired by" originals.)*
-- [ ] **2.7 Team pick screen.** Before each level, choose your team while seeing the villains coming.
-- [ ] **2.8 Villain types, part 1.** Armored grunts (cone- and bucket-style armor that breaks off), fast runners, shield carriers.
-- [ ] **2.9 Villain types, part 2.** Flyers, diggers that pop up behind heroes, healers and buffers.
-- [ ] **2.10 One-shot heroes.** Shared "drop in, pose, move, leave" system with high cost and long cooldown. First two moves: 3x3 ki blast (Cherry Bomb) and counter stance (Squash). The others (lane fire slash, buried tag, screen freeze, scorch blast, seal) arrive with later heroes.
-- [ ] **2.11 Heavies.** Raditz and Majin Buu-style heavies: big health, smash the hero in front.
-- [ ] **2.12 Frieza boss, part 1.** Big health-bar boss on the right side, forms as phases, grunt summons.
-- [ ] **2.13 Frieza boss, part 2.** Lane beams, freezing heroes, vulnerable openings, victory sequence.
-- [ ] **2.14 Rewards and upgrades.** Gems for each level (more on first clear), "new hero unlocked" card, one simple upgrade per hero in Legacy.
-- [ ] **2.15 World 1 balance pass.** Play all 6 levels start to finish and tune costs, health and waves.
+- [ ] **2.2 Menu look (🎨 art: `ui-kit.png` done, `ui-icons.png` needs a redo).** Code only, using your UI kit on every screen: the panel frame (stretched with its corners kept), a title plaque per screen in its own colour (Legacy gold, Team teal, Summon purple, Traits blue), tabs, the four buttons, the round close button and slot frames. Your icons replace the emoji (gem, reroll token, stars, lock, hourglass). Hero cards in Team and Traits sit in your rarity frames (`rarity-frames 1.png`: Rare blue, Epic purple, Mythic gold). All text stays in the pixel font. *(Waiting on: `ui-icons.png` again with a truly transparent background; until then the emoji stay.)*
+- [ ] **2.3 Legacy map screen (🎨 art done: `legacy-bg.png`, `world1-map.png`, `level-nodes.png`).** Replaces the current world list for Legacy. Left: a list of world cards (picture cropped from each world's board, name, CLEAR stamp, stars). Middle: your World 1 map with a node marker on each of the 6 clearings and the boss arena, each locked, open, cleared or boss. Clicking a node opens a preview panel: level number and name, the villains coming, loot (gems, hero unlocked on first clear), and a big green PLAY. Up to 3 stars per level, decided by a simple rule (for example: clear, no lane guard used, no hero lost). *(Decisions: the star rule; Normal/Hard modes now or later.)*
+- [ ] **2.4 Authored levels.** Each World 1 level's waves are written as data instead of random. *(Decision: what happens to Harbor Fortress.)*
+- [ ] **2.5 Status effects, part 1.** A shared effect system; visuals need your art or your OK for simple code effects; Ice (slow, then freeze) and Fire (burn). *(Decision: how many elements to start with.)*
+- [ ] **2.6 Status effects, part 2.** Lightning (chain, stun), Curse (takes more damage), Wind (knockback). Villain weaknesses.
+- [ ] **2.7 Battle effects.** Code only (ideas from the Anime Pixel Legends videos): (1) a special-move banner that slides across with the move name, hero name and a tag like "AOE", coloured by element (orange fire, blue ice, gold holy), upgrading today's "Ultimate Burst" banner; (2) a short shout callout over the hero ("HYAAAH!", the move name); (3) bigger, bolder damage numbers coloured by type (white hit, yellow crit, green heal) with short forms like "12.5K"; (4) loot pop text ("+300 GEMS!", new hero) at level end; (5) melee heroes lunge half a tile at their target and return; (6) a quick impact flash where big hits land and a short screen shake for bosses and one-shot heroes. *(Later, needing your art or OK: element effect sprites such as explosions, ice crystals, feathers and spinning blades; a glowing outline on powered-up heroes.)*
+- [ ] **2.8 World 1 heroes.** Six heroes, one unlocked per level, covering the core roles. 🎨 You make a sprite for each. *(Decision: real names or "inspired by" originals.)*
+- [ ] **2.9 Team pick screen.** Before each level, choose your team while seeing the villains coming.
+- [ ] **2.10 Villain types, part 1.** Armored grunts (cone- and bucket-style armor that breaks off), fast runners, shield carriers.
+- [ ] **2.11 Villain types, part 2.** Flyers, diggers that pop up behind heroes, healers and buffers.
+- [ ] **2.12 One-shot heroes.** Shared "drop in, pose, move, leave" system with high cost and long cooldown. First two moves: 3x3 ki blast (Cherry Bomb) and counter stance (Squash). The others (lane fire slash, buried tag, screen freeze, scorch blast, seal) arrive with later heroes.
+- [ ] **2.13 Heavies.** Raditz and Majin Buu-style heavies: big health, smash the hero in front.
+- [ ] **2.14 Frieza boss, part 1.** Big health-bar boss on the right side, forms as phases, grunt summons.
+- [ ] **2.15 Frieza boss, part 2.** Lane beams, freezing heroes, vulnerable openings, victory sequence.
+- [ ] **2.16 Rewards and upgrades.** Gems for each level (more on first clear), "new hero unlocked" card, one simple upgrade per hero in Legacy. A results screen: the stars earned, loot popping in, and each hero's damage as coloured bars (like the after-battle stats in Anime Pixel Legends).
+- [ ] **2.17 World 1 balance pass.** Play all 6 levels start to finish and tune costs, health and waves.
 
 ## Phase 3: Roblox side
 
-- [ ] **3.1 Summon rework.** Banners built from world data, World 1 heroes on the banner, posted odds and pity kept. Stars and traits apply only on this side. *(Decision: do Legacy heroes also unlock here.)*
-- [ ] **3.2 Infinite mode.** Endless waves that scale; best wave saved on this device.
-- [ ] **3.3 3-path upgrades, part 1.** Upgrade panel with 3 paths x 3 tiers, bought with in-match coins; limit on how deep two paths can go. Two heroes fully pathed as the template.
-- [ ] **3.4 3-path upgrades, part 2.** Paths for the rest of the World 1 heroes.
-- [ ] **3.5 Challenges.** Rotating rule sets (for example "only lobbers" or "double speed").
-- [ ] **3.6 Raids (solo first).** A giant health-bar boss fight; co-op waits for an online decision.
-- [ ] **3.7 Quests.** Daily and weekly quests that pay gems or tokens.
-- [ ] **3.8 Evolutions.** A hero form upgrade (for example a Super Saiyan form).
+- [ ] **3.1 Summon screen (🎨 art done: `summon-bg.png`, `summon-pedestal.png`; uses the UI kit and rarity frames).** Banners built from world data, World 1 heroes on the banner, posted odds and pity kept, and stars and traits apply only on this side. The look: banner tabs along the top (World 1, World 2, Standard); the featured heroes standing on your pedestals, each with a name plate, rarity and odds; a secret hero shown as a dark silhouette with "???"; a side column with the odds in rarity colours and a pity bar ("Mythic pity 12 / 40"); big Summon ×1 and ×10 buttons with their cost. *(Decision: do Legacy heroes also unlock here.)*
+- [ ] **3.2 Summon reveal (🎨 art done: `summon-seals.png`, rarity frames).** The animation after pressing Summon: your seal appears and shakes, then bursts in the colour of the best rarity pulled (blue, purple or gold, with more shake and flash for Mythic). Then each hero is revealed one at a time on a card in its rarity frame, with name, stars and "NEW!" or "+1 STAR" for a duplicate, a "3 / 10" counter, "tap for next", and Skip, which jumps to a grid of everything pulled. Code moves, scales and flashes your art; it never redraws it.
+- [ ] **3.3 Your pick.** On a banner with more than one featured Mythic, tap one to make it "your pick": it gets the boosted Mythic rate. Odds stay posted and pity is unchanged. *(Decision: whether to add this at all.)*
+- [ ] **3.4 Infinite mode.** Endless waves that scale; best wave saved on this device.
+- [ ] **3.5 3-path upgrades, part 1.** Upgrade panel with 3 paths x 3 tiers, bought with in-match coins; limit on how deep two paths can go. Two heroes fully pathed as the template.
+- [ ] **3.6 3-path upgrades, part 2.** Paths for the rest of the World 1 heroes.
+- [ ] **3.7 Challenges.** Rotating rule sets (for example "only lobbers" or "double speed").
+- [ ] **3.8 Raids (solo first).** A giant health-bar boss fight; co-op waits for an online decision.
+- [ ] **3.9 Quests.** Daily and weekly quests that pay gems or tokens.
+- [ ] **3.10 Evolutions.** A hero form upgrade (for example a Super Saiyan form).
 
 ## Phase 4: Grow
 
@@ -83,6 +87,26 @@ What exists, so each step knows what it builds on:
 - [ ] **4.2 Roguelike, part 2.** Mixed hero and villain pools across worlds, same-anime bonus for 2+ heroes, boss every 5 to 10 waves, daily seeded run.
 - [ ] **4.3 World 2: Black Clover.** New Legacy chapter, heroes, villains, gimmick, boss, banner. Then one world per update: Jujutsu Kaisen, Demon Slayer, Attack on Titan, One Punch Man, and more.
 - [ ] **4.4 Online features.** Leaderboards, co-op raids, events, tournaments, PvP lane battles. These need a server or Roblox; a static website alone can only keep scores on one device. *(Decision: browser, Roblox, or both.)*
+
+---
+
+## Art waiting to be used
+
+Art you've made that a later step puts into the game. Files stay untracked in git until their step commits them.
+
+| File | Used in | Status |
+|---|---|---|
+| `assets/ui-kit.png` | 2.2 Menu look | Ready |
+| `assets/ui-icons.png` | 2.2 Menu look | **Redo:** background is a grey haze, not transparent |
+| `assets/rarity-frames 1.png` | 2.2 (Team, Traits), 3.2 (reveal) | Ready |
+| `assets/legacy-bg.png` | 2.3 Legacy map screen | Ready |
+| `assets/world1-map.png` | 2.3 Legacy map screen | Ready (Claude measures the 6 clearings and the arena) |
+| `assets/level-nodes.png` | 2.3 Legacy map screen | Ready |
+| `assets/summon-bg.png` | 3.1 Summon screen | Ready |
+| `assets/summon-pedestal.png` | 3.1 Summon screen | Ready |
+| `assets/summon-seals.png` | 3.2 Summon reveal | Ready |
+
+Specs and prompts for all of these: [ART-SPECS.md](ART-SPECS.md), "Menus".
 
 ---
 

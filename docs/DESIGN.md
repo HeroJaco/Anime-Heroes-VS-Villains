@@ -192,8 +192,8 @@ Some villains are **weak to certain elements.**
 
 | Decision | Comes up at |
 |---|---|
-| Real anime character names, or original characters "inspired by" each anime (safer if the game goes on Roblox)? | Before naming World 1 heroes and villains (roadmap step 2.6) |
+| Real anime character names, or original characters "inspired by" each anime (safer if the game goes on Roblox)? | Before naming World 1 heroes and villains (roadmap step 2.8) |
 | Do Legacy-unlocked heroes also unlock on the Roblox side? | Before the summon rework (roadmap step 3.1) |
-| How many elements to start with? | Before the status-effect system (roadmap step 2.3) |
+| How many elements to start with? | Before the status-effect system (roadmap step 2.5) |
 | Does the game stay in the browser, move to Roblox later, or both? | Before anything online: leaderboards, co-op, PvP (Phase 4) |
-| What happens to the current World 2, *Harbor Fortress* (pirates)? Keep it as a future One Piece world, or retire it? | When World 1 Legacy replaces the current world list (roadmap step 2.2) |
+| What happens to the current World 2, *Harbor Fortress* (pirates)? Keep it as a future One Piece world, or retire it? | When World 1 Legacy replaces the current world list (roadmap step 2.3) |
