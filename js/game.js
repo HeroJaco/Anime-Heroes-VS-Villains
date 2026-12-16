@@ -268,6 +268,13 @@ function scene(w){
   }
   return c;
 }
+/* Lane guards (this game's lawnmowers), per world. The owner's sprite is drawn scaled down, never edited.
+   crop = the visible part of the image [x, y, w, h]; px = image pixels per art pixel, so the guard is drawn
+   at its true pixel-art size (about 72 x 63 game pixels). go = optional "engines on" sprite file. */
+const LANE_GUARD={1:{src:'assets/world1-lane-guard.png',go:null,crop:[304,147,831,720],px:11.5,speed:5}};
+const GUARD_IMG={};
+for(const w in LANE_GUARD){const L=LANE_GUARD[w];GUARD_IMG[w]={park:new Image()};GUARD_IMG[w].park.src=L.src;
+  if(L.go){GUARD_IMG[w].go=new Image();GUARD_IMG[w].go.src=L.go}}
 const ALIEN_BOARD_DATA='assets/world1-board.png';
 const ALIEN_BOARD=new Image();ALIEN_BOARD.src=ALIEN_BOARD_DATA;
 const BG={1:ALIEN_BOARD,2:scene(2)},BGURL={1:ALIEN_BOARD_DATA,2:BG[2].toDataURL()};
@@ -376,6 +383,7 @@ function makeWaves(w,L){
 function startLevel(w,L){
   setGrid(WORLD_GRID[w]);UNIT=UNIT_SCALES[w];
   B={w,L,coins:150,heroes:[],foes:[],shots:[],drops:[],fx:[],t:0,wi:0,next:18,last:0,queue:[],waves:makeWaves(w,L),bells:[1,1,1,1,1],pick:null,shovel:false,cds:{},speed:1,paused:false,over:false,sky:6,banner:null,tint:0,selH:null};
+  B.guards=LANE_GUARD[w]?Array.from({length:ROWS},()=>({u:-.35,go:false,gone:false,hit:new Set()})):null;
   show('battle');banner('READY?','Place heroes before the first wave',1.8);info();
 }
 function banner(txt,sub,t,col){if(B)B.banner={txt,sub,t,max:t,col:col||'#ffc93c'}}
@@ -806,20 +814,32 @@ function update(dt) {
     if(f.u<-.05) {
       if(B.bells[f.r]) {
         B.bells[f.r]=0;
-        fx({type:'sweep',r:f.r,t:.7,max:.7});
-
-        B.foes.forEach(o=>{
-          if(o.r===f.r) {
-            if(o.boss)hurt(o,3000);
-            else o.hp=0;
-          }
-        });
+        if(B.guards)B.guards[f.r].go=true;   // the row's guard drives across (see update loop)
+        else{
+          fx({type:'sweep',r:f.r,t:.7,max:.7});
+          B.foes.forEach(o=>{
+            if(o.r===f.r) {
+              if(o.boss)hurt(o,3000);
+              else o.hp=0;
+            }
+          });
+        }
       } else if(f.u<-1.1) {
         end(false);
         return;
       }
     }
   }
+
+  if(B.guards)B.guards.forEach((g,r)=>{
+    if(!g.go||g.gone)return;
+    g.u+=LANE_GUARD[B.w].speed*dt;
+    for(const o of B.foes)if(o.r===r&&!g.hit.has(o)&&o.u<=g.u+.45&&o.u>=g.u-.6){
+      g.hit.add(o);
+      if(o.boss)hurt(o,3000);else o.hp=0;
+    }
+    if(ux(r,g.u)>CW+80)g.gone=true;
+  });
 
   B.foes=B.foes.filter(f=>f.hp>0);
   B.heroes=B.heroes.filter(h=>h.hp>0);
@@ -942,10 +962,12 @@ function draw() {
 
   const ents=[
     ...B.heroes.map(h=>({h,r:h.r,z:0})),
-    ...B.foes.map(f=>({f,r:f.r,z:1}))
+    ...B.foes.map(f=>({f,r:f.r,z:1})),
+    ...(B.guards||[]).map((g,r)=>({g,r,z:2})).filter(e=>!e.g.gone)
   ].sort((a,b)=>a.r-b.r||a.z-b.z);
 
   for(const e of ents) {
+    if(e.g){drawGuard(e.g,e.r);continue}
     if(e.h) {
       const h=e.h,x=tileCenterX(h.r,h.c),s=RG[h.r].s;
       shadow(x,h.r);
@@ -1104,6 +1126,13 @@ function draw() {
   }
 }
 
+function drawGuard(g,r){
+  const L=LANE_GUARD[B.w],imgs=GUARD_IMG[B.w],img=(g.go&&imgs.go&&imgs.go.complete&&imgs.go.naturalWidth)?imgs.go:imgs.park;
+  if(!img.complete||!img.naturalWidth)return;
+  const [cx,cy,cw,ch]=L.crop,w=cw/L.px,h=ch/L.px,x=ux(r,g.u),foot=FOOT(r,x);
+  shadow(x,r);
+  ctx.drawImage(img,cx,cy,cw,ch,Math.round(x-w/2),Math.round(foot-h),Math.round(w),Math.round(h));
+}
 function shadow(x,r,foe){
   const s=unitScale(r,foe);
   ctx.fillStyle='rgba(10,20,40,.35)';
