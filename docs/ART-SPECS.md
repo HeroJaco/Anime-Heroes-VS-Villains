@@ -12,6 +12,111 @@ The final World 1 board changed the layout below to a PvZ 2-style one: the lawn 
 
 The original spec follows for reference.
 
+## Main menu: roadmap step 1.9
+
+The screen that shows after the loading screen, like PvZ's main menu: big signs for each game mode, with one hero posed on the side. It needs **three images**. Everything else on the menu (hover glow, "Coming soon" ribbons, the gem and token counters, the Team and Traits buttons) is done in code, without changing your art.
+
+### The three files
+
+| File | What | Size | Background |
+|---|---|---|---|
+| `assets/menu-bg.png` | The menu scene | 16:9, ideally 1280 x 720 (1672 x 941 from ChatGPT is fine too) | Full picture, no transparency |
+| `assets/menu-signs.png` | All 5 mode signs on one sheet | Any size, signs about 2.5 to 3.5 times wider than tall | **Transparent** |
+| `assets/menu-hero.png` | The featured hero, full body | About 2:3 tall (for example 1024 x 1536) | **Transparent** |
+
+Why separate files: the signs have to be clickable and light up on hover, and the featured hero has to change each update by editing one line in the code. If any of them were painted into the background, it couldn't do that.
+
+The signs come as **one sheet** so all five match in style. The game cuts each sign out of the sheet with crop boxes in code (like the yen bundle). Claude measures them and never edits the file.
+
+### Where things go (game pixels, 1280 x 720)
+
+```
+ x:0          520 700                         1240
+   +-------------+--------------------------------+  y 0
+   |             |  [ game title logo ]           |
+   |   featured  |  (in the background art)       |  y 140
+   |    hero     |  [        LEGACY        ]      |  y 160-300   big sign
+   |  (stands    |  [ ROGUELIKE ] [ SUMMON  ]     |  y 320-430
+   |   here,     |  [ INFINITE  ] [CHALLENGES]    |  y 450-560
+   |  facing     |                                |
+   |   right)    |  team / traits / gems (code)   |  y 600-700
+   +-------------+--------------------------------+  y 720
+```
+
+- **Featured hero:** stands in the left part, about x 40 to 500, feet near y 690. It's shown about 520 game pixels tall.
+- **Logo:** painted into the background, top right (about x 700 to 1240, y 20 to 140). Reusing the loading screen's "Anime Heroes vs. Villains" logo style is ideal.
+- **Signs:** the right side, x 720 to 1220. Legacy is shown about 500 x 140; the other four about 240 x 110 each.
+- **Bottom right strip (y 600 to 700):** leave it calm and plain. The code puts small buttons and counters there.
+
+### What each image shows
+
+**Background (`menu-bg.png`)**
+
+- The same world as the loading screen: a Japanese shrine courtyard or castle grounds at sunset, with a pagoda, cherry blossom trees, falling petals and a soft pink-orange sky. Same pixel-art style and palette.
+- **The left part is open ground** where the hero will stand, with nothing tall in the way.
+- **The right part is calm:** sky, distant trees, low walls. No characters, no signs, no buttons and no text except the logo. The signs are laid over this area, so busy detail there would fight with them.
+
+**Signs (`menu-signs.png`)**
+
+- Five wooden signs in the same chibi pixel-art style: thick wooden planks with a dark outline and small sakura or rope details. Bold, clear pixel lettering, readable from far away.
+- They say: **LEGACY**, **ROGUELIKE**, **SUMMON**, **INFINITE**, **CHALLENGES**.
+- **LEGACY is the big one.** It's the main story mode, so it's the widest and the most decorated (gold trim, for example).
+- Each sign on its own with transparent space between them. They must not touch.
+- Front view, flat, no shadow (the game adds the glow). No "coming soon" on any sign: the code adds that ribbon to modes that aren't built yet, and removes it when they are.
+
+**Featured hero (`menu-hero.png`)**
+
+- One hero, full body, in a big confident pose, **facing right** (toward the signs). Same chibi pixel art and dark outline as the battle sprites, just much bigger.
+- **For now:** a World 1 (Dragon Ball-style) hero, since that's the world being built. Each update can swap in the newest world's star with a new file. The code reads one data field (`MENU.hero`), so a new world just means a new picture.
+- Feet at the bottom edge of the image, with a little transparent space around the rest.
+
+### Prompts for ChatGPT
+
+Background:
+
+```
+Make a pixel-art game menu background, 16:9 (1280 x 720), crisp pixel art with no blur.
+
+Scene: a Japanese shrine courtyard at sunset, the same world as an anime pixel-art game: a pagoda, cherry blossom trees, falling sakura petals, soft pink and orange sky, stone path, low wooden walls. Vibrant palette, dark outlines, chibi anime pixel-art style.
+
+Layout rules:
+- The LEFT 40% is open, flat ground where a large character will later be placed: keep it free of tall objects.
+- The RIGHT 60% is calm and simple (sky, distant trees, low walls): signs and buttons will be placed over it later.
+- At the top right, the game logo "ANIME HEROES vs. VILLAINS" in big colorful pixel letters (blue HEROES, red VILLAINS, small "vs." between).
+- No characters, no signs, no buttons, no other text.
+```
+
+Signs:
+
+```
+Make a sprite sheet of 5 pixel-art wooden menu signs on a TRANSPARENT background. Crisp pixel art, no blur, no gradients, dark purple-black outline.
+
+Each sign is a thick wooden plank with small cherry-blossom and rope details, front view, flat, no shadow, with bold clear pixel lettering:
+1. "LEGACY": the biggest and widest sign, with gold trim (main story mode)
+2. "ROGUELIKE"
+3. "SUMMON"
+4. "INFINITE"
+5. "CHALLENGES"
+
+Signs 2-5 are the same size as each other. Each sign is about 3 times wider than tall. Put them apart with empty transparent space between them; they must not touch or overlap. No background, no ground, no extra text.
+```
+
+Featured hero:
+
+```
+Make a single pixel-art character on a TRANSPARENT background, tall image (2:3).
+
+Character: [describe your World 1 hero here], full body, big confident battle pose, FACING RIGHT. Chibi anime pixel-art style, crisp pixels (no blur, no anti-aliasing), dark outline, vibrant palette. Feet touch the bottom edge of the image. No background, no ground, no shadow, no text.
+```
+
+If ChatGPT gives the signs or the hero a solid background instead of a transparent one, ask it again for a transparent PNG. The game needs the transparency, and Claude won't edit the image to remove a background.
+
+### When you send them
+
+Put the three files in `assets/` and say so. Claude then builds step 1.9, code only: it lays the signs and hero over the background, makes the signs clickable with a hover glow, adds "Coming soon" to modes that aren't built yet, and keeps the old Team, Summon and Traits screens reachable. If your images come out a different size or shape, that's fine: Claude measures them and fits the layout to them.
+
+---
+
 ## Money: yen bundle `assets/Pixel Yen Money Stack Icon.png` (current)
 
 A bundle of Japanese yen: pale gold bills, thick brown outline, a big brown "¥", a white paper band around the middle, high 3/4 view, transparent background. The game draws it at 52 / 62 / 78 game pixels wide (small / normal / big) and also uses it for World 2's counter and card prices. In-game text says "yen". Earlier money art (the green cash stack, then the Ki Orb) was removed by the owner; the Ki Orb spec below is kept for reference.
