@@ -12,9 +12,9 @@ The final World 1 board changed the layout below to a PvZ 2-style one: the lawn 
 
 The original spec follows for reference.
 
-## Money: cash stack `assets/Centered Banded Pixel-Art Money Stack.png` (current)
+## Money: yen bundle `assets/Pixel Yen Money Stack Icon.png` (current)
 
-The owner replaced the Ki Orb with a stack of pixel cash: grey-green banknotes with a cream paper band, high 3/4 view, transparent background. The game draws it at 52 / 62 / 78 game pixels wide (small / normal / big) and also uses it for World 2's counter and card prices. In-game text says "cash". The Ki Orb file was removed; its spec below is kept for reference.
+A bundle of Japanese yen: pale gold bills, thick brown outline, a big brown "¥", a white paper band around the middle, high 3/4 view, transparent background. The game draws it at 52 / 62 / 78 game pixels wide (small / normal / big) and also uses it for World 2's counter and card prices. In-game text says "yen". Earlier money art (the green cash stack, then the Ki Orb) was removed by the owner; the Ki Orb spec below is kept for reference.
 
 ## Money: Ki Orb `assets/ki-orb.png` (replaced)
 
