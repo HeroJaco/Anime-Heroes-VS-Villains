@@ -54,16 +54,17 @@ What exists, so each step knows what it builds on:
 - [ ] **2.2 Legacy map and authored levels.** A Legacy world screen with 6 level nodes. Each level's waves are written as data instead of random. *(Decision: what happens to Harbor Fortress.)*
 - [ ] **2.3 Status effects, part 1.** A shared effect system; visuals need your art or your OK for simple code effects; Ice (slow, then freeze) and Fire (burn). *(Decision: how many elements to start with.)*
 - [ ] **2.4 Status effects, part 2.** Lightning (chain, stun), Curse (takes more damage), Wind (knockback). Villain weaknesses.
-- [ ] **2.5 World 1 heroes.** Six heroes, one unlocked per level, covering the core roles. 🎨 You make a sprite for each. *(Decision: real names or "inspired by" originals.)*
-- [ ] **2.6 Team pick screen.** Before each level, choose your team while seeing the villains coming.
-- [ ] **2.7 Villain types, part 1.** Armored grunts (cone- and bucket-style armor that breaks off), fast runners, shield carriers.
-- [ ] **2.8 Villain types, part 2.** Flyers, diggers that pop up behind heroes, healers and buffers.
-- [ ] **2.9 One-shot heroes.** Shared "drop in, pose, move, leave" system with high cost and long cooldown. First two moves: 3x3 ki blast (Cherry Bomb) and counter stance (Squash). The others (lane fire slash, buried tag, screen freeze, scorch blast, seal) arrive with later heroes.
-- [ ] **2.10 Heavies.** Raditz and Majin Buu-style heavies: big health, smash the hero in front.
-- [ ] **2.11 Frieza boss, part 1.** Big health-bar boss on the right side, forms as phases, grunt summons.
-- [ ] **2.12 Frieza boss, part 2.** Lane beams, freezing heroes, vulnerable openings, victory sequence.
-- [ ] **2.13 Rewards and upgrades.** Gems for each level (more on first clear), "new hero unlocked" card, one simple upgrade per hero in Legacy.
-- [ ] **2.14 World 1 balance pass.** Play all 6 levels start to finish and tune costs, health and waves.
+- [ ] **2.5 Battle effects.** Code only (ideas from the Anime Pixel Legends videos): (1) a special-move banner that slides across with the move name, hero name and a tag like "AOE", coloured by element (orange fire, blue ice, gold holy), upgrading today's "Ultimate Burst" banner; (2) a short shout callout over the hero ("HYAAAH!", the move name); (3) bigger, bolder damage numbers coloured by type (white hit, yellow crit, green heal) with short forms like "12.5K"; (4) loot pop text ("+300 GEMS!", new hero) at level end; (5) melee heroes lunge half a tile at their target and return; (6) a quick impact flash where big hits land and a short screen shake for bosses and one-shot heroes. *(Later, needing your art or OK: element effect sprites such as explosions, ice crystals, feathers and spinning blades; a glowing outline on powered-up heroes.)*
+- [ ] **2.6 World 1 heroes.** Six heroes, one unlocked per level, covering the core roles. 🎨 You make a sprite for each. *(Decision: real names or "inspired by" originals.)*
+- [ ] **2.7 Team pick screen.** Before each level, choose your team while seeing the villains coming.
+- [ ] **2.8 Villain types, part 1.** Armored grunts (cone- and bucket-style armor that breaks off), fast runners, shield carriers.
+- [ ] **2.9 Villain types, part 2.** Flyers, diggers that pop up behind heroes, healers and buffers.
+- [ ] **2.10 One-shot heroes.** Shared "drop in, pose, move, leave" system with high cost and long cooldown. First two moves: 3x3 ki blast (Cherry Bomb) and counter stance (Squash). The others (lane fire slash, buried tag, screen freeze, scorch blast, seal) arrive with later heroes.
+- [ ] **2.11 Heavies.** Raditz and Majin Buu-style heavies: big health, smash the hero in front.
+- [ ] **2.12 Frieza boss, part 1.** Big health-bar boss on the right side, forms as phases, grunt summons.
+- [ ] **2.13 Frieza boss, part 2.** Lane beams, freezing heroes, vulnerable openings, victory sequence.
+- [ ] **2.14 Rewards and upgrades.** Gems for each level (more on first clear), "new hero unlocked" card, one simple upgrade per hero in Legacy.
+- [ ] **2.15 World 1 balance pass.** Play all 6 levels start to finish and tune costs, health and waves.
 
 ## Phase 3: Roblox side
 

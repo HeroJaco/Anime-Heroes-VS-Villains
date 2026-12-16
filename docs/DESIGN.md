@@ -192,7 +192,7 @@ Some villains are **weak to certain elements.**
 
 | Decision | Comes up at |
 |---|---|
-| Real anime character names, or original characters "inspired by" each anime (safer if the game goes on Roblox)? | Before naming World 1 heroes and villains (roadmap step 2.5) |
+| Real anime character names, or original characters "inspired by" each anime (safer if the game goes on Roblox)? | Before naming World 1 heroes and villains (roadmap step 2.6) |
 | Do Legacy-unlocked heroes also unlock on the Roblox side? | Before the summon rework (roadmap step 3.1) |
 | How many elements to start with? | Before the status-effect system (roadmap step 2.3) |
 | Does the game stay in the browser, move to Roblox later, or both? | Before anything online: leaderboards, co-op, PvP (Phase 4) |
