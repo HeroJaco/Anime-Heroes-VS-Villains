@@ -258,6 +258,7 @@ function show(v){
 // (its corner close button, its Menu button, or Esc). Battles return to the world list as before.
 document.addEventListener('click',e=>{if(e.target.closest('.go-home'))show('menu')});
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&view==='play'&&picking){setPicking(false);return}   // Esc leaves the team pick first
   if(e.key==='Escape'&&['play','team','summon','traits'].includes(view)&&getComputedStyle($('#modal')).display==='none')show('menu');
 });
 
@@ -323,7 +324,7 @@ const KIT={
 };
 const BUTTON_SKINS=[   // which buttons get which colour; the first match wins
   ['#mretry','green'],['#mback','blue'],['#bquit','red'],['.menu-bar button','blue'],['.to-menu','blue'],
-  ['.lg-play','green'],['.pull button','gold'],
+  ['.lg-play','green'],['.lg-back','blue'],['.pull button','gold'],
 ];
 const cropVars=([x,y,w,h])=>`--cx:${x};--cy:${y};--cw:${w};--ch:${h}`;
 function skinHTML(name){
@@ -348,7 +349,7 @@ function dressPanel(el){
   el.insertAdjacentHTML('afterbegin',`<div class="f9" aria-hidden="true">${cells}</div>`);
 }
 function dressAll(){
-  document.querySelectorAll('main > .view:not(#v-menu):not(#v-battle):not(#v-play), #mbody, #lgSide').forEach(dressPanel);
+  document.querySelectorAll('main > .view:not(#v-menu):not(#v-battle):not(#v-play), #mbody, #lgSide, #lgPick').forEach(dressPanel);
   document.querySelectorAll('.intro h2, #mbody h2').forEach(h=>{if(!h.classList.contains('plaque'))h.classList.add('plaque','crop','kit')});
   const done=new Set();
   for(const [sel,name] of BUTTON_SKINS)document.querySelectorAll(sel).forEach(b=>{if(!done.has(b)){done.add(b);dressButton(b,name)}});
@@ -426,7 +427,8 @@ function renderPlay(){
     <div class="lg-map"><div class="lg-mapbox ${M?'':'board'}">
       <img src="${M?M.src:BGURL[mapW]}" alt="${W.n} map">${nodeHTML}</div>
       <div class="lg-cap"><b>${W.n}</b> · ${W.sub}</div></div>
-    <div class="lg-side" id="lgSide"></div>`;
+    <div class="lg-side" id="lgSide"></div>
+    <div class="lg-pick" id="lgPick" hidden></div>`;
   renderPreview();
 }
 function renderPreview(){
@@ -444,18 +446,51 @@ function renderPreview(){
     <ul class="lg-rule">${STAR_RULE.map((r,i)=>`<li class="${st>i?'got':''}">★ ${r}</li>`).join('')}</ul>
     <div class="lg-h">${done?'Replay loot':'First clear'}</div>
     <div class="lg-loot">💎${gems} &nbsp;🎲5${newHero?`<span class="lg-hero"><img src="${IMG[u]}" alt="">${HEROES[u].n} joins!</span>`:''}</div>
-    ${open?'<button class="lg-play">PLAY</button>':`<p class="lg-locked">Clear ${w}-${L-1} first.</p>`}`;
+    ${!open?`<p class="lg-locked">Clear ${w}-${L-1} first.</p>`:picking
+      ?`<button class="lg-play lg-fight" ${LG.load.length?'':'disabled'}>FIGHT!</button><button class="lg-back">Back to map</button>`
+      :'<button class="lg-play">PLAY</button>'}`;
+  renderPick();
 }
+/* Team pick (step 2.9): PLAY opens this over the map, so you choose heroes while the villain list
+   (with weaknesses) stays in view beside it. It edits the same Legacy team as the Team screen. */
+let picking=false;
+const ROLE_NAME={money:'Money',shooter:'Shooter',wall:'Wall',slow:'Slow',lobber:'Lobber',area:'Area',oneshot:'One-shot',trap:'Trap'};
+function renderPick(){
+  const box=$('#lgPick');if(!box)return;
+  box.hidden=!picking;if(!picking){box.innerHTML='';return}
+  const w=mapW,L=mapSel.L,W=WORLDS[w-1],lev=LEVEL(w,L);
+  const foes=[...W.foes,...(lev.boss?[W.boss]:[])];
+  const counters=id=>{const el=HEROES[id].element;return el?foes.filter(f=>FOES[f].weak===el).map(f=>FOES[f].n):[]};
+  const owned=Object.keys(HEROES).filter(id=>LG.own[id]),slots=[0,1,2,3,4,5].map(i=>LG.load[i]);
+  const tile=(id,inTeam)=>{const d=HEROES[id],c=counters(id),el=d.element;
+    return `<button class="pk-hero ${inTeam?'in':''}" data-id="${id}" aria-pressed="${inTeam}" title="${d.n}: ${d.d}">
+      <img src="${IMG[id]}" alt=""><b>${d.n}</b>
+      <span class="pk-tags"><span>● ${d.cost}</span><span>${ROLE_NAME[d.role]||d.role}</span>${el?`<span style="color:${ELEMENTS[el].col}">${EL_NAME[el]}</span>`:''}</span>
+      ${c.length?`<span class="pk-good">Strong vs ${c.join(', ')}</span>`:''}</button>`};
+  box.innerHTML=`<h3>Choose your team · ${w}-${L}</h3>
+    <div class="pk-slots">${slots.map((id,i)=>id
+      ?`<button class="pk-slot" data-id="${id}" aria-label="Remove ${HEROES[id].n}" title="Click to remove"><img src="${IMG[id]}" alt=""></button>`
+      :`<span class="pk-slot empty">${i+1}</span>`).join('')}</div>
+    <div class="pk-note">${LG.load.length} / 6 · Click a hero to add or remove it. "Strong vs" means the hero hits that villain's weakness.</div>
+    <div class="pk-grid">${owned.map(id=>tile(id,LG.load.includes(id))).join('')}</div>`;
+}
+function setPicking(on){picking=on;renderPreview()}
 $('#lgStage').addEventListener('click',e=>{
   const wb=e.target.closest('.lg-world'),nb=e.target.closest('.lg-node'),pb=e.target.closest('.lg-play');
-  if(wb&&!wb.disabled){mapW=+wb.dataset.world;mapSel=null;renderPlay();return}
+  if(wb&&!wb.disabled){mapW=+wb.dataset.world;mapSel=null;picking=false;renderPlay();return}
   if(nb){
     if(!nb.dataset.l){nb.classList.remove('shake');void nb.offsetWidth;nb.classList.add('shake');return}   // coming soon
-    mapSel={w:mapW,L:+nb.dataset.l};
+    mapSel={w:mapW,L:+nb.dataset.l};picking=false;
     document.querySelectorAll('.lg-node').forEach(b=>b.classList.toggle('sel',b===nb));
     renderPreview();return;
   }
-  if(pb)startLevel(mapW,mapSel.L);
+  const pk=e.target.closest('.pk-hero,.pk-slot[data-id]');
+  if(pk){const id=pk.dataset.id,i=LG.load.indexOf(id);
+    if(i>=0)LG.load.splice(i,1);else if(LG.load.length<6)LG.load.push(id);
+    persist();renderPreview();return}
+  if(e.target.closest('.lg-back')){setPicking(false);return}
+  if(pb&&pb.classList.contains('lg-fight')){if(LG.load.length){picking=false;startLevel(mapW,mapSel.L)}return}
+  if(pb)setPicking(true);
 });
 
 // Where a Legacy hero is unlocked, e.g. "clear 1-2"
