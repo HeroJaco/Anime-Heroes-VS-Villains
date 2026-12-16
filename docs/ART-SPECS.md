@@ -285,7 +285,7 @@ These replace the earlier "original character" specs (Kaito, Jin, Visor Trooper 
 **Style reference: the owner's Bulma image (2026-12-16).** Every sprite should look like it belongs next to her:
 - Chibi but not tiny: the head is about 40% of the height, with a sturdy body and big hands and boots.
 - Three-quarter view, turned toward the enemy: **heroes face RIGHT**, **villains face LEFT**.
-- A **dynamic fighting stance**: knees bent, weight forward, fists or attack ready. No stiff standing poses.
+- **One basic ready pose per character** (decided 2026-12-16): a fighting stance like Bulma's, with knees bent, weight forward and fists up. No attack effects (no blasts or glows), because the game animates the single pose in code. Attack poses come later, one per hero, once the roster is done. Full frame-by-frame animation is tested on one character first.
 - A thick black pixel outline, flat colours with 2 to 3 shades and bright highlights (shiny hair), and chunky pixels with no blur or anti-aliasing.
 - A full body from the top of the hair to the soles, centred, with feet on the bottom edge. No shadow, ground, text or border.
 - A **transparent background** (not white). If the tool can only do white, the owner clears it before saving.
