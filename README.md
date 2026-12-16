@@ -1,4 +1,4 @@
-# Chibi Lane Defense
+# Anime Heroes vs Villains
 
 A browser-based lane-defense game. The current build includes the custom **Anime Heroes vs. Villains** loading screen.
 

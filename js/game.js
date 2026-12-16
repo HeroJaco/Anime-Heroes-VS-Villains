@@ -111,6 +111,9 @@ const DEF={gems:500,tok:10,own:{penny:{s:1},ren:{s:1},tetsu:{s:1}},load:['penny'
 let save=null;
 try{save=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!save||!save.own)save=JSON.parse(JSON.stringify(DEF));
+// Drop hero ids that no longer exist (older builds gifted a removed 'unit_08').
+for(const id in save.own)if(!HEROES[id]){if(id==='unit_08'&&!save.own.rook)save.own.rook=save.own[id];delete save.own[id]}
+save.load=save.load.filter(id=>save.own[id]);if(!save.load.length)save.load=Object.keys(save.own).slice(0,6);
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 function cur(){$('#gems').textContent='💎 '+save.gems;$('#toks').textContent='🎲 '+save.tok}
 
@@ -644,7 +647,7 @@ function update(dt) {
         B.tint=1.6;
         banner(
           'ULTIMATE BURST',
-          (h.id==='unit_03'?'Arcane Field':'Crimson Field')+' · '+d.n,
+          (h.id==='tetsu'?'Arcane Field':'Crimson Field')+' · '+d.n,
           2,'#7650a8'
         );
         B.foes.forEach(f=>hurt(f,h.dmg*3,h));
@@ -1264,9 +1267,9 @@ function end(win) {
     if(w===1&&L===3)
       extra='World 2 and its summon banner are unlocked!';
 
-    if(w===2&&L===1&&!save.own.unit_08) {
-      save.own.unit_08={s:1};
-      extra='Gift: Unit 08 joins your team.';
+    if(w===2&&L===1&&!save.own.rook) {
+      save.own.rook={s:1};
+      extra='Gift: Rook joins your team.';
     }
   }
 
