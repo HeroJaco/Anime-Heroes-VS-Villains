@@ -59,8 +59,8 @@ function sprite(look,k,flip){
             element = ice, fire, lightning, curse, wind, or null (no effect yet: step 2.5)
             attack = how the hero fights in code (coin, shoot, beam, brawl, lob, bomb, wall)
    Villains: tier = grunt, heavy or boss
-   Worlds:  foes (grunt, mid, heavy), boss, hpm (world health boost), crowd (extra foes per wave),
-            levels: waves = number of waves, hp = level health boost, boss = boss shows in the final wave,
+   Worlds:  foes (grunt, mid, heavy), boss, hpm (world health boost), soon = shown but not playable yet,
+            levels: waves = each wave's villains (id -> count), hp = level health boost, boss = boss shows in the final wave,
                     unlock = the Legacy hero this level unlocks on its first clear
    Legacy (fair side): heroes are unlocked by playing (LEGACY_START, then each level's unlock),
             used at base stats, and stay usable in every later world. Summoned heroes, stars
@@ -83,16 +83,33 @@ const FOES={
   crawler:{n:'Star Raider',hp:300,spd:15,dmg:40,tier:'grunt',look:{skin:'#b48cff',style:'none',face:'four',eye:'#ffd54a',horns:1,hornC:'#e7d6ff',outfit:'#4b2f8a',accent:'#7dff9a',pants:'#2a1f4a',item:'ray'}},
   hulk:{n:'Crag Hulk',hp:850,spd:10,dmg:50,tier:'heavy',look:{skin:'#5fa38f',style:'none',eye:'#ff4f6d',outfit:'#7b8794',accent:'#ffd54a',pants:'#4b5663',item:'club'}},
   zorvax:{n:'Overmind Zorvax',hp:9000,spd:5,dmg:300,tier:'boss',look:{skin:'#7a5cff',hair:'#2a1f4a',style:'long',face:'four',eye:'#ffd54a',horns:1,hornC:'#e7d6ff',outfit:'#2a1f4a',accent:'#7dff9a',pants:'#1a1330',item:'staff'}},
-  raider:{n:'Raider',hp:200,spd:24,dmg:30,tier:'grunt',look:{skin:'#e8b98f',hair:'#2b2440',style:'bandana',band:'#c0392b',outfit:'#5a3a2a',accent:'#c9a227',pants:'#2e2a33',item:'sword'}},
-  marine:{n:'Rogue Marine',hp:520,spd:14,dmg:45,tier:'grunt',look:{hair:'#3b2a1f',style:'cap',outfit:'#f4f7ff',accent:'#2f6fa8',pants:'#1f3a6b',item:'gun'}},
-  brute:{n:'Keg Brute',hp:1150,spd:9,dmg:70,tier:'heavy',look:{skin:'#c98d6a',style:'none',outfit:'#3b4a3b',accent:'#6b4a2a',pants:'#2b2b33',item:'bomb'}},
-  admiral:{n:'Admiral Tidebreaker',hp:15000,spd:5,dmg:300,tier:'boss',look:{hair:'#e9e4d4',style:'cap',band:'#1f3a6b',outfit:'#1f3a6b',accent:'#ffd54a',pants:'#13254a',item:'sword'}},
 };
+/* Worlds and their levels, as data (step 2.4).
+   Each level's waves are written out: one object per wave, villain id -> how many. The last wave is the
+   final wave; a boss level adds the world's boss to it. Villains come in an even mix in the order listed,
+   each in a random lane. hp = villain health multiplier. unlock = the Legacy hero won on first clear
+   (levels 1-4 to 1-6 use stand-in heroes until step 2.8 adds the real World 1 heroes).
+   Levels 1-1 to 1-3 match the average size and mix of the old random waves; 2.17 tunes the rest. */
 const WORLDS=[
-  {id:1,n:'Alien Planet',sub:'A strange world under a striped giant. Raiders pour out of the canyon.',foes:['blob','crawler','hulk'],boss:'zorvax',hpm:1,crowd:0,
-    levels:[{waves:4,hp:1,unlock:'yuki'},{waves:5,hp:1.15,unlock:'bakuha'},{waves:6,hp:1.3,boss:1,unlock:'akane'}]},
-  {id:2,n:'Harbor Fortress',sub:'Pirates have stormed the navy docks. Hold the gate.',foes:['raider','marine','brute'],boss:'admiral',hpm:1.25,crowd:2,
-    levels:[{waves:5,hp:1,unlock:'rook'},{waves:6,hp:1.15,unlock:'gus'},{waves:7,hp:1.3,boss:1,unlock:'mae'}]},
+  {id:1,n:'Alien Planet',sub:'A strange world under a striped giant. Raiders pour out of the canyon.',foes:['blob','crawler','hulk'],boss:'zorvax',hpm:1,
+    levels:[
+      {hp:1,unlock:'yuki',waves:[
+        {blob:3,crawler:1},{blob:4,crawler:2},{blob:4,crawler:3,hulk:1},{blob:6,crawler:5,hulk:4}]},
+      {hp:1.15,unlock:'bakuha',waves:[
+        {blob:3,crawler:2},{blob:4,crawler:3},{blob:4,crawler:3,hulk:2},{blob:4,crawler:4,hulk:3},{blob:6,crawler:6,hulk:8}]},
+      {hp:1.3,unlock:'akane',waves:[
+        {blob:3,crawler:3},{blob:4,crawler:3,hulk:1},{blob:4,crawler:3,hulk:3},{blob:4,crawler:4,hulk:4},{blob:4,crawler:4,hulk:6},{blob:6,crawler:6,hulk:12}]},
+      {hp:1.4,unlock:'rook',waves:[
+        {blob:4,crawler:2},{blob:4,crawler:3,hulk:1},{blob:4,crawler:4,hulk:2},{blob:4,crawler:4,hulk:4},{blob:5,crawler:4,hulk:5},{blob:8,crawler:7,hulk:10}]},
+      {hp:1.5,unlock:'gus',waves:[
+        {blob:4,crawler:3},{blob:4,crawler:3,hulk:2},{blob:4,crawler:4,hulk:3},{blob:4,crawler:4,hulk:4},{blob:5,crawler:4,hulk:5},{blob:5,crawler:5,hulk:6},{blob:8,crawler:8,hulk:11}]},
+      {hp:1.6,unlock:'mae',waves:[
+        {blob:4,crawler:3,hulk:1},{blob:4,crawler:4,hulk:2},{blob:5,crawler:4,hulk:3},{blob:5,crawler:4,hulk:5},{blob:5,crawler:5,hulk:6},{blob:5,crawler:5,hulk:7},{blob:8,crawler:8,hulk:12}]},
+      {hp:1.6,boss:1,waves:[
+        {blob:4,crawler:3,hulk:1},{blob:4,crawler:4,hulk:2},{blob:5,crawler:4,hulk:4},{blob:5,crawler:5,hulk:5},{blob:5,crawler:5,hulk:6},{blob:6,crawler:5,hulk:7},{blob:8,crawler:8,hulk:12}]},
+    ]},
+  // World 2 will be Marineford (One Piece). It has no levels or art yet, so it shows locked, then "coming soon".
+  {id:2,n:'Marineford',sub:'The great war at the navy fortress.',soon:1,foes:[],levels:[]},
 ];
 for(const id in FOES)FOES[id].boss=FOES[id].tier==='boss'?1:0;   // older code reads .boss
 const LEVEL=(w,L)=>WORLDS[w-1].levels[L-1];
@@ -107,7 +124,7 @@ const TRAITS={
   piercing:{n:'Piercing',d:'Shots pass through 1 extra foe',w:2.5,pierce:1,r:'M'},
   ascended:{n:'Ascended',d:'+50% damage and +30% speed',w:.5,dmg:1.5,spd:1.3,r:'M'},
 };
-const BANNERS={1:{R:['penny','ren','tetsu'],E:['yuki','bakuha'],M:['akane']},2:{R:['rook','gus'],E:['goldie','mae'],M:['ruffo']}};
+const BANNERS={1:{R:['penny','ren','tetsu'],E:['yuki','bakuha'],M:['akane']}};   // World 2's banner comes with Marineford
 const ODDS={R:70,E:25,M:5},PITY=40,RCOL={R:'#5fa8e8',E:'#b36bff',M:'#ffc93c'},RN={R:'Rare',E:'Epic',M:'Mythic'};
 
 /* ---------------- art cache ---------------- */
@@ -161,21 +178,12 @@ const GRID_W1=(()=>{
   const ys=[265,398,532,670,806,926].map(y=>y*sy);                      // row lines, image pixels
   return ys.map(y=>xs.map(x=>[x,y]));
 })();
-// World 2: the original hand-measured 5x8 grid; Harbor Fortress's code-drawn scene is built on it.
-const GRID_W2=[
-  [[228.2,233.8],[343.5,233.2],[461.2,232.1],[579.1,232.9],[695.6,232.6],[809.8,232.1],[921.6,233.7],[1034.8,233.0],[1142.0,232.9]],
-  [[221.2,304.7],[343.2,302.9],[460.1,303.0],[579.0,302.9],[696.4,303.4],[810.2,302.9],[923.7,303.1],[1037.0,302.9],[1150.2,302.6]],
-  [[216.8,375.0],[342.3,373.1],[459.5,373.2],[578.9,373.4],[696.8,373.2],[810.8,373.2],[924.7,373.0],[1038.2,373.2],[1154.4,374.1]],
-  [[214.4,445.9],[341.9,444.9],[459.7,444.8],[579.0,444.6],[696.6,445.0],[811.3,444.3],[925.5,444.8],[1040.3,444.6],[1162.3,444.7]],
-  [[209.0,517.1],[340.9,516.0],[459.2,516.1],[579.2,516.5],[696.2,516.7],[811.8,516.5],[927.1,516.6],[1042.6,516.3],[1168.3,516.3]],
-  [[204.3,593.0],[338.0,590.2],[458.8,589.9],[577.6,590.0],[694.8,589.3],[812.3,590.5],[928.4,590.8],[1041.1,589.7],[1175.0,593.7]]
-];
-const WORLD_GRID={1:GRID_W1,2:GRID_W2};
+const WORLD_GRID={1:GRID_W1};
 /* Character size on the board, per world (sprite pixels -> game pixels).
    World 1's rows are about 103 px tall: heroes (~100 px sprites) stand about one tile tall and
-   villains are a bit taller, poking into the row above like PvZ zombies. World 2 keeps its original size. */
-const UNIT_SCALES={1:{hero:1.0,foe:1.25},2:{hero:1.54,foe:1.54}};
-let UNIT=UNIT_SCALES[2];
+   villains are a bit taller, poking into the row above like PvZ zombies. */
+const UNIT_SCALES={1:{hero:1.0,foe:1.25}};
+let UNIT=UNIT_SCALES[1];
 const unitScale=(r,foe)=>RG[r].s*(foe?UNIT.foe:UNIT.hero);
 const CHEST=40; // sprite pixels from the feet up to where shots fly
 const FOOT_POS=.3;
@@ -200,7 +208,7 @@ function setGrid(corners){
     return {top,bot,yc:(top+bot)/2,l,w,s:w/BW};
   });
 }
-setGrid(GRID_W2);
+setGrid(GRID_W1);
 function ux(r,u){
   const c=Math.max(0,Math.min(COLS-1,Math.floor(u))),a=MID(r,c),b=MID(r,c+1);
   return lerp(a[0],b[0],u-c);
@@ -216,90 +224,6 @@ const FOOT=(r,x)=>{
   const L=lane(r,x);return (L.top+L.bot)/2+(L.bot-L.top)*FOOT_POS;
 };
 
-/* ---------------- painted scenes (drawn at 640×360, shown at 2×) ---------------- */
-function scene(w){
-  const c=document.createElement('canvas');c.width=640;c.height=360;const x=c.getContext('2d');
-  let sd=w*977+13;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
-  const R=(a,b,ww,hh,col)=>{x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b),Math.round(ww),Math.round(hh))};
-  const disc=(cx,cy,r,col)=>{x.fillStyle=col;for(let yy=-r;yy<=r;yy++){const hw=Math.round(Math.sqrt(r*r-yy*yy));x.fillRect(Math.round(cx-hw),Math.round(cy+yy),hw*2+1,1)}};
-  const odisc=(cx,cy,r,col)=>{disc(cx,cy,r+1,'#1a1430');disc(cx,cy,r,col)};
-  const poly=(pts,col)=>{x.fillStyle=col;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fill()};
-  const gt=GT/2,gb=GB/2,lt=LT/2,rt=RT/2,lb=LB/2,rb=RB/2;
-  const lx=y=>lt+(lb-lt)*(y-gt)/(gb-gt),rx=y=>rt+(rb-rt)*(y-gt)/(gb-gt);
-  const cloud=(cx,cy,s,a,b)=>{R(cx,cy,24*s,6*s,b);R(cx+4*s,cy-5*s,14*s,6*s,a);R(cx-6*s,cy+2*s,36*s,5*s,a);R(cx+10*s,cy-8*s,8*s,4*s,a);R(cx-6*s,cy+6*s,36*s,2*s,b)};
-  const tree=(tx,ty,s,can,hi)=>{R(tx-1,ty,3,18*s,'#1a1430');R(tx,ty,1,18*s,'#6b3a22');odisc(tx,ty-4*s,9*s,can);disc(tx-3*s,ty-7*s,4*s,hi)};
-  const mesa=(mx,my,ww,hh,rock,dark,cap,capd)=>{R(mx-1,my-1,ww+2,hh+2,'#1a1430');R(mx,my,ww,hh,rock);R(mx+ww*.65,my,ww*.35,hh,dark);for(let i=8;i<hh;i+=9)R(mx+2,my+i,ww*.5,1,dark);R(mx-3,my-4,ww+6,6,cap);R(mx-3,my+1,ww+6,2,capd)};
-  if(w===1){
-    ['#3d2a73','#4b3283','#5c3c93','#7048a0','#8653a8','#a062ad','#bb73ad','#d58aa8','#e9a4a2'].forEach((col,i)=>R(0,i*16,640,17,col));
-    for(let i=0;i<40;i++)R(rnd()*640,rnd()*60,1,1,'#e7d6ff');
-    odisc(520,56,52,'#f08a3c');
-    for(let yy=-52;yy<=52;yy++){const hw=Math.floor(Math.sqrt(52*52-yy*yy));const band=Math.floor((yy+52+Math.sin(yy*.3)*3)/7)%3;if(band===1)R(520-hw,56+yy,hw*2+1,1,'#d9572b');if(band===2&&hw>4)R(520-hw+3,56+yy,hw*2-5,1,'#ffb35c')}
-    disc(500,36,10,'#ffc78a');
-    odisc(436,86,9,'#e84a3c');disc(433,83,3,'#ff8a7a');
-    cloud(40,40,1.2,'#ffd9a0','#f0a868');cloud(180,26,1,'#ffd9a0','#f0a868');cloud(300,60,.9,'#ffd9a0','#f0a868');cloud(600,110,.8,'#ffd9a0','#f0a868');
-    R(0,128,640,40,'#2b6fbf');
-    [[30,92,36,46],[150,74,40,62],[350,60,50,76],[470,96,34,42],[580,88,30,50]].forEach(m=>mesa(m[0],m[1],m[2],m[3],'#b4643c','#7a3a2a','#3f7be0','#2a5bb5'));
-    for(const cx of [240,262,410,428,520]){const h=14+rnd()*16;poly([[cx,138-h],[cx+5,138],[cx-5,138]],'#b98cff');R(cx-1,138-h+4,1,h-6,'#e7d6ff')}
-    R(0,136,640,224,'#3a8ad8');for(let i=0;i<500;i++)R(rnd()*640,136+rnd()*224,2,1,rnd()<.5?'#2f74c0':'#5aa8f0');
-    [[110,128],[205,122],[290,130],[560,124],[612,132],[16,140]].forEach(t=>tree(t[0],t[1],.9+rnd()*.4,'#3f7be0','#6aa0f5'));
-    poly([[rx(gt)-4,gt-4],[640,gt-8],[640,gb+6],[rx(gb)-6,gb+6]],'#e09a52');
-    for(let i=0;i<180;i++){const yy=gt+rnd()*(gb-gt),xx=rx(yy)+rnd()*(640-rx(yy));R(xx,yy,2,1,'#b8703a')}
-    for(let i=0;i<8;i++){const yy=gt+10+rnd()*(gb-gt-10),xx=rx(yy)+8+rnd()*(640-rx(yy)-14);R(xx-1,yy-1,8,6,'#1a1430');R(xx,yy,6,4,'#8a8094');R(xx,yy,3,1,'#b8b0c4')}
-    // landed rocket base (left)
-    R(18,80,64,150,'#1a1430');R(22,84,56,142,'#d7dde6');R(58,84,20,142,'#9aa3b2');poly([[22,84],[50,48],[78,84]],'#1a1430');poly([[26,84],[50,54],[74,84]],'#e84a3c');
-    R(4,180,20,48,'#1a1430');R(6,184,16,42,'#e84a3c');R(76,180,20,48,'#1a1430');R(78,184,16,42,'#e84a3c');
-    odisc(50,112,11,'#2a3a5a');disc(50,112,8,'#5fd0ff');disc(47,109,3,'#c9f2ff');
-    R(36,184,28,42,'#1a1430');R(39,187,22,39,'#4b5663');R(40,226,40,3,'#1a1430');poly([[40,226],[64,226],[92,250],[68,250]],'#b8bfca');
-    for(let i=0;i<4;i++)R(28,150+i*8,44,1,'#b8bfca');
-    // tiles
-    for(let r=0;r<ROWS;r++)for(let k=0;k<COLS;k++){
-      const y0=gt+r*(gb-gt)/ROWS,y1=y0+(gb-gt)/ROWS,w0=(rx(y0)-lx(y0))/COLS,w1=(rx(y1)-lx(y1))/COLS;
-      const p=[[lx(y0)+k*w0,y0],[lx(y0)+(k+1)*w0,y0],[lx(y1)+(k+1)*w1,y1],[lx(y1)+k*w1,y1]];
-      poly(p,'#1d3a5a');const ins=[[p[0][0]+1.5,p[0][1]+1.5],[p[1][0]-1.5,p[1][1]+1.5],[p[2][0]-1.5,p[2][1]-1.5],[p[3][0]+1.5,p[3][1]-1.5]];
-      poly(ins,(r+k)%2?'#2f9fbc':'#35a9c4');
-      for(let i=0;i<10;i++){const t=rnd(),v=rnd(),yy=y0+3+v*(y1-y0-6),xx=lx(yy)+(k+.1+t*.8)*(rx(yy)-lx(yy))/COLS;R(xx,yy,2,1,rnd()<.5?'#2884a6':'#62cde0');if(rnd()<.3)R(xx,yy-2,1,2,'#62cde0')}
-      if(rnd()<.32){const yy=y0+5+rnd()*(y1-y0-12),xx=lx(yy)+(k+.2+rnd()*.5)*(rx(yy)-lx(yy))/COLS;R(xx,yy,12,4,'#e8a04e');R(xx+3,yy-2,7,2,'#e8a04e');R(xx-3,yy+2,5,2,'#e8a04e');R(xx+8,yy+4,6,2,'#e8a04e')}
-    }
-    poly([[lx(gb)-2,gb],[rx(gb)+2,gb],[rx(gb)+8,gb+8],[lx(gb)-8,gb+8]],'#1d3a5a');
-    // foreground cliffs
-    R(0,gb+8,640,60,'#1d1630');
-    poly([[0,282],[70,286],[96,310],[110,360],[0,360]],'#1a1430');poly([[0,286],[66,290],[90,312],[104,360],[0,360]],'#8a4a2a');R(0,286,68,6,'#3f7be0');R(0,291,66,2,'#2a5bb5');
-    poly([[640,280],[574,288],[548,312],[536,360],[640,360]],'#1a1430');poly([[640,284],[578,292],[552,314],[540,360],[640,360]],'#8a4a2a');R(578,288,62,6,'#3f7be0');R(578,293,62,2,'#2a5bb5');
-    for(let i=0;i<10;i++){R(10+rnd()*80,300+rnd()*50,6,1,'#6b3a22');R(560+rnd()*70,300+rnd()*50,6,1,'#6b3a22')}
-    const shroom=(mx,my)=>{R(mx-1,my,5,8,'#1a1430');R(mx,my,3,8,'#f3e6c4');R(mx-7,my-7,17,8,'#1a1430');R(mx-6,my-6,15,6,'#e8453c');R(mx-3,my-5,2,2,'#fff');R(mx+3,my-3,2,2,'#fff')};
-    shroom(92,276);shroom(566,278);shroom(578,284);
-  }else{
-    ['#5fb6f0','#6cc0f4','#7ccbf6','#8fd5f8','#a6dffa','#bfe8fb','#d6f1fc'].forEach((col,i)=>R(0,i*18,640,19,col));
-    odisc(520,50,24,'#ffe27a');disc(514,44,9,'#fff3b8');
-    cloud(60,36,1.2,'#ffffff','#cfe3f0');cloud(250,22,1,'#ffffff','#cfe3f0');cloud(380,64,.9,'#ffffff','#cfe3f0');
-    R(0,110,640,30,'#2f7fc0');for(let i=0;i<60;i++)R(rnd()*640,112+rnd()*26,8,1,'#5aa8e0');
-    const ship=(sx,sy,s)=>{R(sx-1,sy-1,30*s+2,8*s+2,'#1a1430');R(sx,sy,30*s,8*s,'#5e3a20');R(sx+13*s,sy-26*s,2*s,26*s,'#3b2a1f');R(sx+4*s,sy-24*s,20*s,16*s,'#1a1430');R(sx+5*s,sy-23*s,18*s,14*s,'#f4f1ea');R(sx+11*s,sy-19*s,6*s,4*s,'#1a1430')};
-    ship(150,118,1);ship(420,122,.8);ship(300,114,.6);
-    R(0,136,640,224,'#7d5030');for(let y=136;y<360;y+=8)R(0,y,640,1,'#5e3a20');
-    R(0,0,0,0,'#000');
-    R(0,70,90,170,'#1a1430');R(2,72,86,166,'#7b808c');for(let y=74;y<238;y+=10)for(let i=(y/10)%2?2:12;i<86;i+=20){R(i,y,1,10,'#5a5f6a');R(i,y,20,1,'#5a5f6a')}
-    R(20,40,40,34,'#1a1430');R(22,42,36,30,'#7b808c');for(let i=22;i<58;i+=8)R(i,36,5,6,'#7b808c');R(38,8,2,32,'#3b2a1f');R(40,10,18,10,'#e8453c');
-    R(30,180,30,58,'#1a1430');R(33,183,24,55,'#3b2a1f');
-    poly([[rx(gt)-4,gt-4],[640,gt-8],[640,gb+6],[rx(gb)-6,gb+6]],'#1f5f8b');for(let i=0;i<90;i++){const yy=gt+rnd()*(gb-gt),xx=rx(yy)+rnd()*(640-rx(yy));R(xx,yy,8,1,'#5aa8e0')}
-    for(let r=0;r<ROWS;r++)for(let k=0;k<COLS;k++){
-      const q=[CORNERS[r][k],CORNERS[r][k+1],CORNERS[r+1][k+1],CORNERS[r+1][k]].map(p=>[p[0]/2,p[1]/2]);
-      poly(q,'#3b2414');
-      poly([
-        [q[0][0]+1.5,q[0][1]+1.5],
-        [q[1][0]-1.5,q[1][1]+1.5],
-        [q[2][0]-1.5,q[2][1]-1.5],
-        [q[3][0]+1.5,q[3][1]-1.5]
-      ],(r+k)%2?'#a06a3e':'#94603a');
-      for(let j=1;j<4;j++){
-        const t=j/4,lx_=lerp(q[0][0],q[3][0],t),ly=lerp(q[0][1],q[3][1],t);
-        const rx_=lerp(q[1][0],q[2][0],t),ry=lerp(q[1][1],q[2][1],t);
-        R(lx_+2,(ly+ry)/2,rx_-lx_-4,1,'#6b4226');
-      }
-    }
-    R(0,gb+8,640,60,'#1f5f8b');for(let i=0;i<60;i++)R(rnd()*640,gb+10+rnd()*50,10,1,'#3f8fc2');
-  }
-  return c;
-}
 /* Lane guards (this game's lawnmowers), per world. The owner's sprite is drawn scaled down, never edited.
    crop = the visible part of the image [x, y, w, h]; px = image pixels per art pixel, so the guard is drawn
    at its true pixel-art size (about 72 x 63 game pixels). go = optional "engines on" sprite file. */
@@ -319,7 +243,7 @@ function drawCash(x,y,w){
 }
 const ALIEN_BOARD_DATA='assets/world1-board.png';
 const ALIEN_BOARD=new Image();ALIEN_BOARD.src=ALIEN_BOARD_DATA;
-const BG={1:ALIEN_BOARD,2:scene(2)},BGURL={1:ALIEN_BOARD_DATA,2:BG[2].toDataURL()};
+const BG={1:ALIEN_BOARD},BGURL={1:ALIEN_BOARD_DATA};   // a world with no board art yet has none here
 
 /* ---------------- views ---------------- */
 let view='menu';
@@ -452,7 +376,8 @@ const MAPS={
 const NODE_ART={locked:[24,416,326,272],open:[378,416,318,272],cleared:[722,416,320,272],boss:[1072,334,432,376]};
 const STAR_RULE=['Clear the level','No lane guard used','No hero lost'];
 let mapW=1,mapSel=null;   // the world shown and the node picked
-const worldOpen=w=>w===1||LG.prog[w-1]>=LAST(w-1);
+const worldOpen=w=>!WORLDS[w-1].soon&&(w===1||LG.prog[w-1]>=LAST(w-1));
+const worldReached=w=>w===1||LG.prog[w-1]>=LAST(w-1);   // the world before it is cleared
 const levelOpen=(w,L)=>worldOpen(w)&&(L===1||LG.prog[w]>=L-1);
 const starsOf=(w,L)=>LG.stars[w+'-'+L]||0;
 const starText=n=>`<span class="star-on">${'★'.repeat(n)}</span><span class="star-off">${'★'.repeat(3-n)}</span>`;   // the pixel font draws ☆ like ★, so empty stars are dim ★
@@ -479,12 +404,12 @@ function renderPlay(){
     mapSel={w:mapW,L:next.L};
   }
   const cards=WORLDS.map(V=>{
-    const open=worldOpen(V.id),cleared=LG.prog[V.id]>=LAST(V.id);
+    const open=worldOpen(V.id),cleared=V.levels.length>0&&LG.prog[V.id]>=LAST(V.id),pic=BGURL[V.id];
     const st=V.levels.reduce((a,_,i)=>a+starsOf(V.id,i+1),0);
     return `<button class="lg-world ${V.id===mapW?'on':''}" data-world="${V.id}" ${open?'':'disabled'} aria-pressed="${V.id===mapW}">
-      <span class="lg-pic" style="background-image:url(${BGURL[V.id]})">${cleared?'<span class="lg-stamp">CLEAR</span>':''}${open?'':'<span class="lg-lock">🔒</span>'}</span>
+      <span class="lg-pic ${pic?'':'none'}" style="${pic?`background-image:url(${pic})`:''}">${cleared?'<span class="lg-stamp">CLEAR</span>':''}${open?'':'<span class="lg-lock">🔒</span>'}</span>
       <span class="lg-wname">${V.id}. ${V.n}</span>
-      <span class="lg-wsub">${open?`★ ${st} / ${V.levels.length*3}`:'Clear '+(V.id-1)+'-'+LAST(V.id-1)+' to unlock'}</span></button>`}).join('');
+      <span class="lg-wsub">${open?`★ ${st} / ${V.levels.length*3}`:V.soon&&worldReached(V.id)?'Coming soon':'Clear '+(V.id-1)+'-'+LAST(V.id-1)+' to unlock'}</span></button>`}).join('');
   const nodeHTML=nodes.map(nd=>{
     const s=nodeState(mapW,nd),boss=nd.lev&&nd.lev.boss,art=NODE_ART[boss?'boss':s==='soon'?'locked':s];
     const sel=!nd.soon&&mapSel.L===nd.L,label=nd.soon?'Coming soon':`Level ${mapW}-${nd.L}${boss?' (boss)':''}, ${s}`;
@@ -510,7 +435,7 @@ function renderPreview(){
   const gems=done?100:300+(lev.boss?500:0);
   $('#lgSide').innerHTML=`
     <h3>${w}-${L}${lev.boss?' Boss':''}</h3>
-    <div class="lg-sub">${lev.boss?FOES[W.boss].n:'Level '+L} · ${lev.waves} waves</div>
+    <div class="lg-sub">${lev.boss?FOES[W.boss].n:'Level '+L} · ${lev.waves.length} waves</div>
     <div class="lg-h">Villains</div>
     <div class="lg-foes">${foes.map(f=>`<img src="${FSPR[f].toDataURL()}" alt="${FOES[f].n}" title="${FOES[f].n}" class="${FOES[f].tier}">`).join('')}</div>
     <div class="lg-h">Stars <span class="lg-st">${starText(st)}</span></div>
@@ -565,7 +490,7 @@ $('#team').addEventListener('click',e=>{
 });
 
 function renderSummon(){
-  $('#banners').innerHTML=WORLDS.map(W=>{
+  $('#banners').innerHTML=WORLDS.filter(W=>BANNERS[W.id]).map(W=>{
     const open=W.id===1||LG.prog[W.id-1]>=LAST(W.id-1),B=BANNERS[W.id],feat=[...B.E,...B.M];
     return `<div class="banner ${W.id===2?'w2':''}"><h2 style="font-size:28px">${W.n} banner</h2>
       <div class="feat">${feat.map(id=>`<img src="${IMG[id]}" alt="${HEROES[id].n}" class="${HEROES[id].rar==='M'?'big':''}">`).join('')}</div>
@@ -621,14 +546,14 @@ function stats(id,lvl){
   return{hp:Math.round(d.hp*st*lv*(tr.hp||1)),dmg:(d.dmg||0)*st*lv*(tr.dmg||1),rate:(d.rate||1)/(tr.spd||1),make:Math.round((d.make||0)*(tr.coin||1)*lv),crit:tr.crit||0,pierce:tr.pierce||0};
 }
 function makeWaves(w,L){
-  const W=WORLDS[w-1],lv=LEVEL(w,L),n=lv.waves,out=[];
-  for(let i=0;i<n;i++){
-    const fin=i===n-1,cnt=Math.round((3+i*2+L)*(fin?1.5:1)+W.crowd),list=[];
-    for(let k=0;k<cnt;k++){const r=Math.random()*(1+i*.4+L*.3);list.push(r<1?W.foes[0]:r<1.9?W.foes[1]:W.foes[2])}
+  const W=WORLDS[w-1],lv=LEVEL(w,L);
+  return lv.waves.map((wave,i)=>{
+    const fin=i===lv.waves.length-1,left={...wave},list=[];
+    // deal the villains out evenly: one of each kind in turn while any are left
+    while(Object.values(left).some(n=>n>0))for(const id in left)if(left[id]>0){list.push(id);left[id]--}
     if(fin&&lv.boss)list.push(W.boss);
-    out.push({list,fin});
-  }
-  return out;
+    return {list,fin};
+  });
 }
 function startLevel(w,L){
   setGrid(WORLD_GRID[w]);UNIT=UNIT_SCALES[w];
@@ -1695,7 +1620,7 @@ function end(win) {
     LG.prog[w]=L;
 
     if(L===LAST(w)&&WORLDS[w])
-      extra='World '+(w+1)+' and its summon banner are unlocked!';
+      extra=WORLDS[w].soon?WORLDS[w].n+' is coming soon!':'World '+(w+1)+' and its summon banner are unlocked!';
 
     const u=LEVEL(w,L).unlock;
     if(u&&!LG.own[u]) {
@@ -1709,7 +1634,7 @@ function end(win) {
   const stars=win?1+(B.bells.every(b=>b)?1:0)+(B.lost?0:1):0,key=w+'-'+L,best=win&&stars>(LG.stars[key]||0);
   if(best)LG.stars[key]=stars;
   if(win&&first&&L<LAST(w))mapSel={w,L:L+1};
-  if(win&&first&&L===LAST(w)&&WORLDS[w]){mapW=w+1;mapSel=null}
+  if(win&&first&&L===LAST(w)&&WORLDS[w]&&!WORLDS[w].soon){mapW=w+1;mapSel=null}
 
   save.gems+=gems;
   save.tok+=tok;

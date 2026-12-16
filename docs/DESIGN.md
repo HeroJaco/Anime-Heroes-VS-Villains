@@ -57,12 +57,13 @@ This file is the full vision. It is not a to-do list: see [ROADMAP.md](ROADMAP.m
 **World order (draft):**
 
 1. Dragon Ball (Alien Planet)
-2. Black Clover
-3. Jujutsu Kaisen
-4. Demon Slayer
-5. Attack on Titan
-6. One Punch Man
-7. More to come
+2. One Piece (Marineford)
+3. Black Clover
+4. Jujutsu Kaisen
+5. Demon Slayer
+6. Attack on Titan
+7. One Punch Man
+8. More to come
 
 ---
 
@@ -196,4 +197,3 @@ Some villains are **weak to certain elements.**
 | Do Legacy-unlocked heroes also unlock on the Roblox side? | Before the summon rework (roadmap step 3.1) |
 | How many elements to start with? | Before the status-effect system (roadmap step 2.5) |
 | Does the game stay in the browser, move to Roblox later, or both? | Before anything online: leaderboards, co-op, PvP (Phase 4) |
-| What happens to the current World 2, *Harbor Fortress* (pirates)? Keep it as a future One Piece world, or retire it? | When World 1 Legacy replaces the current world list (roadmap step 2.3) |

@@ -239,6 +239,7 @@ body:has(#v-play.on){overflow:hidden}
 .lg-pic{position:relative;display:block;aspect-ratio:16/9;background-size:cover;background-position:center;border-radius:.3cqw;image-rendering:pixelated}
 .lg-world:disabled .lg-lock{background:rgba(10,5,20,.62)}   /* a dark layer over the picture, never a filter on the art */
 .lg-stamp{position:absolute;right:.4cqw;bottom:.4cqw;transform:rotate(-10deg);font:700 1.1cqw Silkscreen,monospace;color:#ff5a4a;border:.2cqw solid #ff5a4a;padding:0 .3cqw;background:rgba(0,0,0,.45)}
+.lg-pic.none{background:#160d24}
 .lg-lock{position:absolute;inset:0;display:grid;place-items:center;font-size:2.4cqw}
 .lg-wname{font:700 1.3cqw "Pixelify Sans",system-ui,sans-serif}
 .lg-wsub{font:1cqw Silkscreen,monospace;color:#ffd76a}
