@@ -60,6 +60,8 @@ function sprite(look,k,flip){
             attack = how the hero fights in code (coin, shoot, beam, brawl, lob, oneshot, wall)
             os = a one-shot hero's move (step 2.12): blast (3x3 after a charge) or counter (waits, then one-shots the first villain close by)
             art = a stand-in hero borrows this hero's sprite, unchanged, until its own art arrives
+            img = the owner's sprite for this hero, from js/sprites-w1.js (built from assets/heroes by tools/build_sprites.py)
+            story = a Legacy-only hero: unlocked by clearing a level, never summoned
             move, tag = the special move's name and tag on its banner (step 2.7)
    Villains: tier = grunt, heavy or boss; weak = the element that hits it for WEAK x damage (step 2.6)
    Worlds:  foes (grunt, mid, heavy), boss, hpm (world health boost), soon = shown but not playable yet,
@@ -70,8 +72,10 @@ function sprite(look,k,flip){
             and traits belong to the summon side (save.own / save.load) and never enter Legacy. */
 const HEROES={
   penny:{n:'Coin Support',t:'Resource Specialist',w:1,rar:'R',cost:80,cd:7,hp:420,role:'money',element:null,attack:'coin',make:25,every:9,d:'Generates yen: +25 every 9s',look:{hair:'#168bd0',style:'bob',outfit:'#f4f7ff',accent:'#e8453c',pants:'#168bd0',item:'coin'}},
-  ren:{n:'Brawler',t:'Martial Striker',w:1,rar:'R',cost:80,cd:7,hp:900,role:'shooter',element:null,attack:'brawl',dmg:48,rate:1.0,range:2.4,d:'Rushes nearby foes with powerful punches',look:{hair:'#17121a',style:'spiky',outfit:'#c92d32',accent:'#f2c23b',pants:'#315fb0',item:'fists'}},
-  tetsu:{n:'Arcane Striker',t:'Energy Specialist',w:1,rar:'R',cost:100,cd:15,hp:650,role:'area',element:null,attack:'beam',dmg:65,rate:3,ult:25,move:'Arcane Field',tag:'AOE',d:'Fires a lane-wide energy attack and periodic area burst',look:{hair:'#f4f1ff',style:'spiky',outfit:'#20172c',accent:'#7650a8',pants:'#20172c',item:'staff'}},
+  ren:{n:'Krillin',t:'Turtle School Fighter',img:'heroes/krillin',w:1,rar:'R',cost:80,cd:7,hp:900,role:'shooter',element:null,attack:'brawl',dmg:48,rate:1.0,range:2.4,d:'Rushes nearby villains with fast martial-arts punches',look:{hair:'#17121a',style:'spiky',outfit:'#c92d32',accent:'#f2c23b',pants:'#315fb0',item:'fists'}},
+  tetsu:{n:'Goku',t:'Saiyan Hero',img:'heroes/goku',w:1,rar:'R',cost:100,cd:15,hp:650,role:'area',element:null,attack:'beam',dmg:65,rate:3,ult:25,move:'Spirit Bomb',tag:'AOE',d:'Kamehameha hits the whole lane; a Spirit Bomb every 25s hits every villain',look:{hair:'#f4f1ff',style:'spiky',outfit:'#20172c',accent:'#7650a8',pants:'#20172c',item:'staff'}},
+  vegeta:{n:'Vegeta',t:'Saiyan Prince',w:1,rar:'R',cost:100,cd:7,hp:300,role:'shooter',element:null,attack:'shoot',dmg:20,rate:1.4,pc:'#8fd8ff',img:'heroes/vegeta',story:1,d:'Rapid ki blasts down his lane'},
+  gohan:{n:'Gohan',t:'Super Saiyan 2',w:1,rar:'E',cost:200,cd:7,hp:300,role:'shooter',element:'lightning',attack:'shoot',dmg:24,rate:1.4,pc:'#ffe066',img:'heroes/gohan-ss2',story:1,d:'Lightning ki shots that jump to nearby villains and can stun'},
   yuki:{n:'Yuki',t:'Frost Maiden',w:1,rar:'E',cost:175,cd:7,hp:300,role:'slow',element:'ice',attack:'shoot',dmg:16,rate:1.4,pc:'#bfe9ff',slow:1,d:'Frost charms that slow foes by half',look:{hair:'#bfe9ff',style:'long',outfit:'#f4f7ff',accent:'#5fa8e8',pants:'#dfe9f8',item:'fan'}},
   bakuha:{n:'Bakuha',t:'Blast Bomber',w:1,rar:'E',cost:150,cd:30,hp:9999,role:'oneshot',element:'fire',attack:'oneshot',os:'blast',dmg:900,d:'One-use blast hitting a 3×3 area',look:{hair:'#ff5a2a',style:'spiky',outfit:'#3d2b2b',accent:'#ffd54a',pants:'#2a1f1f',item:'bomb'}},
   jin:{n:'Jin',t:'Counter Monk',w:1,rar:'E',cost:75,cd:25,hp:9999,role:'oneshot',element:null,attack:'oneshot',os:'counter',dmg:3000,art:'ren',d:'Waits in a counter stance, then one-shots the first villain that comes close',look:{}},
@@ -83,13 +87,13 @@ const HEROES={
   ruffo:{n:'Ruffo',t:'Storm Brawler',w:2,rar:'M',cost:225,cd:10,hp:1100,role:'shooter',element:'lightning',attack:'brawl',dmg:70,rate:.8,range:2.6,d:'Close-range storm punches, tanky',look:{hair:'#2fd0b0',style:'bandana',band:'#ff8a1c',outfit:'#7a4e2c',accent:'#ff8a1c',pants:'#3b2a1f',item:'fists',gaunt:'#c7d0db'}},
 };
 const FOES={
-  blob:{n:'Goo Blob',hp:110,spd:26,dmg:20,tier:'grunt',weak:'fire',look:{skin:'#9be86b',style:'none',eye:'#1b1426',outfit:'#6bc24f',noLegs:1}},
-  crawler:{n:'Star Raider',hp:300,spd:15,dmg:40,tier:'grunt',weak:'ice',look:{skin:'#b48cff',style:'none',face:'four',eye:'#ffd54a',horns:1,hornC:'#e7d6ff',outfit:'#4b2f8a',accent:'#7dff9a',pants:'#2a1f4a',item:'ray'}},
-  hulk:{n:'Crag Hulk',hp:850,spd:10,dmg:50,tier:'heavy',weak:'curse',look:{skin:'#5fa38f',style:'none',eye:'#ff4f6d',outfit:'#7b8794',accent:'#ffd54a',pants:'#4b5663',item:'club'}},
+  blob:{n:'Frieza Soldier',img:'villains/frieza-soldier',hp:110,spd:26,dmg:20,tier:'grunt',weak:'fire',look:{skin:'#9be86b',style:'none',eye:'#1b1426',outfit:'#6bc24f',noLegs:1}},
+  crawler:{n:'Appule',img:'villains/appule',hp:300,spd:15,dmg:40,tier:'grunt',weak:'ice',look:{skin:'#b48cff',style:'none',face:'four',eye:'#ffd54a',horns:1,hornC:'#e7d6ff',outfit:'#4b2f8a',accent:'#7dff9a',pants:'#2a1f4a',item:'ray'}},
+  hulk:{n:'Nappa',img:'villains/nappa',hp:850,spd:10,dmg:50,tier:'heavy',weak:'curse',look:{skin:'#5fa38f',style:'none',eye:'#ff4f6d',outfit:'#7b8794',accent:'#ffd54a',pants:'#4b5663',item:'club'}},
   // Step 2.10 types. Stand-ins until the owner's art arrives: `art` names the villain whose sprite they borrow,
   // unchanged. armor = extra health that soaks every hit first, then breaks off. shield = held in front: soaks
   // straight hits (shots, beams, punches) but not lobs, bombs, burns, lightning jumps or special moves.
-  trooper:{n:'Visor Trooper',art:'crawler',hp:300,armor:370,spd:15,dmg:40,tier:'grunt',kind:'Armor',weak:'lightning'},
+  trooper:{n:'Cui',img:'villains/cui',hp:300,armor:370,spd:15,dmg:40,tier:'grunt',kind:'Armor',weak:'lightning'},
   elite:{n:'Elite Trooper',art:'crawler',hp:300,armor:1100,spd:15,dmg:40,tier:'grunt',kind:'Heavy armor',weak:'lightning'},
   scout:{n:'Speed Scout',art:'blob',hp:190,spd:44,dmg:20,tier:'grunt',kind:'Fast',weak:'ice'},
   shield:{n:'Shield Trooper',art:'crawler',hp:300,shield:800,spd:13,dmg:40,tier:'grunt',kind:'Shield',weak:'fire'},
@@ -116,9 +120,9 @@ const FOES={
 const WORLDS=[
   {id:1,n:'Alien Planet',sub:'A strange world under a striped giant. Raiders pour out of the canyon.',foes:['blob','crawler','hulk'],boss:'zorvax',hpm:1,
     levels:[
-      {hp:1,unlock:'yuki',waves:[
+      {hp:1,unlock:'vegeta',waves:[
         {blob:3,crawler:1},{blob:4,crawler:2},{blob:4,crawler:3,hulk:1},{blob:6,crawler:5,hulk:4}]},
-      {hp:1.15,unlock:'bakuha',waves:[
+      {hp:1.15,unlock:'gohan',waves:[
         {blob:3,crawler:2},{blob:4,crawler:3},{blob:4,crawler:3,hulk:2},{blob:4,crawler:4,hulk:3},{blob:6,crawler:6,hulk:8}]},
       {hp:1.3,unlock:'akane',waves:[
         {blob:3,crawler:3},{blob:4,crawler:3,hulk:1},{blob:4,crawler:2,trooper:1,hulk:3},{blob:4,crawler:3,trooper:1,hulk:4},{blob:4,crawler:3,trooper:1,hulk:6},{blob:6,crawler:4,trooper:2,hulk:12}]},
@@ -152,7 +156,7 @@ const ODDS={R:70,E:25,M:5},PITY=40,RCOL={R:'#5fa8e8',E:'#b36bff',M:'#ffc93c'},RN
 
 /* ---------------- art cache ---------------- */
 const SPR={},IMG={},FSPR={};
-for(const id in HEROES)if(!HEROES[id].art){SPR[id]=sprite(HEROES[id].look,4);IMG[id]=sprite(HEROES[id].look,6).toDataURL()}
+for(const id in HEROES)if(!HEROES[id].art&&!HEROES[id].img){SPR[id]=sprite(HEROES[id].look,4);IMG[id]=sprite(HEROES[id].look,6).toDataURL()}
 // Custom uploaded pixel-art PNGs replace the procedural starter portraits.
 for(const id in CUSTOM_HERO_PNG){
   const data='data:image/png;base64,'+CUSTOM_HERO_PNG[id];IMG[id]=data;
@@ -160,7 +164,16 @@ for(const id in CUSTOM_HERO_PNG){
   const img=new Image();img.onload=()=>{const g=canvas.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,96,110);g.drawImage(img,0,0,96,110)};img.src=data;
 }
 for(const id in HEROES)if(HEROES[id].art){SPR[id]=SPR[HEROES[id].art];IMG[id]=IMG[HEROES[id].art]}   // stand-ins share the art, untouched
-for(const id in FOES)if(!FOES[id].art)FSPR[id]=sprite(FOES[id].look,FOES[id].boss?7:4,true);
+// The owner's sprites (js/sprites-w1.js): drawn unchanged, feet on the bottom edge of a 120 x 112 box.
+// Stand-ins above keep the art they borrowed (Jin keeps the old Ren sprite).
+function pngSprite(b64){
+  const c=document.createElement('canvas');c.width=120;c.height=112;
+  const img=new Image();img.onload=()=>{const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(img,Math.round((c.width-img.width)/2),c.height-img.height)};img.src='data:image/png;base64,'+b64;
+  return c;
+}
+for(const id in HEROES){const p=HEROES[id].img&&SPRITE_PNG[HEROES[id].img];if(p){SPR[id]=pngSprite(p);IMG[id]='data:image/png;base64,'+p}}
+for(const id in FOES){const p=FOES[id].img&&SPRITE_PNG[FOES[id].img];if(p)FSPR[id]=pngSprite(p)}
+for(const id in FOES)if(!FOES[id].art&&!FSPR[id])FSPR[id]=sprite(FOES[id].look,FOES[id].boss?7:4,true);
 for(const id in FOES)if(FOES[id].art)FSPR[id]=FSPR[FOES[id].art];   // stand-ins share the art, untouched
 
 /* ---------------- save ---------------- */
@@ -528,7 +541,7 @@ function unlockAt(id){
 function heroCard(id,extra='',side='summon'){
   const d=HEROES[id],legacy=side==='legacy',o=legacy?(LG.own[id]?{s:1}:null):save.own[id],tr=!legacy&&o&&o.tr?TRAITS[o.tr]:null,at=legacy&&unlockAt(id);
   const info=o?(legacy?`<span class="small">Base stats (Legacy)</span>`:`<span class="small">${'★'.repeat(o.s)}${'☆'.repeat(5-o.s)} · ${tr?tr.n:'No trait'}</span>`)+`<span class="small">${d.d}</span>`
-    :legacy?`<span class="small">${at?'Unlock: clear level '+at:'Not in Legacy yet'}</span>`:'<span class="small">Not owned — summon on World '+d.w+'</span>';
+    :legacy?`<span class="small">${at?'Unlock: clear level '+at:'Not in Legacy yet'}</span>`:d.story?`<span class="small">Legacy only: clear level ${at||unlockAt(id)} in story mode</span>`:'<span class="small">Not owned — summon on World '+d.w+'</span>';
   return `<button class="card ${d.rar} ${o?'':'locked'} ${extra}" data-id="${id}"><span class="rframe crop rf ${d.rar}"><img src="${IMG[id]}" alt=""><span class="rname">${d.n}</span></span><span class="small">${d.t}</span>
   <span><span class="tag ${d.rar}">${RN[d.rar]}</span> <span class="tag">● ${d.cost}</span> <span class="tag">W${d.w}</span></span>
   ${info}</button>`;
