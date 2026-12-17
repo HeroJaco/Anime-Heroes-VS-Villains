@@ -79,11 +79,10 @@ const HEROES={
   yuki:{n:'Yuki',t:'Frost Maiden',w:1,rar:'E',cost:175,cd:7,hp:300,role:'slow',element:'ice',attack:'shoot',dmg:16,rate:1.4,pc:'#bfe9ff',slow:1,d:'Frost charms that slow foes by half',look:{hair:'#bfe9ff',style:'long',outfit:'#f4f7ff',accent:'#5fa8e8',pants:'#dfe9f8',item:'fan'}},
   piccolo:{n:'Piccolo',t:'Namekian Warrior',w:1,rar:'E',cost:250,cd:8,hp:300,role:'lobber',element:null,attack:'lob',dmg:50,rate:2.6,img:'heroes/piccolo',story:1,d:'Hellzone Grenade: ki blasts arc over shields and splash nearby lanes'},
   chiaotzu:{n:'Chiaotzu',t:'Crane School Psychic',w:1,rar:'E',cost:150,cd:30,hp:9999,role:'oneshot',element:null,attack:'oneshot',os:'blast',dmg:900,img:'heroes/chiaotzu',story:1,d:'Self-destruct: one-use blast hitting a 3×3 area'},
-  // Tien and Android 16 borrow Yuki's and Gus's sprites (art:) until the owner's tien.png and android-16.png are
-  // built in; then img takes over by itself. World 1 only uses mechanics that match the show: no element for
+  // World 1 only uses mechanics that match the show: no element for
   // Tien (no ice powers), Android 16 (not wind) or Chiaotzu (a plain explosion, no burn); Gohan keeps SS2 lightning.
-  tien:{n:'Tien',t:'Triclops Fighter',w:1,rar:'E',cost:175,cd:7,hp:300,role:'shooter',element:null,attack:'shoot',dmg:45,rate:3,pc:'#ffe9a8',art:'yuki',img:'heroes/tien',story:1,d:'Tri-Beam: a slow, heavy blast down his lane'},
-  a16:{n:'Android 16',t:'Gentle Giant',w:1,rar:'R',cost:125,cd:20,hp:3400,role:'wall',element:null,attack:'wall',art:'gus',img:'heroes/android-16',story:1,d:'The toughest wall: villains have to chew through him'},
+  tien:{n:'Tien',t:'Triclops Fighter',w:1,rar:'E',cost:175,cd:7,hp:300,role:'shooter',element:null,attack:'shoot',dmg:45,rate:3,pc:'#ffe9a8',img:'heroes/tien',story:1,d:'Tri-Beam: a slow, heavy blast down his lane'},
+  a16:{n:'Android 16',t:'Gentle Giant',w:1,rar:'R',cost:125,cd:20,hp:3400,role:'wall',element:null,attack:'wall',img:'heroes/android-16',story:1,d:'The toughest wall: villains have to chew through him'},
   bakuha:{n:'Bakuha',t:'Blast Bomber',w:1,rar:'E',cost:150,cd:30,hp:9999,role:'oneshot',element:'fire',attack:'oneshot',os:'blast',dmg:900,d:'One-use blast hitting a 3×3 area',look:{hair:'#ff5a2a',style:'spiky',outfit:'#3d2b2b',accent:'#ffd54a',pants:'#2a1f1f',item:'bomb'}},
   jin:{n:'Jin',t:'Counter Monk',w:1,rar:'E',cost:75,cd:25,hp:9999,role:'oneshot',element:null,attack:'oneshot',os:'counter',dmg:3000,art:'ren',d:'Waits in a counter stance, then one-shots the first villain that comes close',look:{}},
   akane:{n:'Akane',t:'Crimson Mask Sorceress',w:1,rar:'M',cost:300,cd:15,hp:500,role:'area',element:'curse',attack:'beam',dmg:65,rate:3,ult:25,move:'Crimson Field',tag:'AOE',d:'Beam hits the whole lane; Domain every 25s hits every foe',look:{hair:'#d22a4a',style:'long',face:'mask',outfit:'#1d1730',accent:'#e8453c',pants:'#151024',item:'staff'}},

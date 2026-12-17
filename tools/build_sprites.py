@@ -14,7 +14,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HEIGHT = 100                       # visible height in sprite pixels
 TALLER = {'nappa': 112,            # heavies stand a little taller
           'chiaotzu': 82, 'cell-jr': 78,   # small characters stand shorter
-          'saibaman': 70}                  # crouched low
+          'saibaman': 70,                  # crouched low
+          'android-16': 112,               # the big android stands taller than the other heroes
+          'babidi': 72}                    # tiny wizard
 
 def build(path, h):
     im = Image.open(path).convert('RGBA')
