@@ -33,6 +33,10 @@ size, foot position, outline thickness and pixel size. Use a similar ready fight
 The template is NOT the body type: give the character their own build from the show, even if
 it looks different from the template (fat, slim, hunched, crouched, robed and so on).
 
+HEAD: the character's FACE AND SKULL fill the template's head shape (same size). Hair, horns,
+hats, antennae, turbans and domes go ON TOP of that head, sticking up ABOVE the template's head
+line, never squeezed inside it. It is fine if the character ends up taller because of them.
+
 STYLE: match the attached STAR MODEL: chunky crisp pixels, thick dark outline, flat shading
 with 2-3 tones, vibrant colours, no blur, no anti-aliasing, no gradients.
 Use the character's current sprite (also attached) as the reference for their look and colours.

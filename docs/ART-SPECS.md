@@ -356,6 +356,8 @@ PLACEMENT: centred left to right, soles exactly on a line 40 px above the bottom
 - Frieza is slim, Babidi is a hunched old man in a robe, a Saibaman crouches.
 - Female characters, kids and old characters keep their own shapes.
 
+**Hair goes above the head (2026-12-16, from the Vegeta test):** the face and skull fill the template's head shape; hair, horns, hats, antennae, turbans and domes stick up ABOVE it, never squeezed inside it. Otherwise a spiky-haired character ends up with a smaller face and body than a bald one of the same size.
+
 Attach the template for the character's size (table above "Size classes") **and** that size's star model, then:
 
 ```
@@ -363,7 +365,7 @@ Draw [character] at the size of the attached blank template: match its total hei
 foot line, outline thickness and pixel size, and use a similar ready stance facing right.
 The template is ONLY a size reference, not the body type: give [character] their own build from
 the show ([e.g. fat and round / slim / muscular / hunched]), even if it looks different from the
-template. Use the attached star model as the finished-style example. Fill in [hair, face, outfit,
+template. The face and skull fill the template's head; hair, horns, hats and antennae go ABOVE it. Use the attached star model as the finished-style example. Fill in [hair, face, outfit,
 colours]. Transparent background, no guide lines.
 ```
 
