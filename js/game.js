@@ -357,6 +357,25 @@ function show(v){
 // step 2.2b: no tab bar. Every screen is reached from the home menu and only leads back to it
 // (its corner close button, its Menu button, or Esc). Battles return to the world list as before.
 document.addEventListener('click',e=>{if(e.target.closest('.go-home'))show('menu')});
+/* ---------------- full screen ----------------
+   The whole page goes full screen (so pop-ups still show over the battle). A Full screen button sits in the
+   menu bar and under the battle; F toggles it anywhere. Esc leaves full screen (the browser handles that). */
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function toggleFullscreen(){
+  const d=document.documentElement;
+  if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);
+  else{const go=d.requestFullscreen||d.webkitRequestFullscreen;if(go){const p=go.call(d);if(p&&p.catch)p.catch(()=>{})}}
+}
+function fsSync(){
+  const on=!!fsEl();document.body.classList.toggle('fs',on);
+  document.querySelectorAll('.fs-btn').forEach(b=>{const n=[...b.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());if(n)n.nodeValue=on?'Exit full screen':'Full screen'});
+}
+document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
+document.addEventListener('click',e=>{if(e.target.closest('.fs-btn'))toggleFullscreen()});
+document.addEventListener('keydown',e=>{
+  if((e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)&&!$('#game-image-loader'))toggleFullscreen();
+});
+
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&view==='play'&&picking){setPicking(false);return}   // Esc leaves the team pick first
   if(e.key==='Escape'&&['play','team','summon','traits'].includes(view)&&getComputedStyle($('#modal')).display==='none')show('menu');
@@ -393,7 +412,7 @@ function buildMenu(){
       return `<button class="menu-sign${m.go?'':' soon'}" data-mode="${m.id}" style="${box(x,y,bw,bh)}" aria-label="${m.label}${m.go?'':' (coming soon)'}">${cropHTML(M.signs,m.crop,M.signsSize)}${m.go?'':'<span class="ribbon">COMING SOON</span>'}</button>`}).join('')}
     <div class="menu-bar" style="${box(M.bar.x,M.bar.y,M.bar.w,M.bar.h)}">
       <span class="menu-cur"><span id="mGems"></span><span id="mToks"></span></span>
-      <button data-go="team">Team</button><button data-go="traits">Traits</button>
+      <button data-go="team">Team</button><button data-go="traits">Traits</button><button class="fs-btn">${fsEl()?'Exit full screen':'Full screen'}</button>
     </div>`;
   // the hero image is 1024 x 1536; size it from its real size once loaded, in case the owner swaps it
   const him=st.querySelector('.menu-hero img');
@@ -423,7 +442,7 @@ const KIT={
   tabOn:{r:[762,284,356,140],cap:70},tabOff:{r:[1138,284,360,140],cap:70},
 };
 const BUTTON_SKINS=[   // which buttons get which colour; the first match wins
-  ['#mretry','green'],['#mback','blue'],['#bquit','red'],['.menu-bar button','blue'],['.to-menu','blue'],
+  ['#mretry','green'],['#mback','blue'],['#bquit','red'],['.fs-btn','blue'],['.menu-bar button','blue'],['.to-menu','blue'],
   ['.lg-play','green'],['.lg-back','blue'],['.pull button','gold'],
 ];
 const cropVars=([x,y,w,h])=>`--cx:${x};--cy:${y};--cw:${w};--ch:${h}`;
