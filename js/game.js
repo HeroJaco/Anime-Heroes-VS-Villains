@@ -79,6 +79,10 @@ const HEROES={
   yuki:{n:'Yuki',t:'Frost Maiden',w:1,rar:'E',cost:175,cd:7,hp:300,role:'slow',element:'ice',attack:'shoot',dmg:16,rate:1.4,pc:'#bfe9ff',slow:1,d:'Frost charms that slow foes by half',look:{hair:'#bfe9ff',style:'long',outfit:'#f4f7ff',accent:'#5fa8e8',pants:'#dfe9f8',item:'fan'}},
   piccolo:{n:'Piccolo',t:'Namekian Warrior',w:1,rar:'E',cost:250,cd:8,hp:300,role:'lobber',element:null,attack:'lob',dmg:50,rate:2.6,img:'heroes/piccolo',story:1,d:'Hellzone Grenade: ki blasts arc over shields and splash nearby lanes'},
   chiaotzu:{n:'Chiaotzu',t:'Crane School Psychic',w:1,rar:'E',cost:150,cd:30,hp:9999,role:'oneshot',element:'fire',attack:'oneshot',os:'blast',dmg:900,img:'heroes/chiaotzu',story:1,d:'Self-destruct: one-use blast hitting a 3×3 area'},
+  // Tien and Android 16 borrow Yuki's and Gus's sprites (art:) until the owner's tien.png and android-16.png are
+  // built in; then img takes over by itself. Stats match the hero whose job they took (Yuki: slow, Gus: wall).
+  tien:{n:'Tien',t:'Triclops Fighter',w:1,rar:'E',cost:175,cd:7,hp:300,role:'slow',element:'ice',attack:'shoot',dmg:16,rate:1.4,pc:'#bfe9ff',slow:1,art:'yuki',img:'heroes/tien',story:1,d:'Tri-Beam blasts that slow villains by half and can freeze them'},
+  a16:{n:'Android 16',t:'Gentle Giant',w:1,rar:'R',cost:125,cd:20,hp:3400,role:'wall',element:'wind',attack:'wall',art:'gus',img:'heroes/android-16',story:1,d:'Toughest wall; his Rocket Punch sometimes knocks villains back'},
   bakuha:{n:'Bakuha',t:'Blast Bomber',w:1,rar:'E',cost:150,cd:30,hp:9999,role:'oneshot',element:'fire',attack:'oneshot',os:'blast',dmg:900,d:'One-use blast hitting a 3×3 area',look:{hair:'#ff5a2a',style:'spiky',outfit:'#3d2b2b',accent:'#ffd54a',pants:'#2a1f1f',item:'bomb'}},
   jin:{n:'Jin',t:'Counter Monk',w:1,rar:'E',cost:75,cd:25,hp:9999,role:'oneshot',element:null,attack:'oneshot',os:'counter',dmg:3000,art:'ren',d:'Waits in a counter stance, then one-shots the first villain that comes close',look:{}},
   akane:{n:'Akane',t:'Crimson Mask Sorceress',w:1,rar:'M',cost:300,cd:15,hp:500,role:'area',element:'curse',attack:'beam',dmg:65,rate:3,ult:25,move:'Crimson Field',tag:'AOE',d:'Beam hits the whole lane; Domain every 25s hits every foe',look:{hair:'#d22a4a',style:'long',face:'mask',outfit:'#1d1730',accent:'#e8453c',pants:'#151024',item:'staff'}},
@@ -104,7 +108,7 @@ const FOES={
   // from behind. heal = every 4 s heals nearby villains. rally = villains near it move faster.
   drone:{n:'Cell Jr.',img:'villains/cell-jr',hp:160,spd:20,dmg:0,tier:'grunt',kind:'Flying',weak:'wind',fly:1},
   burrower:{n:'Saibaman',img:'villains/saibaman',hp:300,spd:15,dmg:40,tier:'grunt',kind:'Digger',weak:'fire',dig:1},
-  medic:{n:'Field Medic',art:'crawler',hp:260,spd:13,dmg:20,tier:'grunt',kind:'Healer',weak:'curse',heal:1},
+  medic:{n:'Babidi',img:'villains/babidi',art:'crawler',hp:260,spd:13,dmg:20,tier:'grunt',kind:'Healer',weak:'curse',heal:1},
   captain:{n:'Captain Ginyu',img:'villains/ginyu',hp:700,spd:10,dmg:50,tier:'heavy',kind:'Rallies allies',weak:'ice',rally:1},
   // Step 2.13 heavies (Raditz and Majin Buu, drawn bigger). smash = instead of biting,
   // winds up for `wind` s, then smashes the hero in front for `hit` damage every `every` s, shaking the screen.
@@ -141,9 +145,9 @@ const WORLDS=[
         {blob:3,crawler:2},{blob:4,crawler:3},{blob:4,crawler:3,hulk:2},{blob:4,crawler:4,hulk:3},{blob:6,crawler:6,hulk:8}]},
       {hp:1.3,unlock:'piccolo',waves:[
         {blob:3,crawler:3},{blob:4,crawler:3,hulk:1},{blob:4,crawler:2,trooper:1,hulk:3},{blob:4,crawler:3,trooper:1,hulk:4},{blob:4,crawler:3,trooper:1,hulk:6},{blob:6,crawler:4,trooper:2,hulk:12}]},
-      {hp:1.4,unlock:'rook',waves:[
+      {hp:1.4,unlock:'tien',waves:[
         {blob:4,crawler:2},{blob:3,scout:1,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2},{blob:3,scout:1,crawler:3,trooper:1,hulk:4,drone:1},{blob:4,scout:1,crawler:3,trooper:1,hulk:5},{blob:6,scout:2,crawler:5,trooper:2,hulk:10,drone:2}]},
-      {hp:1.5,unlock:'gus',waves:[
+      {hp:1.5,unlock:'a16',waves:[
         {blob:4,crawler:3},{blob:3,scout:1,crawler:3,hulk:2},{blob:3,scout:1,crawler:3,shield:1,hulk:3,drone:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:4,burrower:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:5},{blob:4,scout:1,crawler:3,trooper:1,shield:1,hulk:6,drone:1,burrower:1},{blob:6,scout:2,crawler:4,trooper:2,shield:2,hulk:11,drone:2,burrower:2}]},
       {hp:1.6,unlock:'chiaotzu',waves:[
         {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2},{blob:4,scout:1,crawler:2,shield:1,elite:1,hulk:3,medic:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:5,drone:1,burrower:1},{blob:4,scout:1,crawler:2,trooper:1,elite:1,hulk:6,medic:1,brute:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,elite:1,hulk:7,drone:1,burrower:1,medic:1},{blob:6,scout:2,crawler:3,trooper:2,shield:2,elite:1,hulk:12,drone:2,burrower:2,medic:2,brute:2}]},
@@ -195,7 +199,7 @@ const fspr=(id,bare)=>bare&&FSPR[id+':bare']||FSPR[id];
 for(const id in FOES)(FOES[id].phases||[]).forEach((P,i)=>{const p=SPRITE_PNG[P.img];FSPR[id+'#'+i]=p?pngSprite(p):FSPR[id]});
 const foeSpr=f=>f.ph!=null?FSPR[f.id+'#'+f.ph]:fspr(f.id,f.bare);
 for(const id in FOES)if(!FOES[id].art&&!FSPR[id])FSPR[id]=sprite(FOES[id].look,FOES[id].boss?7:4,true);
-for(const id in FOES)if(FOES[id].art)FSPR[id]=FSPR[FOES[id].art];   // stand-ins share the art, untouched
+for(const id in FOES)if(FOES[id].art&&!FSPR[id])FSPR[id]=FSPR[FOES[id].art];   // stand-ins share the art, untouched, until their own PNG is built in
 
 /* ---------------- save ---------------- */
 /* Dev mode: open index.html?dev (or dev.html). It keeps its own save, so the real one is never touched, and
@@ -224,11 +228,12 @@ save.legacy.load=save.legacy.load.filter(id=>save.legacy.own[id]);if(!save.legac
 if(!save.legacy.stars)save.legacy.stars={};   // step 2.3: best stars per level, e.g. {'1-2':3}
 if(DEV){
   save.gems=Math.max(save.gems,999999);save.tok=Math.max(save.tok,9999);
-  for(const id of LEGACY_START)save.legacy.own[id]=1;
+  save.legacy.own={};for(const id of LEGACY_START)save.legacy.own[id]=1;   // exactly the current Legacy heroes
   for(const W of WORLDS){save.legacy.prog[W.id]=W.levels.length;W.levels.forEach(lv=>{if(lv.unlock)save.legacy.own[lv.unlock]=1})}
   const tag=document.createElement('button');tag.id='devTag';tag.textContent='DEV MODE';tag.title='Dev mode: separate save, everything unlocked. Click to reset the dev save.';
   tag.onclick=()=>{if(confirm('Reset the dev save? (Your real save is not touched.)')){localStorage.removeItem(KEY);location.reload()}};
   document.body.appendChild(tag);
+  save.legacy.load=save.legacy.load.filter(id=>save.legacy.own[id]);if(!save.legacy.load.length)save.legacy.load=Object.keys(save.legacy.own).slice(0,6);
 }
 const LG=save.legacy;   // shorthand for the Legacy part of the save
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
