@@ -139,6 +139,8 @@ Challenges are data on the level (`ch:{noGuard, slots, ban, coins, sky}`), like 
 
 ### World 1 balance (2026-12-16, compared with PvZ 2's Ancient Egypt)
 
+**Money stacks (2026-12-16, owner's call):** every stack is worth 50 yen (was 25) and comes out less often: Bulma every 16 s (was 9), Goldie every 12 s (was 7), sky stacks every 18 s (was 10; 14 in the 1-9 challenge, was 8). Income is about 10-15% higher than before.
+
 Checked with an auto-player that uses only the heroes unlocked so far, at base level (3 runs per level, 3 play styles):
 - **1-1, 1-2 are learning levels** (`safe`): a used lane guard comes back after 6 s, like PvZ 2's first days that can't be lost.
 - **1-3, 1-4:** easy even when played loosely. **1-5:** a very casual player starts losing heroes.
