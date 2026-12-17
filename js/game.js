@@ -511,7 +511,7 @@ function renderPreview(){
     <h3>${w}-${L}${lev.boss?' Boss':''}</h3>
     <div class="lg-sub">${lev.boss?FOES[W.boss].n:'Level '+L} · ${lev.waves.length} waves</div>
     <div class="lg-h">Villains</div>
-    <div class="lg-foes">${foes.map(f=>{const wk=FOES[f].weak;return `<span class="lg-foe" title="${FOES[f].n}${FOES[f].kind?' · '+FOES[f].kind:''}${wk?' · weak to '+EL_NAME[wk]:''}"><img src="${FSPR[f].toDataURL()}" alt="${FOES[f].n}" class="${FOES[f].tier}">${FOES[f].kind?`<b class="lg-kind">${FOES[f].kind}</b>`:''}${wk?`<i style="color:${ELEMENTS[wk].col}">${EL_NAME[wk]}</i>`:''}</span>`}).join('')}</div>
+    <div class="lg-foes${foes.length>8?' many':''}">${foes.map(f=>{const wk=FOES[f].weak;return `<span class="lg-foe" title="${FOES[f].n}${FOES[f].kind?' · '+FOES[f].kind:''}${wk?' · weak to '+EL_NAME[wk]:''}"><img src="${FSPR[f].toDataURL()}" alt="${FOES[f].n}" class="${FOES[f].tier}">${FOES[f].kind?`<b class="lg-kind">${FOES[f].kind}</b>`:''}${wk?`<i style="color:${ELEMENTS[wk].col}">${EL_NAME[wk]}</i>`:''}</span>`}).join('')}</div>
     <div class="lg-weak">Coloured words: what each villain is weak to.</div>
     <div class="lg-h">Stars <span class="lg-st">${starText(st)}</span></div>
     <ul class="lg-rule">${STAR_RULE.map((r,i)=>`<li class="${st>i?'got':''}">★ ${r}</li>`).join('')}</ul>

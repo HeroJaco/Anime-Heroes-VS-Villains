@@ -302,7 +302,12 @@ body:has(#v-play.on){overflow:hidden}
 .lg-play:disabled{opacity:.5;cursor:not-allowed}
 .lg-kind{font:normal .7cqw Silkscreen,monospace;color:#d8e2ec;text-shadow:.08cqw .08cqw 0 #000}
 .lg-foes{flex-wrap:wrap;row-gap:.5cqw}
+/* A level with many villain types (the 1-7 boss level has 14): smaller icons, and the list scrolls if it is
+   still too tall, so the PLAY button below always stays on screen. */
+.lg-foes.many{gap:.2cqw;row-gap:.3cqw;max-height:15cqw;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ffd76a #120e1a}
+.lg-foes.many img{height:2.7cqw}.lg-foes.many img.heavy{height:3.1cqw}.lg-foes.many img.boss{height:3.8cqw}
+.lg-foes.many .lg-foe i{font-size:.62cqw}
 
 /* Dev mode badge (index.html?dev): click to reset the dev save */
-#devTag{position:fixed;left:8px;bottom:8px;z-index:9999;font:700 12px "Pixelify Sans",monospace;color:#120e1a;background:#ffc93c;border:2px solid #120e1a;padding:3px 8px;cursor:pointer;opacity:.85}
+#devTag{position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:9999;font:700 12px "Pixelify Sans",monospace;color:#120e1a;background:#ffc93c;border:2px solid #120e1a;padding:3px 8px;cursor:pointer;opacity:.85}
 #devTag:hover{opacity:1}
