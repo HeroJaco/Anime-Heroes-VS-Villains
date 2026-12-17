@@ -65,7 +65,7 @@ function sprite(look,k,flip){
             move, tag = the special move's name and tag on its banner (step 2.7)
    Villains: tier = grunt, heavy or boss; weak = the element that hits it for WEAK x damage (step 2.6)
    Worlds:  foes (grunt, mid, heavy), boss, hpm (world health boost), soon = shown but not playable yet,
-            levels: waves = each wave's villains (id -> count), hp = level health boost, boss = boss shows in the final wave,
+            levels: waves = each wave's villains (id -> count), hp = level health boost, safe = used lane guards come back (learning levels), boss = boss shows in the final wave,
                     unlock = the Legacy hero this level unlocks on its first clear
    Legacy (fair side): heroes are unlocked by playing (LEGACY_START, then each level's unlock),
             used at base stats, and stay usable in every later world. Summoned heroes, stars
@@ -78,7 +78,7 @@ const HEROES={
   gohan:{n:'Gohan',t:'Super Saiyan 2',w:1,rar:'E',cost:200,cd:7,hp:300,role:'shooter',element:'lightning',attack:'shoot',dmg:24,rate:1.4,pc:'#ffe066',img:'heroes/gohan-ss2',story:1,d:'Lightning ki shots that jump to nearby villains and can stun'},
   yuki:{n:'Yuki',t:'Frost Maiden',w:1,rar:'E',cost:175,cd:7,hp:300,role:'slow',element:'ice',attack:'shoot',dmg:16,rate:1.4,pc:'#bfe9ff',slow:1,d:'Frost charms that slow foes by half',look:{hair:'#bfe9ff',style:'long',outfit:'#f4f7ff',accent:'#5fa8e8',pants:'#dfe9f8',item:'fan'}},
   piccolo:{n:'Piccolo',t:'Namekian Warrior',w:1,rar:'E',cost:250,cd:8,hp:300,role:'lobber',element:null,attack:'lob',dmg:50,rate:2.6,img:'heroes/piccolo',story:1,d:'Hellzone Grenade: ki blasts arc over shields and splash nearby lanes'},
-  chiaotzu:{n:'Chiaotzu',t:'Crane School Psychic',w:1,rar:'E',cost:150,cd:30,hp:9999,role:'oneshot',element:null,attack:'oneshot',os:'blast',dmg:900,img:'heroes/chiaotzu',story:1,d:'Self-destruct: one-use blast hitting a 3×3 area'},
+  chiaotzu:{n:'Chiaotzu',t:'Crane School Psychic',w:1,rar:'E',cost:150,cd:30,hp:9999,role:'oneshot',element:null,attack:'oneshot',os:'blast',dmg:1500,img:'heroes/chiaotzu',story:1,d:'Self-destruct: one-use blast hitting a 3×3 area'},
   // World 1 only uses mechanics that match the show: no element for
   // Tien (no ice powers), Android 16 (not wind) or Chiaotzu (a plain explosion, no burn); Gohan keeps SS2 lightning.
   tien:{n:'Tien',t:'Triclops Fighter',w:1,rar:'E',cost:175,cd:7,hp:300,role:'shooter',element:null,attack:'shoot',dmg:45,rate:3,pc:'#ffe9a8',img:'heroes/tien',story:1,d:'Tri-Beam: a slow, heavy blast down his lane'},
@@ -109,6 +109,8 @@ const FOES={
   drone:{n:'Cell Jr.',img:'villains/cell-jr',hp:160,spd:20,dmg:0,tier:'grunt',kind:'Flying',fly:1},
   burrower:{n:'Saibaman',img:'villains/saibaman',hp:300,spd:15,dmg:40,tier:'grunt',kind:'Digger',dig:1},
   medic:{n:'Field Medic',art:'crawler',hp:260,spd:13,dmg:20,tier:'grunt',kind:'Healer',weak:'curse',heal:1},   // not in World 1 (no DBZ villain heals); kept for a later world
+  // Babidi (1-6, 1-7): physically feeble, but his Majin mark makes villains near him move faster (the rally rule).
+  babidi:{n:'Babidi',img:'villains/babidi',hp:220,spd:12,dmg:15,tier:'grunt',kind:'Majin mark',rally:1},
   captain:{n:'Captain Ginyu',img:'villains/ginyu',hp:700,spd:10,dmg:50,tier:'heavy',kind:'Rallies allies',rally:1},
   // Step 2.13 heavies (Raditz and Majin Buu, drawn bigger). smash = instead of biting,
   // winds up for `wind` s, then smashes the hero in front for `hit` damage every `every` s, shaking the screen.
@@ -123,10 +125,10 @@ const FOES={
   // Death Beam hits every hero in that lane in front of him for `dmg`; afterwards he is open for 2.5 s and takes
   // double damage. freeze = every `every` s his telekinesis holds one hero for `t` s; it can't act.
   frieza:{n:'Frieza',img:'villains/frieza-pod',hp:12000,spd:5,dmg:300,tier:'boss',phases:[
-    {at:1,img:'villains/frieza-pod',n:'Frieza · Hover Pod',size:1.5,wide:1,hover:1,hold:1,beam:{every:9,dmg:200}},
-    {at:.8,img:'villains/frieza-2',n:'Frieza · Second Form',size:1.7,say:'THIS ISN\'T EVEN MY FINAL FORM!',beam:{every:8,dmg:250}},
-    {at:.6,img:'villains/frieza-3',n:'Frieza · Third Form',size:1.7,say:'BEHOLD MY THIRD FORM!',beam:{every:8,dmg:250},freeze:{every:12,t:4}},
-    {at:.4,img:'villains/frieza-4-chill',n:'Frieza · Final Form',size:1.45,say:'MY FINAL FORM!',beam:{every:7,dmg:300},freeze:{every:10,t:4}},
+    {at:1,img:'villains/frieza-pod',n:'Frieza · Hover Pod',size:1.5,wide:1,hover:1,hold:1,beam:{every:9,dmg:150}},
+    {at:.8,img:'villains/frieza-2',n:'Frieza · Second Form',size:1.7,say:'THIS ISN\'T EVEN MY FINAL FORM!',beam:{every:8,dmg:200}},
+    {at:.6,img:'villains/frieza-3',n:'Frieza · Third Form',size:1.7,say:'BEHOLD MY THIRD FORM!',beam:{every:8,dmg:200},freeze:{every:12,t:4}},
+    {at:.4,img:'villains/frieza-4-chill',n:'Frieza · Final Form',size:1.45,say:'MY FINAL FORM!',beam:{every:7,dmg:250},freeze:{every:10,t:4}},
     {at:.15,img:'villains/frieza-4-distraught',n:'Frieza · Last Stand',size:1.45,rage:1,say:'I\'LL DESTROY YOU ALL!',beam:{every:5,dmg:300},freeze:{every:8,t:5}}]},
   zorvax:{n:'Overmind Zorvax',hp:9000,spd:5,dmg:300,tier:'boss',weak:'fire',look:{skin:'#7a5cff',hair:'#2a1f4a',style:'long',face:'four',eye:'#ffd54a',horns:1,hornC:'#e7d6ff',outfit:'#2a1f4a',accent:'#7dff9a',pants:'#1a1330',item:'staff'}},
 };
@@ -139,9 +141,9 @@ const FOES={
 const WORLDS=[
   {id:1,n:'Alien Planet',sub:'A strange world under a striped giant. Raiders pour out of the canyon.',foes:['blob','crawler','hulk'],boss:'frieza',hpm:1,
     levels:[
-      {hp:1,unlock:'vegeta',waves:[
+      {hp:1,safe:1,unlock:'vegeta',waves:[
         {blob:3,crawler:1},{blob:4,crawler:2},{blob:4,crawler:3,hulk:1},{blob:6,crawler:5,hulk:4}]},
-      {hp:1.15,unlock:'gohan',waves:[
+      {hp:1.15,safe:1,unlock:'gohan',waves:[
         {blob:3,crawler:2},{blob:4,crawler:3},{blob:4,crawler:3,hulk:2},{blob:4,crawler:4,hulk:3},{blob:6,crawler:6,hulk:8}]},
       {hp:1.3,unlock:'piccolo',waves:[
         {blob:3,crawler:3},{blob:4,crawler:3,hulk:1},{blob:4,crawler:2,trooper:1,hulk:3},{blob:4,crawler:3,trooper:1,hulk:4},{blob:4,crawler:3,trooper:1,hulk:6},{blob:6,crawler:4,trooper:2,hulk:12}]},
@@ -150,9 +152,9 @@ const WORLDS=[
       {hp:1.5,unlock:'a16',waves:[
         {blob:4,crawler:3},{blob:3,scout:1,crawler:3,hulk:2},{blob:3,scout:1,crawler:3,shield:1,hulk:3,drone:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:4,burrower:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:5},{blob:4,scout:1,crawler:3,trooper:1,shield:1,hulk:6,drone:1,burrower:1},{blob:6,scout:2,crawler:4,trooper:2,shield:2,hulk:11,drone:2,burrower:2}]},
       {hp:1.6,unlock:'chiaotzu',waves:[
-        {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2},{blob:4,scout:1,crawler:3,shield:1,elite:1,hulk:3},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:5,drone:1,burrower:1},{blob:4,scout:1,crawler:3,trooper:1,elite:1,hulk:6,brute:1},{blob:4,scout:1,crawler:3,trooper:1,shield:1,elite:1,hulk:7,drone:1,burrower:1},{blob:6,scout:2,crawler:5,trooper:2,shield:2,elite:1,hulk:12,drone:2,burrower:2,brute:2}]},
+        {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2},{blob:4,scout:1,crawler:3,shield:1,elite:1,hulk:3},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:5,drone:1,burrower:1,babidi:1},{blob:4,scout:1,crawler:3,trooper:1,elite:1,hulk:6,brute:1},{blob:4,scout:1,crawler:3,trooper:1,shield:1,elite:1,hulk:7,drone:1,burrower:1,babidi:1},{blob:6,scout:2,crawler:5,trooper:2,shield:2,elite:1,hulk:12,drone:2,burrower:2,brute:2,babidi:2}]},
       {hp:1.6,boss:1,waves:[
-        {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2,drone:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:4,burrower:1,brute:1},{blob:4,scout:1,crawler:4,elite:1,shield:1,hulk:5,captain:1},{blob:4,scout:1,crawler:3,trooper:1,elite:1,hulk:6,drone:1,burrower:1,brute:1,glutton:1},{blob:4,scout:2,crawler:3,trooper:1,shield:1,elite:1,hulk:7,captain:1,brute:1},{blob:6,scout:2,crawler:6,trooper:2,shield:2,elite:1,hulk:12,drone:2,burrower:2,captain:2,brute:2,glutton:2}]},
+        {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2,drone:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:4,burrower:1,brute:1,babidi:1},{blob:4,scout:1,crawler:4,elite:1,shield:1,hulk:5,captain:1},{blob:4,scout:1,crawler:3,trooper:1,elite:1,hulk:6,drone:1,burrower:1,brute:1,glutton:1,babidi:1},{blob:4,scout:2,crawler:3,trooper:1,shield:1,elite:1,hulk:7,captain:1,brute:1},{blob:6,scout:2,crawler:6,trooper:2,shield:2,elite:1,hulk:12,drone:2,burrower:2,captain:2,brute:2,glutton:2,babidi:2}]},
     ]},
   // World 2 will be Marineford (One Piece). It has no levels or art yet, so it shows locked, then "coming soon".
   {id:2,n:'Marineford',sub:'The great war at the navy fortress.',soon:1,foes:[],levels:[]},
@@ -1346,7 +1348,11 @@ function update(dt) {
       g.hit.add(o);
       if(o.boss)hurt(o,3000);else o.hp=0;
     }
-    if(ux(r,g.u)>CW+80)g.gone=true;
+    if(ux(r,g.u)>CW+80){g.gone=true;if(LEVEL(B.w,B.L).safe)g.back=6}
+  });
+  // safe = a learning level (like PvZ 2's first days): a used lane guard comes back after 6 s
+  if(B.guards)B.guards.forEach((g,r)=>{
+    if(g.gone&&g.back>0&&(g.back-=dt)<=0){B.guards[r]={u:-.35,go:false,gone:false,hit:new Set()};B.bells[r]=1}
   });
 
   const fallen=B.foes.find(f=>f.boss&&f.hp<=0);if(fallen&&!B.victory)bossDown(fallen);

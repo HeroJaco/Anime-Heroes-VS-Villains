@@ -122,6 +122,16 @@ Every hero has **one clear PvZ-style role**:
 | Ground trap | Spikeweed | Damages villains walking over it |
 | One-shot | Cherry Bomb, Squash | Drops in, does one move, leaves |
 
+### World 1 balance (2026-12-16, compared with PvZ 2's Ancient Egypt)
+
+Checked with an auto-player that uses only the heroes unlocked so far, at base level (3 runs per level, 3 play styles):
+- **1-1, 1-2 are learning levels** (`safe`): a used lane guard comes back after 6 s, like PvZ 2's first days that can't be lost.
+- **1-3, 1-4:** easy even when played loosely. **1-5:** a very casual player starts losing heroes.
+- **1-6** (Zarbon, Raditz, Babidi): a very casual player (one attacker per lane) loses; a casual one (two per lane) wins.
+- **1-7 Frieza:** a full board wins every time; a casual board wins about 1 in 3, with Frieza at 15-40% when it loses.
+- Every level is winnable with only the heroes earned so far (no summons), like PvZ 2's self-contained toolkit.
+- Tuning from the test: Death Beam 150 / 200 / 200 / 250 / 300 by form (a 300-health hero survives one beam until the final forms); Chiaotzu's blast 1500 (it lost its burn, which was about half its damage).
+
 ### Character roster (decided 2026-12-16: real characters)
 
 **Rule (owner, 2026-12-16):** every move, element and status effect must match what the character does in the show. If it doesn't, leave it out and save the mechanic for a later world; World 1 stays simple. So in World 1 only Gohan (SS2 lightning) has an element, villains have no weaknesses, and Frieza's hold on heroes is his telekinesis.
@@ -159,6 +169,7 @@ Each world uses real characters from its anime, matched to slots by what they do
 | Flying (Sky Drone) | **Cell Juniors** | Small, fast, flying swarm. |
 | Digger (Burrow Trooper) | **Saibamen** | Grown from seeds in the ground; they burst out of the soil behind you. |
 | Healer (Field Medic) | *(not in World 1)* | No DBZ villain heals others, so the healer waits for a later world. |
+| Majin mark (rallies) | **Babidi** (1-6, 1-7) | Feeble himself (220 health), but his Majin mark powers up his minions: villains near him move faster, like Ginyu's rally. |
 | Captain (rallies) | **Captain Ginyu** | Leader of the Ginyu Force; his squad fights harder around him. |
 | Heavy (Crag Hulk) | **Nappa** | Big, bald, slow Saiyan bruiser. |
 | Heavy smasher (Tailed Brute) | **Raditz** | Long-haired, tailed Saiyan who smashes the first fighter he meets. |
