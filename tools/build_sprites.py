@@ -4,6 +4,8 @@ The PNGs are only READ, never changed. Each one is cropped to its visible part a
 sprite size for its size class (SIZES below: M = 100 px, like the old 96 x 110 hero portraits), then
 embedded as base64 so the game can read their pixels even when index.html is opened straight from disk.
 
+Rehauled sprites (drawn over a blank template) are listed in REHAUL and scaled by their template instead.
+
 Run it again whenever a sprite PNG is added or replaced:
     python tools/build_sprites.py
 """
@@ -31,6 +33,41 @@ CLASS = {
     'burter': 'L',         # the tallest of the Ginyu Force (sources say 224-282 cm)
 }
 
+# Rehauled sprites, drawn over a blank body template (assets/templates). The key is the name the game uses,
+# the value is the owner's file it is built from. These get the TEMPLATE scale: the template's body is the
+# class height, so every rehauled body of a class comes out the same size and hair, horns or hats add height
+# on top instead of shrinking the body (owner's rule, 2026-12-16).
+REHAUL = {
+    'heroes/vegeta': 'heroes/vegeta-overhaul-2',
+    'heroes/krillin': 'heroes/krillin-overhaul-2',
+}
+# Drafts the owner keeps next to the sprites; never built on their own.
+DRAFT_MARKS = ('-rehaul', '-overhaul')
+TEMPLATE_FILES = {'XS': ['body-xs'], 'S': ['body-s'], 'M': ['body-m'], 'L': ['body-l', 'body-x'], 'XL': ['body-xl']}
+
+def visible_box(im):
+    return im.getchannel('A').point(lambda a: 255 if a > 20 else 0).getbbox()
+
+def template(cls):
+    """(body height, canvas height) of the class's blank template, in the template's own pixels."""
+    for n in TEMPLATE_FILES[cls]:
+        path = os.path.join(ROOT, 'assets', 'templates', n + '.png')
+        if os.path.exists(path):
+            im = Image.open(path).convert('RGBA'); box = visible_box(im)
+            return box[3] - box[1], im.height
+    raise SystemExit(f'no blank template for size {cls} in assets/templates')
+
+def build_rehaul(path, cls):
+    # same canvas as the template = same scale: the template body maps to the class height
+    body, canvas = template(cls)
+    im = Image.open(path).convert('RGBA')
+    k = SIZES[cls] / body * canvas / im.height
+    im = im.crop(visible_box(im))
+    w, h = max(1, round(im.width * k)), max(1, round(im.height * k))
+    im = im.resize((w, h), Image.BOX)
+    out = io.BytesIO(); im.save(out, 'PNG', optimize=True)
+    return base64.b64encode(out.getvalue()).decode('ascii'), im.size
+
 def build(path, h):
     im = Image.open(path).convert('RGBA')
     box = im.getchannel('A').point(lambda a: 255 if a > 20 else 0).getbbox()
@@ -48,7 +85,13 @@ def main():
         for name in sorted(os.listdir(folder)):
             if not name.lower().endswith('.png'): continue
             key = name[:-4]
-            b64, size = build(os.path.join(folder, name), SIZES[CLASS.get(key, 'M')])
+            if any(m in key for m in DRAFT_MARKS): continue
+            cls = CLASS.get(key, 'M')
+            src = REHAUL.get(f'{kind}/{key}')
+            if src:
+                b64, size = build_rehaul(os.path.join(ROOT, 'assets', src + '.png'), cls)
+            else:
+                b64, size = build(os.path.join(folder, name), SIZES[cls])
             lines.append(f'  "{kind}/{key}":"{b64}",')
             print(f'{kind}/{key}: {size[0]} x {size[1]}', file=sys.stderr)
     js = ('/* World sprites built from assets/heroes and assets/villains by tools/build_sprites.py. Do not edit by hand. */\n'
