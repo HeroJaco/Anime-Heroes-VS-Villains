@@ -294,38 +294,68 @@ Bosses stay M; the game scales their forms up itself.
 
 **On the board, the class is the size (owner's rule, 2026-12-16):** heroes and villains share one scale (115%), so an M hero and an M villain stand the same height (115 px, a little over one World 1 row); L is taller, XS smaller. Only the size class makes one character bigger than another, so the templates are what keep each size looking alike.
 
+### Star models: one finished sprite per size (decided 2026-12-16)
+
+Each size has a **star model**: the owner's best finished sprite of that size. Its blank template is traced from it, and new characters of that size are drawn over the template, so every character in a size grows out of the same body.
+
+| Size | Star model | File | Why this one |
+|---|---|---|---|
+| XS | Cell Jr. | `assets/villains/cell-jr.png` | fighting stance, whole body visible (Babidi's robe hides his, Saibaman crouches) |
+| S | Chiaotzu | `assets/heroes/chiaotzu.png` | clean ready stance, feet planted |
+| M | Goku | `assets/heroes/goku.png` | the face of the game, textbook ready stance |
+| L | Nappa | `assets/villains/nappa.png` | broad, planted, shows what "big" means |
+| XL | none yet | (use Nappa until one exists; Recoome or Broly later) | |
+
 ### The templates (the owner makes these; reference only, the game never loads them)
 
 Save as `assets/templates/body-xs.png`, `body-s.png`, `body-m.png`, `body-l.png`, `body-xl.png`.
+All five on the **same 1024 x 1024 transparent canvas** with the **feet on the same line** (y = 984), so every size shares one pixel size and outline weight. Make **M first**, then attach the finished `body-m.png` to the others so the outline and pixel size match.
 
-- **All five on the SAME canvas: 1024 x 1024, transparent.** Same canvas = same pixel size, so every character drawn over any template has the same pixel chunkiness and outline weight. This matters more than the height.
-- **Feet on the same line** (about 40 px above the bottom edge), body centred.
-- **Height:** the "share of the canvas" column above (XL fills the canvas from the feet up, minus a little headroom).
-- **Plain mid-grey silhouette** with a black outline at the same thickness as Bulma's, plus a few lighter lines for the joints, belt line and the face centre line. No face, hair or clothes.
-- **Pose:** the basic ready stance from the Bulma image: knees bent, weight forward, fists up, three-quarter view, **facing right** (villains are drawn on a flipped copy).
-- **Head:** nearly the same size on all five (chibi). XS and S get a slightly bigger head for their body; L and XL get broader shoulders and thicker limbs, not a bigger head.
-
-### Prompt for the templates (send once per size; attach the Bulma image)
+**Shared block** (paste first every time; attach the star model, and `body-m.png` once it exists):
 
 ```
-Make a BLANK BODY TEMPLATE for chibi pixel-art game characters, in exactly the pixel style and
-proportions of the attached Bulma image.
-Canvas 1024 x 1024, TRANSPARENT background. Plain mid-grey mannequin, no face, no hair, no clothes,
-no colour. Thick black pixel outline the same weight as Bulma's, a few lighter grey lines for joints,
-belt line and the centre line of the face. Chunky crisp pixels, no blur, no anti-aliasing.
-Pose: Bulma's basic ready fighting stance (knees bent, weight forward, fists up), three-quarter view,
-facing RIGHT. Feet flat on a line 40 px above the bottom edge, centred.
-SIZE: [XS: a tiny body 56% of the canvas height, big head, short limbs |
-       S: a short body 64% of the canvas height |
-       M: a normal chibi body 78% of the canvas height, like Bulma |
-       L: a big, broad-shouldered body 88% of the canvas height, thick arms and legs |
-       XL: a huge, heavy body filling the canvas height to 12 px from the top]
-Keep the head nearly the same size as Bulma's whatever the body size.
+Turn the attached STAR MODEL sprite into a BLANK BODY TEMPLATE (a mannequin) that other
+characters of the same size will be drawn over.
+
+KEEP EXACTLY from the star model: the body proportions, the head size and shape, the limb
+thickness, the hands and feet size, and the ready fighting pose (three-quarter view, FACING RIGHT,
+knees bent, weight forward, fists up, feet flat). Trace its silhouette, don't invent a new body.
+
+REMOVE everything that belongs to the character: hair (leave a smooth round skull), the face,
+clothes, armour, capes, scarves, belts, gloves, boots, symbols and colours.
+
+FILL the body with plain grey: mid-grey #8a8a96, lit side #b4b4c0, shadow side #62626e.
+Thick black pixel outline the same weight as the star model's. Add only a few thin lighter guide
+lines: the face centre line, the eye line, the shoulder line, the belt line, elbows and knees.
+
+STYLE: chunky crisp pixel art like the star model, no blur, no anti-aliasing, no gradients.
+CANVAS: 1024 x 1024, fully TRANSPARENT. No floor, no shadow, no border, no text.
+PLACEMENT: centred left to right, soles exactly on a line 40 px above the bottom edge (y = 984).
 ```
+
+**Then one line per size:**
+
+| Size | Attach | Add this |
+|---|---|---|
+| M (first) | `goku.png` | `SIZE M: scale the figure so it is 800 px tall from the soles to the top of the skull (top at y = 184).` |
+| XS | `cell-jr.png` + `body-m.png` | `SIZE XS: 575 px tall (top of skull at y = 409). Body from the star model. Use the same outline weight and pixel size as the attached M template; keep the head close to the M template's head size.` |
+| S | `chiaotzu.png` + `body-m.png` | `SIZE S: 655 px tall (top of skull at y = 329). Body from the star model. Same outline weight and pixel size as the M template; head close to the M template's.` |
+| L | `nappa.png` + `body-m.png` | `SIZE L: 900 px tall (top of skull at y = 84). Body from the star model. Same outline weight and pixel size as the M template; head close to the M template's.` |
+| XL | `nappa.png` + `body-m.png` | `SIZE XL: 970 px tall (top of skull at y = 14). Start from the star model's body but make it a giant: even wider shoulders and chest, bigger arms, fists and legs. Same outline weight and pixel size as the M template; head close to the M template's.` |
+
+**Check each one before keeping it:** stack it on `body-m.png` in an editor. The feet line matches, the head is about the same size, the outline and pixel blocks are equally chunky, the background is clean.
 
 ### Using a template for a new character
 
-Attach the template for its class (and the Bulma image), then: `Draw [character] over this exact template: same size, pose, head size, outline weight and pixel size. Fill it in with [outfit, hair, colours]. Transparent background.` Then tell me the class, or add it to `CLASS` in `tools/build_sprites.py`.
+Attach the template for the character's size (table above "Size classes") **and** that size's star model, then:
+
+```
+Draw [character] over this exact template: keep the same size, pose, proportions, head size,
+outline thickness, pixel size and foot line. Use the attached star model as the finished-style
+example. Fill it in with [hair, face, outfit, colours]. Transparent background, no guide lines.
+```
+
+Then tell me the size, or add the file to `CLASS` in `tools/build_sprites.py`.
 
 ## World 1 character sprites: real Dragon Ball Z characters (roster in DESIGN.md)
 
