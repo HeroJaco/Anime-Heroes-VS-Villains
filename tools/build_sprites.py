@@ -43,7 +43,7 @@ REHAUL = {
     'heroes/krillin': 'heroes/krillin-overhaul-2',
     'heroes/Chibi Bulma Ready for Battle': 'heroes/bulma-rehual-2',
     'heroes/tien': 'heroes/tien-rehual',
-    'heroes/piccolo': 'heroes/piccolo-rehaul',
+    'heroes/piccolo': 'heroes/piccolo-rehaul-2',
     'heroes/gohan-ss2': 'heroes/gohan-ss2-overhaul',
     'heroes/chiaotzu': 'heroes/chiaotzu-rehaul',
 }
