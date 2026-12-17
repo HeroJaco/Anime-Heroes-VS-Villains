@@ -290,6 +290,8 @@ Every character is one of five sizes. The game builds each sprite to its class h
 
 Bosses stay M; the game scales their forms up itself.
 
+**On the board, the class is the size (owner's rule, 2026-12-16):** heroes and villains share one scale (115%), so an M hero and an M villain stand the same height (115 px, a little over one World 1 row); L is taller, XS smaller. Only the size class makes one character bigger than another, so the templates are what keep each size looking alike.
+
 ### The templates (the owner makes these; reference only, the game never loads them)
 
 Save as `assets/templates/body-xs.png`, `body-s.png`, `body-m.png`, `body-l.png`, `body-xl.png`.

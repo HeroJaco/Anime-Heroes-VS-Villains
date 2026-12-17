@@ -279,10 +279,11 @@ const GRID_W1=(()=>{
 })();
 const WORLD_GRID={1:GRID_W1};
 /* Character size on the board, per world (sprite pixels -> game pixels).
-   World 1's rows are about 103 px tall. Compared with PvZ 2 (plants ~0.7 of a row, zombies ~1.35 rows),
-   the owner picked (2026-12-16): heroes 94% (a little lawn shows round them), villains 130% (heads poke into
-   the row above), so villains stand about 1.4x a hero. Size classes (tools/build_sprites.py) stack on top. */
-const UNIT_SCALES={1:{hero:.94,foe:1.3}};
+   The owner's rule (2026-12-16): a character's SIZE CLASS decides how big it is, not whether it's a hero or
+   a villain. So heroes and villains share one scale, and an M hero stands as tall as an M villain; L is
+   taller, XS smaller (class heights: tools/build_sprites.py). World 1's rows are about 103 px tall, so M
+   (100 px sprites x 1.15 = 115 px) stands a little over one row, heads just reaching the row above. */
+const UNIT_SCALES={1:{hero:1.15,foe:1.15}};
 let UNIT=UNIT_SCALES[1];
 const unitScale=(r,foe)=>RG[r].s*(foe?UNIT.foe*(+foe||1):UNIT.hero);   // foe may be a size, e.g. 1.3 for a bigger heavy
 const CHEST=40; // sprite pixels from the feet up to where shots fly
