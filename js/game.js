@@ -198,7 +198,9 @@ for(const id in HEROES)if(HEROES[id].art){SPR[id]=SPR[HEROES[id].art];IMG[id]=IM
 // The owner's sprites (js/sprites-w1.js): drawn unchanged, feet on the bottom edge of a 120 x 112 box.
 // Stand-ins above keep the art they borrowed (Jin keeps the old Ren sprite).
 function pngSprite(b64){
-  const c=document.createElement('canvas');c.width=120;c.height=112;
+  // an XL character (128 px) gets a taller box; everyone else keeps 120 x 112. The PNG's height is read from its header.
+  const head=atob(b64.slice(0,32)),ph=(head.charCodeAt(20)<<24|head.charCodeAt(21)<<16|head.charCodeAt(22)<<8|head.charCodeAt(23))>>>0;
+  const c=document.createElement('canvas');c.width=120;c.height=Math.max(112,ph||0);
   const img=new Image();img.onload=()=>{const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(img,Math.round((c.width-img.width)/2),c.height-img.height)};img.src='data:image/png;base64,'+b64;
   return c;
 }

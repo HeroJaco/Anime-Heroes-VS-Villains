@@ -276,6 +276,53 @@ Put the files in `assets/` (you can send them a few at a time) and say which one
 
 ---
 
+## Size classes and blank body templates (2026-12-16)
+
+Every character is one of five sizes. The game builds each sprite to its class height (`tools/build_sprites.py`, `CLASS`), so a character only needs its class written there. Anything not listed is M.
+
+| Class | Game height | Share of the template canvas | Characters now |
+|---|---|---|---|
+| XS | 72 px | 56% | Saibaman, Babidi, Cell Jr. |
+| S | 82 px | 64% | Chiaotzu (kids and short fighters go here) |
+| M | 100 px | 78% | Goku, Vegeta, Bulma, Gohan, Krillin, Piccolo, Tien, soldiers, most villains |
+| L | 112 px | 88% | Nappa, Android 16 |
+| XL | 128 px | 100% | none yet (Majin Buu, giants) |
+
+Bosses stay M; the game scales their forms up itself.
+
+### The templates (the owner makes these; reference only, the game never loads them)
+
+Save as `assets/templates/body-xs.png`, `body-s.png`, `body-m.png`, `body-l.png`, `body-xl.png`.
+
+- **All five on the SAME canvas: 1024 x 1024, transparent.** Same canvas = same pixel size, so every character drawn over any template has the same pixel chunkiness and outline weight. This matters more than the height.
+- **Feet on the same line** (about 40 px above the bottom edge), body centred.
+- **Height:** the "share of the canvas" column above (XL fills the canvas from the feet up, minus a little headroom).
+- **Plain mid-grey silhouette** with a black outline at the same thickness as Bulma's, plus a few lighter lines for the joints, belt line and the face centre line. No face, hair or clothes.
+- **Pose:** the basic ready stance from the Bulma image: knees bent, weight forward, fists up, three-quarter view, **facing right** (villains are drawn on a flipped copy).
+- **Head:** nearly the same size on all five (chibi). XS and S get a slightly bigger head for their body; L and XL get broader shoulders and thicker limbs, not a bigger head.
+
+### Prompt for the templates (send once per size; attach the Bulma image)
+
+```
+Make a BLANK BODY TEMPLATE for chibi pixel-art game characters, in exactly the pixel style and
+proportions of the attached Bulma image.
+Canvas 1024 x 1024, TRANSPARENT background. Plain mid-grey mannequin, no face, no hair, no clothes,
+no colour. Thick black pixel outline the same weight as Bulma's, a few lighter grey lines for joints,
+belt line and the centre line of the face. Chunky crisp pixels, no blur, no anti-aliasing.
+Pose: Bulma's basic ready fighting stance (knees bent, weight forward, fists up), three-quarter view,
+facing RIGHT. Feet flat on a line 40 px above the bottom edge, centred.
+SIZE: [XS: a tiny body 56% of the canvas height, big head, short limbs |
+       S: a short body 64% of the canvas height |
+       M: a normal chibi body 78% of the canvas height, like Bulma |
+       L: a big, broad-shouldered body 88% of the canvas height, thick arms and legs |
+       XL: a huge, heavy body filling the canvas height to 12 px from the top]
+Keep the head nearly the same size as Bulma's whatever the body size.
+```
+
+### Using a template for a new character
+
+Attach the template for its class (and the Bulma image), then: `Draw [character] over this exact template: same size, pose, head size, outline weight and pixel size. Fill it in with [outfit, hair, colours]. Transparent background.` Then tell me the class, or add it to `CLASS` in `tools/build_sprites.py`.
+
 ## World 1 character sprites: real Dragon Ball Z characters (roster in DESIGN.md)
 
 These replace the earlier "original character" specs (Kaito, Jin, Visor Trooper and the rest), which are no longer used. Make them in this order: it is the order the game needs them.
