@@ -14,12 +14,21 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Size classes (2026-12-16): every character is one of five sizes, drawn over the owner's blank body
 # templates (ART-SPECS.md "Size classes"). Visible height in sprite pixels:
 SIZES = {'XS': 72, 'S': 82, 'M': 100, 'L': 112, 'XL': 128}
-# Each picture's class (file name without .png). Anything not listed is M. Bosses stay M here: the game
-# scales their forms up itself (size: on each phase).
+# Each picture's class (file name without .png). Anything not listed is M. Decided 2026-12-16 from the
+# characters' heights (guidebooks where they exist, on-screen comparison where they don't), in wide bands so
+# small gaps don't count: Goku 175 cm and Vegeta 164 cm are both M. XS up to 130 cm, S 131-150, M 151-195,
+# L 196-230, XL above. Bosses stay M here: the game scales their forms up itself (size: on each phase).
 CLASS = {
-    'saibaman': 'XS', 'babidi': 'XS', 'cell-jr': 'XS',     # small, crouched or tiny
-    'chiaotzu': 'S',
-    'nappa': 'L', 'android-16': 'L',                        # big bodies
+    'babidi': 'XS',        # ~130 cm
+    'saibaman': 'XS',      # child-sized (no official height)
+    'cell-jr': 'XS',       # child-sized (no official height)
+    'chiaotzu': 'S',       # 138 cm
+    'gohan-ss2': 'S',      # 11 years old at the Cell Games
+    'nappa': 'L',          # ~195-218 cm
+    'android-16': 'L',     # ~209-239 cm
+    'piccolo': 'L',        # 226 cm
+    'fat-buu': 'L',        # ~200-213 cm, and wide
+    'burter': 'L',         # the tallest of the Ginyu Force (sources say 224-282 cm)
 }
 
 def build(path, h):

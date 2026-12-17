@@ -282,11 +282,13 @@ Every character is one of five sizes. The game builds each sprite to its class h
 
 | Class | Game height | Share of the template canvas | Characters now |
 |---|---|---|---|
-| XS | 72 px | 56% | Saibaman, Babidi, Cell Jr. |
-| S | 82 px | 64% | Chiaotzu (kids and short fighters go here) |
-| M | 100 px | 78% | Goku, Vegeta, Bulma, Gohan, Krillin, Piccolo, Tien, soldiers, most villains |
-| L | 112 px | 88% | Nappa, Android 16 |
-| XL | 128 px | 100% | none yet (Majin Buu, giants) |
+| XS | 72 px | 56% | Babidi (~130 cm), Saibaman, Cell Jr. (child-sized) |
+| S | 82 px | 64% | Chiaotzu (138 cm), Gohan (11 at the Cell Games) |
+| M | 100 px | 78% | Goku (175), Vegeta (164), Krillin (153), Bulma (165), Tien (187), Raditz, Zarbon, Cui, Ginyu, Appule, Android 19, Frieza Soldier |
+| L | 112 px | 88% | Piccolo (226), Android 16, Nappa, Majin Buu, Burter |
+| XL | 128 px | 100% | none yet (real giants) |
+
+**How classes were picked (2026-12-16):** from each character's height (guidebook numbers where they exist, on-screen comparison where they don't), in wide bands so small gaps don't count: XS up to 130 cm, S 131-150, M 151-195, L 196-230, XL above. Goku (175) and Vegeta (164) are the example: same class.
 
 Bosses stay M; the game scales their forms up itself.
 

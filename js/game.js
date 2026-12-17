@@ -116,8 +116,8 @@ const FOES={
   // Step 2.13 heavies (Raditz and Majin Buu, drawn bigger). smash = instead of biting,
   // winds up for `wind` s, then smashes the hero in front for `hit` damage every `every` s, shaking the screen.
   // regen = heals this share of its health per second after 3 s without being hit.
-  brute:{n:'Raditz',img:'villains/raditz',hp:1800,spd:12,dmg:0,tier:'heavy',kind:'Smasher',size:1.15,smash:{hit:700,every:2.6,wind:.7}},
-  glutton:{n:'Majin Buu',img:'villains/fat-buu',hp:3200,spd:7,dmg:0,tier:'heavy',kind:'Smasher, regrows',size:1.3,smash:{hit:2000,every:3.6,wind:.9},regen:.02},
+  brute:{n:'Raditz',img:'villains/raditz',hp:1800,spd:12,dmg:0,tier:'heavy',kind:'Smasher',smash:{hit:700,every:2.6,wind:.7}},
+  glutton:{n:'Majin Buu',img:'villains/fat-buu',hp:3200,spd:7,dmg:0,tier:'heavy',kind:'Smasher, regrows',smash:{hit:2000,every:3.6,wind:.9},regen:.02},
   // Step 2.14 Frieza (World 1 boss). phases = forms, each starting at a share of his health (at); the boss bar
   // has a line at each one. Crossing a line: he stops, can't be hurt for a moment, and turns into the next form.
   // Big hits can't skip a form. wide = every lane's heroes can hit him; hover = floats; hold = stays in the
