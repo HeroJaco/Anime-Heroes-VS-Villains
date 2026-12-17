@@ -140,7 +140,7 @@ const FOES={
    (levels 1-4 to 1-6 use stand-in heroes until step 2.8 adds the real World 1 heroes).
    Levels 1-1 to 1-3 match the average size and mix of the old random waves; 2.17 tunes the rest. */
 const WORLDS=[
-  {id:1,n:'Alien Planet',sub:'A strange world under a striped giant. Raiders pour out of the canyon.',foes:['blob','crawler','hulk'],boss:'frieza',hpm:1,
+  {id:1,n:'Alien Planet',sub:'Planet Namek. Frieza\'s army has landed to hunt the Dragon Balls.',foes:['blob','crawler','hulk'],boss:'frieza',hpm:1,
     levels:[
       {hp:1,safe:1,unlock:'vegeta',waves:[
         {blob:3,crawler:1},{blob:4,crawler:2},{blob:4,crawler:3,hulk:1},{blob:6,crawler:5,hulk:4}]},
@@ -467,8 +467,9 @@ dressAll();
    the clearings in order, the boss level takes the arena. A world with no map art yet shows its battle
    board with the nodes in a row. NODE_ART: [x, y, w, h] of each marker in level-nodes.png. */
 const MAPS={
-  1:{src:'assets/world1-map.png',size:[1672,941],
-     spots:[[324,819],[458,687],[580,652],[702,616],[785,560],[868,502],[929,361],[1066,372],[1207,315]],arena:[1445,212]},
+  // the owner's wide Namek map (PvZ 2-style): 9 pads and the boss arena, measured from the art. wide = it scrolls sideways
+  1:{src:'assets/world1-map-new.png',size:[2172,724],wide:1,
+     spots:[[125,532],[347,589],[557,502],[757,366],[968,284],[1187,488],[1400,596],[1605,501],[1777,376]],arena:[2020,325]},
 };
 const NODE_ART={locked:[24,416,326,272],open:[378,416,318,272],cleared:[722,416,320,272],boss:[1072,334,432,376]};
 const STAR_RULE=['Clear the level','No lane guard used','No hero lost'];
@@ -519,11 +520,14 @@ function renderPlay(){
     <button class="xbtn crop kit go-home lg-x" aria-label="Back to the menu" title="Back to the menu"></button>
     <h2 class="plaque crop kit lg-title">Legacy</h2>
     <div class="lg-worlds">${cards}</div>
-    <div class="lg-map"><div class="lg-mapbox ${M?'':'board'}">
-      <img src="${M?M.src:BGURL[mapW]}" alt="${W.n} map">${nodeHTML}</div>
+    <div class="lg-map"><div class="lg-mapbox ${M?'':'board'} ${M&&M.wide?'wide':''}">
+      ${M&&M.wide?`<div class="lg-track" style="aspect-ratio:${M.size[0]}/${M.size[1]}"><img src="${M.src}" alt="${W.n} map">${nodeHTML}</div>`
+        :`<img src="${M?M.src:BGURL[mapW]}" alt="${W.n} map">${nodeHTML}`}</div>
+      ${M&&M.wide?'<button class="lg-arrow l" aria-label="Scroll the map left">◀</button><button class="lg-arrow r" aria-label="Scroll the map right">▶</button>':''}
       <div class="lg-cap"><b>${W.n}</b> · ${W.sub}</div></div>
     <div class="lg-side" id="lgSide"></div>
     <div class="lg-pick" id="lgPick" hidden></div>`;
+  if(M&&M.wide)wideMap();
   renderPreview();
 }
 // every villain that appears in a level, in order of first appearance, boss last
@@ -574,6 +578,21 @@ function renderPick(){
     <div class="pk-grid">${owned.map(id=>tile(id,LG.load.includes(id))).join('')}</div>`;
 }
 function setPicking(on){picking=on;renderPreview()}
+/* A wide map scrolls sideways: drag it, use the mouse wheel or the arrows. It opens centred on the
+   level picked (normally the next one to play). */
+let mapDragged=false,mapDrag=null;
+addEventListener('pointermove',e=>{if(!mapDrag)return;const d=e.clientX-mapDrag.x0;if(Math.abs(d)>5){mapDragged=true;mapDrag.box.classList.add('drag')}if(mapDragged)mapDrag.box.scrollLeft=mapDrag.s0-d});
+addEventListener('pointerup',()=>{if(mapDrag)mapDrag.box.classList.remove('drag');mapDrag=null});
+function wideMap(){
+  const box=document.querySelector('.lg-mapbox.wide');if(!box)return;
+  const sel=box.querySelector('.lg-node.sel');
+  const edge=()=>{box.parentNode.querySelector('.lg-arrow.l').disabled=box.scrollLeft<4;box.parentNode.querySelector('.lg-arrow.r').disabled=box.scrollLeft>box.scrollWidth-box.clientWidth-4};
+  requestAnimationFrame(()=>{if(sel)box.scrollLeft=sel.offsetLeft-box.clientWidth/2;edge()});
+  box.addEventListener('scroll',edge);
+  box.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){box.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+  box.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0){mapDrag={box,x0:e.clientX,s0:box.scrollLeft};mapDragged=false}});
+  box.parentNode.querySelectorAll('.lg-arrow').forEach(b=>b.onclick=()=>box.scrollBy({left:(b.classList.contains('l')?-1:1)*box.clientWidth*.6,behavior:REDUCED?'auto':'smooth'}));
+}
 const fightOK=(w,L)=>{const n=chTeam(w,L).length;return n>0&&n<=chSlots(w,L)};
 function fightNote(w,L){const n=chTeam(w,L).length,m=chSlots(w,L);
   return n>m?`<p class="lg-locked">Too many heroes: remove ${n-m} (${m} max).</p>`:n?'':'<p class="lg-locked">Pick at least one allowed hero.</p>'}
@@ -581,6 +600,7 @@ $('#lgStage').addEventListener('click',e=>{
   const wb=e.target.closest('.lg-world'),nb=e.target.closest('.lg-node'),pb=e.target.closest('.lg-play');
   if(wb&&!wb.disabled){mapW=+wb.dataset.world;mapSel=null;picking=false;renderPlay();return}
   if(nb){
+    if(mapDragged){mapDragged=false;return}   // the end of a drag across the map isn't a click
     if(!nb.dataset.l){nb.classList.remove('shake');void nb.offsetWidth;nb.classList.add('shake');return}   // coming soon
     mapSel={w:mapW,L:+nb.dataset.l};picking=false;
     document.querySelectorAll('.lg-node').forEach(b=>b.classList.toggle('sel',b===nb));
