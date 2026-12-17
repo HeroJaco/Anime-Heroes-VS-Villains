@@ -238,6 +238,7 @@ for(const W of WORLDS)save.legacy.prog[W.id]=save.legacy.prog[W.id]||0;
 for(const id in save.legacy.own)if(!HEROES[id])delete save.legacy.own[id];
 save.legacy.load=save.legacy.load.filter(id=>save.legacy.own[id]);if(!save.legacy.load.length)save.legacy.load=Object.keys(save.legacy.own).slice(0,6);
 if(!save.legacy.stars)save.legacy.stars={};   // step 2.3: best stars per level, e.g. {'1-2':3}
+if(!save.legacy.up)save.legacy.up={};   // step 2.16b: Legacy heroes upgraded with gems, e.g. {tetsu:1}
 /* World 1 grew from 7 to 10 levels (challenge levels at 4, 7 and 9): move old progress and stars
    to the new numbers, e.g. old 1-4 (Tien) is now 1-5, old 1-7 (Frieza) is now 1-10. */
 if(!save.legacy.w1x10){
@@ -566,7 +567,7 @@ function renderPick(){
   const ch=lev.ch||{},ban=ch.ban||[],owned=Object.keys(HEROES).filter(id=>LG.own[id]),slots=[0,1,2,3,4,5].map(i=>LG.load[i]);
   const tile=(id,inTeam)=>{const d=HEROES[id],c=counters(id),el=d.element;
     return `<button class="pk-hero ${inTeam?'in':''} ${ban.includes(id)?'ban':''}" data-id="${id}" aria-pressed="${inTeam}" title="${d.n}: ${ban.includes(id)?'not allowed in this challenge':d.d}">
-      <img src="${IMG[id]}" alt=""><b>${d.n}</b>
+      <img src="${IMG[id]}" alt=""><b>${d.n}${LG.up[id]?' <span class="pk-up" title="Upgraded: '+UP_TEXT[upKind(id)]+'">▲</span>':''}</b>
       <span class="pk-tags"><span>● ${d.cost}</span><span>${ROLE_NAME[d.role]||d.role}</span>${el?`<span style="color:${ELEMENTS[el].col}">${EL_NAME[el]}</span>`:''}</span>
       ${c.length?`<span class="pk-good">Strong vs ${c.join(', ')}</span>`:''}</button>`};
   box.innerHTML=`<h3>Choose your team · ${w}-${L}</h3>
@@ -623,24 +624,39 @@ function unlockAt(id){
 }
 function heroCard(id,extra='',side='summon'){
   const d=HEROES[id],legacy=side==='legacy',o=legacy?(LG.own[id]?{s:1}:null):save.own[id],tr=!legacy&&o&&o.tr?TRAITS[o.tr]:null,at=legacy&&unlockAt(id);
-  const info=o?(legacy?`<span class="small">Base stats (Legacy)</span>`:`<span class="small">${'★'.repeat(o.s)}${'☆'.repeat(5-o.s)} · ${tr?tr.n:'No trait'}</span>`)+`<span class="small">${d.d}</span>`
+  const info=o?(legacy?upHTML(id):`<span class="small">${'★'.repeat(o.s)}${'☆'.repeat(5-o.s)} · ${tr?tr.n:'No trait'}</span>`)+`<span class="small">${d.d}</span>`
     :legacy?`<span class="small">${at?'Unlock: clear level '+at:'Not in Legacy yet'}</span>`:d.story?`<span class="small">Legacy only: clear level ${at||unlockAt(id)} in story mode</span>`:'<span class="small">Not owned — summon on World '+d.w+'</span>';
   return `<button class="card ${d.rar} ${o?'':'locked'} ${extra}" data-id="${id}"><span class="rframe crop rf ${d.rar}"><img src="${IMG[id]}" alt=""><span class="rname">${d.n}</span></span><span class="small">${d.t}</span>
   <span><span class="tag ${d.rar}">${RN[d.rar]}</span> <span class="tag">● ${d.cost}</span> <span class="tag">W${d.w}</span></span>
   ${info}</button>`;
 }
+function upHTML(id){
+  if(LG.up[id])return `<span class="up-done">▲ Upgraded · ${UP_TEXT[upKind(id)]}</span>`;
+  const can=save.gems>=UP_COST,ask=upAsk===id;
+  return `<span class="small">Base stats (Legacy)</span><span class="up-btn ${can?'':'off'} ${ask?'ask':''}" role="button" tabindex="0" data-up="${id}"
+    title="${can?'One upgrade per hero: '+UP_TEXT[upKind(id)]:'Earn gems by clearing levels'}">${ask?'Tap again to buy':'▲ '+UP_TEXT[upKind(id)]+' · 💎'+UP_COST}</span>`}
+let upAsk=null;   // the hero whose upgrade button is waiting for a second tap (so a stray click never spends gems)
 let teamSide='legacy';
 function renderTeam(){
   const legacy=teamSide==='legacy',load=legacy?LG.load:save.load;
   document.querySelectorAll('#teamTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.side===teamSide));
   $('#teamNote').textContent=legacy
-    ?'Legacy team: heroes you unlock by clearing levels, at base stats (no stars, no traits). They stay usable in every later world. Used in story levels.'
+    ?'Legacy team: heroes you unlock by clearing levels, at base stats (no stars, no traits). Each one can be upgraded once with gems you earn. They stay usable in every later world. Used in story levels.'
     :'Summon team: heroes from summons, with stars and traits. Used in summon-side modes (Infinite and more, coming soon).';
   $('#loadN').textContent=load.length+' / 6';
   $('#team').innerHTML=Object.keys(HEROES).map(id=>heroCard(id,load.includes(id)?'sel':'',teamSide)).join('');
 }
+$('#team').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('up-btn')){e.preventDefault();e.stopPropagation();e.target.click()}});
 $('#teamTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-side]');if(b){teamSide=b.dataset.side;renderTeam()}});
 $('#team').addEventListener('click',e=>{
+  const u=e.target.closest('.up-btn');
+  if(u){const id=u.dataset.up;
+    if(!u.classList.contains('off')&&!LG.up[id]){
+      if(upAsk!==id)upAsk=id;
+      else{save.gems-=UP_COST;LG.up[id]=1;upAsk=null;persist();cur()}
+    }
+    renderTeam();return}
+  upAsk=null;
   const b=e.target.closest('.card');if(!b)return;const id=b.dataset.id,legacy=teamSide==='legacy';
   if(legacy?!LG.own[id]:!save.own[id])return;
   const load=legacy?LG.load:save.load,i=load.indexOf(id);
@@ -699,10 +715,16 @@ let B=null,mouse=null,UI=[];
 const T=64;
 // Which side a battle is on: every battle today is Legacy; summon-side modes (Infinite...) will set 'summon'.
 const TEAM=()=>B&&B.team?B.team:B&&B.side==='summon'?save.load:LG.load;
+/* Legacy upgrade (step 2.16b): one per hero, bought with gems earned by playing. Levels are balanced
+   without it, so it's a bonus. Money makers drop cash 25% sooner, walls get +25% health, everyone else +25% damage. */
+const UP_COST=1000,UP_BOOST=1.25;
+const upKind=id=>{const a=HEROES[id].attack;return a==='coin'?'cash':a==='wall'?'hp':'dmg'};
+const UP_TEXT={cash:'Cash 25% faster',hp:'+25% health',dmg:'+25% damage'};
 function stats(id,lvl){
   const legacy=!B||B.side!=='summon';   // Legacy: base stats only, no stars, no traits
   const d=HEROES[id],o=legacy?{s:1}:(save.own[id]||{s:1}),tr=o.tr?TRAITS[o.tr]:{},st=1+(o.s-1)*.1,lv=1+(lvl-1)*.4;
-  return{hp:Math.round(d.hp*st*lv*(tr.hp||1)),dmg:(d.dmg||0)*st*lv*(tr.dmg||1),rate:(d.rate||1)/(tr.spd||1),make:Math.round((d.make||0)*(tr.coin||1)*lv),crit:tr.crit||0,pierce:tr.pierce||0};
+  const up=legacy&&LG.up[id]?upKind(id):null,U=k=>up===k?UP_BOOST:1;
+  return{hp:Math.round(d.hp*st*lv*(tr.hp||1)*U('hp')),dmg:(d.dmg||0)*st*lv*(tr.dmg||1)*U('dmg'),rate:(d.rate||1)/(tr.spd||1),make:Math.round((d.make||0)*(tr.coin||1)*lv),every:(d.every||0)/U('cash'),crit:tr.crit||0,pierce:tr.pierce||0};
 }
 function makeWaves(w,L){
   const W=WORLDS[w-1],lv=LEVEL(w,L);
@@ -950,7 +972,7 @@ function place(r,c){
   const id=B.pick,d=HEROES[id];if(B.heroes.some(h=>h.r===r&&h.c===c))return;
   if(B.coins<d.cost||(B.cds[id]||0)>0)return;
   B.coins-=d.cost;B.cds[id]=d.cd;if(!B.placed.includes(id))B.placed.push(id);
-  const s=stats(id,1);B.heroes.push(Object.assign({id,r,c,lvl:1,cd:d.attack==='coin'?d.every*.5:.3,ult:d.ult||0,fuse:1,max:s.hp,ph:Math.random()*6,drop:.35,kick:0},s));
+  const s=stats(id,1);B.heroes.push(Object.assign({id,r,c,lvl:1,cd:d.attack==='coin'?s.every*.5:.3,ult:d.ult||0,fuse:1,max:s.hp,ph:Math.random()*6,drop:.35,kick:0},s));
   fx({type:'dust',x:ux(r,c+.5),y:FOOT(r,ux(r,c+.5)),t:.6,max:.6,delay:.2});
   fx({type:'ring',x:ux(r,c+.5),y:RG[r].yc,col:'#ffc93c',t:.4,max:.4});
   B.pick=null;info();
@@ -1183,7 +1205,7 @@ function update(dt) {
       .sort((a,b)=>a.u-b.u);
 
     if(d.attack==='coin'&&h.cd<=0) {
-      h.cd=d.every;h.kick=.18;
+      h.cd=h.every||d.every;h.kick=.18;
       const hx=ux(h.r,hu);
       B.drops.push({
         x:hx,y:FOOT(h.r,hx)-CHEST*unitScale(h.r),

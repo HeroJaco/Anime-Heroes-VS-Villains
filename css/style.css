@@ -361,3 +361,10 @@ body:has(#v-play.on){overflow:hidden}
 .rd-v{font:12px Silkscreen,monospace;color:#fff;text-align:right}
 .res-extra{font:700 15px "Pixelify Sans",system-ui,sans-serif;color:#7ff0d6}
 @media (prefers-reduced-motion: reduce){.res-stars3 .rs.on,.res-hero,.rd-bar i{animation:none}}
+/* Legacy hero upgrade (step 2.16b) */
+.up-btn{display:inline-block;margin-top:4px;padding:4px 8px;border:2px solid #3fd0b6;border-radius:6px;background:#103a35;color:#7ff0d6;font:11px Silkscreen,monospace;cursor:pointer}
+.up-btn:hover,.up-btn:focus-visible{background:#18564e}
+.up-btn.ask{border-color:#ffd76a;background:#4a3a10;color:#ffe08a;animation:menuShake .35s}
+.up-btn.off{opacity:.45;cursor:not-allowed;border-color:#5a4d78;background:none;color:#b9aedb}
+.up-done{display:inline-block;margin-top:4px;font:11px Silkscreen,monospace;color:#ffd76a}
+.pk-up{color:#ffd76a;font-size:.8em}
