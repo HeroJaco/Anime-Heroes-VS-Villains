@@ -115,12 +115,15 @@ const FOES={
   // has a line at each one. Crossing a line: he stops, can't be hurt for a moment, and turns into the next form.
   // Big hits can't skip a form. wide = every lane's heroes can hit him; hover = floats; hold = stays in the
   // last column instead of walking; rage = moves faster.
+  // Step 2.15 attacks, per form: beam = every `every` s a lane flashes red for 1.2 s (he stands still), then a
+  // Death Beam hits every hero in that lane in front of him for `dmg`; afterwards he is open for 2.5 s and takes
+  // double damage. freeze = every `every` s one hero is frozen in ice for `t` s and can't act.
   frieza:{n:'Frieza',img:'villains/frieza-pod',hp:12000,spd:5,dmg:300,tier:'boss',weak:'ice',phases:[
-    {at:1,img:'villains/frieza-pod',n:'Frieza · Hover Pod',size:1.5,wide:1,hover:1,hold:1},
-    {at:.8,img:'villains/frieza-2',n:'Frieza · Second Form',size:1.7,say:'THIS ISN\'T EVEN MY FINAL FORM!'},
-    {at:.6,img:'villains/frieza-3',n:'Frieza · Third Form',size:1.7,say:'BEHOLD MY THIRD FORM!'},
-    {at:.4,img:'villains/frieza-4-chill',n:'Frieza · Final Form',size:1.45,say:'MY FINAL FORM!'},
-    {at:.15,img:'villains/frieza-4-distraught',n:'Frieza · Last Stand',size:1.45,rage:1,say:'I\'LL DESTROY YOU ALL!'}]},
+    {at:1,img:'villains/frieza-pod',n:'Frieza · Hover Pod',size:1.5,wide:1,hover:1,hold:1,beam:{every:9,dmg:200}},
+    {at:.8,img:'villains/frieza-2',n:'Frieza · Second Form',size:1.7,say:'THIS ISN\'T EVEN MY FINAL FORM!',beam:{every:8,dmg:250}},
+    {at:.6,img:'villains/frieza-3',n:'Frieza · Third Form',size:1.7,say:'BEHOLD MY THIRD FORM!',beam:{every:8,dmg:250},freeze:{every:12,t:4}},
+    {at:.4,img:'villains/frieza-4-chill',n:'Frieza · Final Form',size:1.45,say:'MY FINAL FORM!',beam:{every:7,dmg:300},freeze:{every:10,t:4}},
+    {at:.15,img:'villains/frieza-4-distraught',n:'Frieza · Last Stand',size:1.45,rage:1,say:'I\'LL DESTROY YOU ALL!',beam:{every:5,dmg:300},freeze:{every:8,t:5}}]},
   zorvax:{n:'Overmind Zorvax',hp:9000,spd:5,dmg:300,tier:'boss',weak:'fire',look:{skin:'#7a5cff',hair:'#2a1f4a',style:'long',face:'four',eye:'#ffd54a',horns:1,hornC:'#e7d6ff',outfit:'#2a1f4a',accent:'#7dff9a',pants:'#1a1330',item:'staff'}},
 };
 /* Worlds and their levels, as data (step 2.4).
@@ -737,6 +740,49 @@ function applyElement(f,el,dmg,chained){
   if(el==='curse')f.curse=E.time;
   if(el==='wind'&&Math.random()<E.chance)knockBack(f);
 }
+/* Boss attacks (step 2.15): lane beams with a warning, freezing heroes, openings after each beam. */
+function bossAttacks(f,dt){
+  const ps=FOES[f.id].phases,P=ps&&ps[f.ph];
+  f.open=Math.max(0,(f.open||0)-dt);
+  if(!P||f.trans>0)return;
+  if(f.charge>0){f.charge-=dt;if(f.charge<=0)deathBeam(f,P.beam);return}
+  if(P.beam){
+    f.bcd=(f.bcd??P.beam.every*.6)-dt;
+    if(f.bcd<=0){
+      f.bcd=P.beam.every;
+      const lanes=[...new Set(B.heroes.filter(h=>!h.gone&&h.c+.5<f.u).map(h=>h.r))];   // aims at a lane with heroes
+      f.beamR=lanes.length?lanes[Math.floor(Math.random()*lanes.length)]:f.r;f.charge=1.2;
+      fx({type:'txt',x:ux(f.r,f.u),y:RG[f.r].top-70,s:'DEATH BEAM!',col:'#d9a6ff'});
+    }
+  }
+  if(P.freeze){
+    f.fcd=(f.fcd??P.freeze.every*.5)-dt;
+    if(f.fcd<=0){
+      f.fcd=P.freeze.every;
+      const hs=B.heroes.filter(h=>!h.gone&&!(h.frz>0)&&HEROES[h.id].attack!=='oneshot');
+      if(hs.length){
+        const h=hs[Math.floor(Math.random()*hs.length)],hx=tileCenterX(h.r,h.c);h.frz=P.freeze.t;
+        fx({type:'txt',x:hx,y:RG[h.r].top-10,s:'FROZEN!',col:ELEMENTS.ice.col});
+        fx({type:'ring',x:hx,y:RG[h.r].yc,col:ELEMENTS.ice.col,t:.5,max:.5});
+      }
+    }
+  }
+}
+function deathBeam(f,bm){
+  const r=f.beamR;quake(.35,7);B.tint=1.2;
+  fx({type:'dbeam',r,u:f.u,t:.35,max:.35});
+  for(const h of B.heroes)if(h.r===r&&!h.gone&&h.c+.5<f.u&&HEROES[h.id].attack!=='oneshot'){
+    h.hp-=bm.dmg;fx({type:'txt',x:tileCenterX(h.r,h.c),y:RG[h.r].top-10,s:'-'+bm.dmg,col:'#ff8ad8'});
+  }
+  f.open=2.5;fx({type:'txt',x:ux(f.r,f.u),y:RG[f.r].top-90,s:'OPENING!',col:'#ffe066'});
+}
+// Victory (step 2.15): the boss falls, every villain left is blown away, explosions, then the win screen.
+function bossDown(f){
+  const x=ux(f.r,f.u);B.queue.length=0;
+  for(const o of B.foes)if(o!==f&&o.hp>0){o.hp=0;fx({type:'boom',x:ux(o.r,o.u),y:RG[o.r].yc,t:.5,max:.5,small:1})}
+  banner(FOES[f.id].n.toUpperCase()+' DEFEATED!','The planet is saved!',2.6,'#ffc93c');
+  B.tint=2;quake(1,12);B.victory={x,y:FOOT(f.r,x)-60,t:2.2,k:0};
+}
 // A wide villain (Frieza's hover pod) counts as being in every lane, so every hero can hit it.
 const laneOf=(f,r)=>f.wide?r:f.r,onLane=(f,r)=>laneOf(f,r)===r;
 function setPhase(f,i){
@@ -749,7 +795,7 @@ function phaseCheck(f){
   if(!nx||f.hp>nx.at*f.max)return;
   f.hp=Math.max(f.hp,Math.round(nx.at*f.max));   // a big hit can't skip a form
   setPhase(f,f.ph+1);
-  f.trans=1.6;f.stun=0;f.slow=0;f.atk=1;
+  f.trans=1.6;f.stun=0;f.slow=0;f.atk=1;f.charge=0;f.open=0;
   const x=ux(f.r,f.u);
   banner(nx.n.split('·').pop().trim().toUpperCase(),nx.say||'He transforms!',2.2,'#b36bff');
   B.tint=1.5;quake(.6,9);
@@ -774,6 +820,7 @@ function hurt(f,dmg,src,col,el,chained,open){
   const weak=el&&FOES[f.id].weak===el;
   if(weak)dmg*=WEAK;
   if(f.curse>0)dmg*=ELEMENTS.curse.amp;
+  if(f.open>0)dmg*=2;   // boss opening after a beam
   const att=src&&src.id&&HEROES[src.id]?HEROES[src.id].attack:null;
   if(f.dig||(f.fly&&(att==='brawl'||att==='lob')))return;   // underground, or out of reach in the air
   if(f.trans>0)return;   // a boss changing form can't be hurt
@@ -1052,6 +1099,7 @@ function update(dt) {
 
   for(const h of B.heroes) {
     const d=HEROES[h.id],hu=h.c+.5;
+    if(h.frz>0){h.frz-=dt;continue}   // frozen by the boss: can't act
     h.cd-=dt;h.kick=Math.max(0,(h.kick||0)-dt);h.lunge=Math.max(0,(h.lunge||0)-dt);h.drop=Math.max(0,(h.drop||0)-dt);
 
     const ahead=B.foes
@@ -1196,7 +1244,7 @@ function update(dt) {
       return f.dir>0?d>-.47&&d<.2:d<.47&&d>-.2;   // a popped-up digger bites from behind
     });
 
-    if(f.frz>0||f.stun>0||f.trans>0) {
+    if(f.frz>0||f.stun>0||f.trans>0||f.charge>0) {
       // frozen, stunned or changing form: no moving, no biting
     } else if(f.hold) {   // hover pod: glides in fast, then hangs over the last column
       f.wind=0;if(f.u>COLS-.6)f.u=Math.max(COLS-.6,f.u-1.2*dt)
@@ -1225,6 +1273,7 @@ function update(dt) {
     }
 
     if(f.boss) {
+      bossAttacks(f,dt);
       f.sk-=dt;
 
       if(f.sk<=0) {
@@ -1284,6 +1333,7 @@ function update(dt) {
     if(ux(r,g.u)>CW+80)g.gone=true;
   });
 
+  const fallen=B.foes.find(f=>f.boss&&f.hp<=0);if(fallen&&!B.victory)bossDown(fallen);
   for(const f of B.foes)if(f.hp<=0){
     const x=ux(f.r,f.u);B.dying.push({id:f.id,bare:f.bare,ph:f.ph,size:f.size,r:f.r,x,t:.75,max:.75});B.lastKill={x,y:FOOT(f.r,x)-50};
   }
@@ -1328,7 +1378,11 @@ function update(dt) {
   for(const e of B.fx)e.t-=dt;
   B.fx=B.fx.filter(e=>e.t>0);
 
-  if(B.wi>=B.waves.length&&!B.queue.length&&!B.foes.length) {
+  if(B.victory&&B.victory.t>0){   // victory explosions around the fallen boss
+    const v=B.victory;v.t-=dt;v.k-=dt;
+    if(v.k<=0){v.k=.16;fx({type:'boom',x:v.x+(Math.random()-.5)*140,y:v.y+(Math.random()-.5)*110,t:.45,max:.45,small:Math.random()<.5?1:0})}
+  }
+  if(B.wi>=B.waves.length&&!B.queue.length&&!B.foes.length&&!(B.victory&&B.victory.t>0)) {
     if(!B.reward){const g=LEVEL(B.w,B.L).unlock;   // what was won, read once before the win is saved
       B.reward={x:B.lastKill?B.lastKill.x:CW/2,y:B.lastKill?B.lastKill.y:CH/2,t:0,loot:winLoot(B.w,B.L),gift:g&&!LG.own[g]?g:null}}
     B.reward.t+=dt;
@@ -1472,6 +1526,10 @@ function drawScene() {
     ...(B.guards||[]).map((g,r)=>({g,r,z:2})).filter(e=>!e.g.gone)
   ].sort((a,b)=>a.r-b.r||a.z-b.z);
 
+  for(const f of B.foes)if(f.charge>0&&Math.floor(B.t*8)%2){   // boss beam warning: the lane flashes red
+    ctx.fillStyle='rgba(232,69,60,.38)';
+    for(let c=0;c<Math.min(COLS,Math.ceil(f.u));c++)fillPoly(tilePoly(f.beamR,c));
+  }
   for(const e of ents) {
     if(e.g){drawGuard(e.g,e.r);continue}
     if(e.k){                                     // defeated villain tips over backwards, slides and fades
@@ -1484,7 +1542,13 @@ function drawScene() {
       const h=e.h,x=tileCenterX(h.r,h.c),s=RG[h.r].s;
       shadow(x,h.r);
 
-      drawUnit(SPR[h.id],h.r,x,0,false,heroMotion(h));
+      if(h.frz>0){ctx.fillStyle='rgba(159,224,255,.35)';fillPoly(tilePoly(h.r,h.c))}   // frozen: icy tile
+      drawUnit(SPR[h.id],h.r,x,0,false,h.frz>0?null:heroMotion(h));
+      if(h.frz>0){   // frozen: the sprite glows icy white
+        ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.4;
+        drawUnit(SPR[h.id],h.r,x,0,false,null);
+        ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+      }
 
       if(h===B.selH) {
         ctx.strokeStyle='#ffc93c';
@@ -1527,7 +1591,7 @@ function drawScene() {
       const s=unitScale(f.r,f.size),hh=spr.height*s;
       const yTop=unitTop(spr,f.r,x,f.size)+bob;
 
-      if(f.hit>0) {
+      if(f.hit>0||(f.open>0&&Math.floor(B.t*6)%2)) {   // hit, or a boss opening: flashes bright
         ctx.globalCompositeOperation='lighter';
         ctx.globalAlpha=.5;
         drawUnit(spr,f.r,x,bob,f.size,jig);
@@ -1611,6 +1675,14 @@ function drawScene() {
       ctx.fillRect(x,y-11,CW-x,22);
       ctx.fillStyle='#ffd1d1';
       ctx.fillRect(x,y-4,CW-x,8);
+      ctx.globalAlpha=1;
+    }
+
+    if(e.type==='dbeam') {   // the boss's Death Beam: from the boss to the left edge of its lane
+      const x1=ux(e.r,e.u),y=FOOT(e.r,x1)-CHEST*unitScale(e.r);
+      ctx.globalAlpha=a;
+      ctx.fillStyle='#b36bff';ctx.fillRect(0,y-13,x1,26);
+      ctx.fillStyle='#ffe0ff';ctx.fillRect(0,y-5,x1,10);
       ctx.globalAlpha=1;
     }
 
