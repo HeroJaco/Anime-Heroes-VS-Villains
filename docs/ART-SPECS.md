@@ -356,6 +356,8 @@ PLACEMENT: centred left to right, soles exactly on a line 40 px above the bottom
 - Frieza is slim, Babidi is a hunched old man in a robe, a Saibaman crouches.
 - Female characters, kids and old characters keep their own shapes.
 
+**Heroes fit inside one tile (2026-12-16, from the Piccolo test):** a tile is about 106 px wide on the board, so a hero's whole figure (capes, hair, wings included) stays inside the middle 800 px of the 1254 px M/L canvas (x = 227 to 1027). Capes hang close to the body. The L template itself is wider than that (its fists spread out), so L heroes must stay narrower than their template. Villains can be wide.
+
 **Hair goes above the head (2026-12-16, from the Vegeta test):** the face and skull fill the template's head shape; hair, horns, hats, antennae, turbans and domes stick up ABOVE it, never squeezed inside it. Otherwise a spiky-haired character ends up with a smaller face and body than a bald one of the same size.
 
 Attach the template for the character's size (table above "Size classes") **and** that size's star model, then:

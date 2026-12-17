@@ -45,6 +45,14 @@ CANVAS: same canvas size as the template, fully TRANSPARENT background, no floor
 no text, no effects or auras. Feet on the same line as the template's feet.
 ```
 
+For heroes, add this line too (a hero must fit inside one tile; villains walk in the open lane and can be wide):
+```
+WIDTH: the whole figure, including capes, hair, wings and weapons, fits inside the middle
+800 px of the canvas (from x = 227 to x = 1027), centred. Capes hang close to the body,
+arms and fists stay close in front of the chest. Do not spread wider than that.
+```
+(Works for the 1254 px M and L canvases. On the 1312 px S canvas use x = 256 to x = 1056.)
+
 For villains, add this line too:
 ```
 FACING: mirror the template so the character faces LEFT (three-quarter view, turned to the left).
