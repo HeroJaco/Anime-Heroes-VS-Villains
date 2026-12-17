@@ -57,3 +57,42 @@ I'll send one character per message. Keep every sprite the same scale as Bulma.
 Frieza: attach the owner's reference picture of each form with its line, plus the previous Frieza sprite for size. The pod is the boss's first phase: it floats over the middle of the far right end of the board, so make it big.
 
 Note: Android 19 is the one exception to "no effects". The blue glow in his palms is his shield, so it shows on the normal version and is gone on the -bare one.
+
+## World 1 map, 10 levels (PvZ 2-style scrolling path)
+
+Save as `assets/world1-map-wide.png` (new name; the old `world1-map.png` stays until the code is switched).
+Size: **3840 x 1080** (draw at 1920 x 540, then scale up 2x with nearest-neighbour so the pixels stay crisp).
+The screen shows about one third of it at a time and scrolls left to right, like PvZ 2's world maps.
+The game draws the level markers itself, so every pad must be **empty**.
+
+Show-accurate Namek (Dragon Ball Wiki): green sky, three suns, blue-green sea dotted with small round islands,
+ajisa trees (thin trunks, round blue-green puffball tops), white Namekian dome houses with round windows,
+Guru's house on a tall rock spire, Frieza's round spaceship. No torii gates or Earth things.
+
+Send in three messages (one per zone, each 1280 x 1080), attaching the current world1-map.png for style,
+then join them. The path must leave each zone at the same height it enters the next.
+
+```
+Pixel-art world map for a lane-defense game, ONE PANEL of a wide side-scrolling map, 1280 x 1080.
+Style: like the attached map: chunky crisp pixels, thick dark outlines, flat colours with 2-3 shades,
+limited palette, no blur, no anti-aliasing, no text, no UI, no characters.
+Setting: planet Namek from Dragon Ball Z: pale green sky with three small suns, blue-green sea,
+small rocky islands with ajisa trees (thin trunks, round blue-green puffball tops).
+A winding path of round, flat, EMPTY stone stepping pads crosses the panel left to right, hopping
+from island to island over the sea on little rock pillars and short stone bridges, like the level
+path in Plants vs. Zombies 2's world maps. Pads all the same size (about 140 px wide), well spaced,
+nothing standing on them. The path enters at the left edge at mid height and leaves at the right edge
+at mid height. Camera high and slightly tilted, islands floating in layers, soft depth.
+```
+
+Then add one line per zone:
+
+| Zone | Levels | Add this line |
+|---|---|---|
+| 1 (left) | pads 1-3 | `This panel: a peaceful Namekian village: white dome houses with round windows on the first big island, 3 pads.` |
+| 2 (middle) | pads 4-7 | `This panel: Guru's house on top of a tall thin rock spire in the background, scorched craters and broken rock from battles, 4 pads.` |
+| 3 (right) | pads 8-9 + boss | `This panel: Frieza's round white-and-purple spaceship landed on a cracked island, sea turning dark and stormy, 2 pads, then a big round flat EMPTY stone arena at the far right for the boss fight.` |
+
+Tips for a hand-made look: one consistent pixel size everywhere; redraw any blurry or melted spots;
+keep the light coming from one side; remove stray symbols or fake text; fix pads by hand so all ten
+match in size and shape (draw one, copy it nine times).
