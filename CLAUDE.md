@@ -20,6 +20,7 @@ A Plants vs. Zombies-style lane-defense game with pixel-art anime heroes (the "p
 ## Files
 
 - `index.html`: page layout (loading screen, nav, views, battle canvas)
+- `dev.html`: opens `index.html?dev`, dev mode for testing: its own save (`chibi-lane-save-dev`), every Legacy level and hero unlocked, gems and tokens topped up; the DEV MODE badge resets it
 - `css/style.css`: all styles
 - `js/loader.js`: loading screen
 - `js/hero-art.js`: custom hero portraits as base64 PNG. Keep them embedded: `game.js` reads their pixels to centre sprites, which browsers block for image files opened from disk.

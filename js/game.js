@@ -198,7 +198,10 @@ for(const id in FOES)if(!FOES[id].art&&!FSPR[id])FSPR[id]=sprite(FOES[id].look,F
 for(const id in FOES)if(FOES[id].art)FSPR[id]=FSPR[FOES[id].art];   // stand-ins share the art, untouched
 
 /* ---------------- save ---------------- */
-const KEY='chibi-lane-save-v2';
+/* Dev mode: open index.html?dev (or dev.html). It keeps its own save, so the real one is never touched, and
+   every time it opens it unlocks every Legacy level and Legacy hero and tops gems and tokens right up. */
+const DEV=/[?&]dev(=|&|$)/.test(location.search);
+const KEY=DEV?'chibi-lane-save-dev':'chibi-lane-save-v2';
 const DEF={gems:500,tok:10,own:{penny:{s:1},ren:{s:1},tetsu:{s:1}},load:['penny','ren','tetsu'],pity:{1:0,2:0}};
 let save=null;
 try{save=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -219,6 +222,14 @@ for(const W of WORLDS)save.legacy.prog[W.id]=save.legacy.prog[W.id]||0;
 for(const id in save.legacy.own)if(!HEROES[id])delete save.legacy.own[id];
 save.legacy.load=save.legacy.load.filter(id=>save.legacy.own[id]);if(!save.legacy.load.length)save.legacy.load=Object.keys(save.legacy.own).slice(0,6);
 if(!save.legacy.stars)save.legacy.stars={};   // step 2.3: best stars per level, e.g. {'1-2':3}
+if(DEV){
+  save.gems=Math.max(save.gems,999999);save.tok=Math.max(save.tok,9999);
+  for(const id of LEGACY_START)save.legacy.own[id]=1;
+  for(const W of WORLDS){save.legacy.prog[W.id]=W.levels.length;W.levels.forEach(lv=>{if(lv.unlock)save.legacy.own[lv.unlock]=1})}
+  const tag=document.createElement('button');tag.id='devTag';tag.textContent='DEV MODE';tag.title='Dev mode: separate save, everything unlocked. Click to reset the dev save.';
+  tag.onclick=()=>{if(confirm('Reset the dev save? (Your real save is not touched.)')){localStorage.removeItem(KEY);location.reload()}};
+  document.body.appendChild(tag);
+}
 const LG=save.legacy;   // shorthand for the Legacy part of the save
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 persist();   // store a converted save straight away
