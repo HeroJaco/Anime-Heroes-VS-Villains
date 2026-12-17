@@ -23,6 +23,7 @@ A Plants vs. Zombies-style lane-defense game with pixel-art anime heroes (the "p
 - `dev.html`: opens `index.html?dev`, dev mode for testing: its own save (`chibi-lane-save-dev`), every Legacy level and hero unlocked, gems and tokens topped up; the DEV MODE badge resets it
 - `css/style.css`: all styles
 - `js/loader.js`: loading screen
+- `js/sprites-w1.js` and `js/sprites-w1-hd.js`: the owner's World 1 sprites built by `tools/build_sprites.py` (1x for the Classic look, 3x for the Sharp look). Never edit by hand.
 - `js/hero-art.js`: custom hero portraits as base64 PNG. Keep them embedded: `game.js` reads their pixels to centre sprites, which browsers block for image files opened from disk.
 - `js/game.js`: all game logic, inside one `{ }` block
 - `assets/`: large images (loading screen, world boards)
@@ -36,7 +37,7 @@ A Plants vs. Zombies-style lane-defense game with pixel-art anime heroes (the "p
 
 ## Design rules
 
-- **Pixel art:** keep `image-rendering: pixelated` and `imageSmoothingEnabled = false`. Characters are chibi pixel sprites; new art keeps the same scale and palette.
+- **Pixel art:** keep `image-rendering: pixelated`. Pictures drawn bigger than their file stay blocky (`imageSmoothingEnabled = false`); in the Sharp look (the default, owner's OK 2026-12-16) pictures drawn smaller than their file are averaged so pixels stay even. The Classic look (Look button or V key) keeps the old way: a 1280 x 720 canvas, always blocky. Characters are chibi pixel sprites; new art keeps the same scale and palette.
 - **Board:** 5 lanes. The planned remap is a PvZ-style 3/4 view: high camera, straight left-to-right rows, 5 rows x 9 columns.
 - **Every hero has one clear role:** money maker, shooter, wall, slow/freeze, lobber, area damage, ground trap, or one-shot.
 - **Elements and status effects:** Ice (slow, freeze), Fire (burn), Lightning (stun, chain), Curse (weaken), Wind (knockback).

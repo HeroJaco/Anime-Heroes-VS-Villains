@@ -71,11 +71,11 @@ def template(cls):
             return box[3] - box[1], im.height
     raise SystemExit(f'no blank template for size {cls}')
 
-def build_rehaul(path, cls):
+def build_rehaul(path, cls, hd=1):
     # same canvas as the template = same scale: the template body maps to the class height
     body, canvas = template(cls)
     im = Image.open(path).convert('RGBA')
-    k = SIZES[cls] / body * canvas / im.height
+    k = SIZES[cls] * hd / body * canvas / im.height
     im = im.crop(visible_box(im))
     w, h = max(1, round(im.width * k)), max(1, round(im.height * k))
     im = im.resize((w, h), Image.BOX)
@@ -91,27 +91,34 @@ def build(path, h):
     out = io.BytesIO(); im.save(out, 'PNG', optimize=True)
     return base64.b64encode(out.getvalue()).decode('ascii'), im.size
 
+# Sharp look (2026-12-16): a second copy at 3x the size, so full screen draws from real detail instead of
+# stretching the small sprites. The game uses js/sprites-w1-hd.js for the Sharp look and js/sprites-w1.js
+# (unchanged) for the Classic look.
+HD = 3
+
 def main():
-    lines = []
-    def add(key, b64, size):
-        lines.append(f'  "{key}":"{b64}",')
-        print(f'{key}: {size[0]} x {size[1]}', file=sys.stderr)
-    # the owner's finished sprites, except drafts and any that a rehaul replaces
-    for kind in ('heroes', 'villains'):
-        folder = os.path.join(ROOT, 'assets', kind)
-        if not os.path.isdir(folder): continue
-        for name in sorted(os.listdir(folder)):
-            if not name.lower().endswith('.png'): continue
-            key = name[:-4]
-            if any(m in key for m in DRAFT_MARKS) or f'{kind}/{key}' in REHAUL: continue
-            add(f'{kind}/{key}', *build(os.path.join(folder, name), SIZES[CLASS.get(key, 'M')]))
-    # rehauls: built from their own file even when the old one has been deleted
-    for key, src in REHAUL.items():
-        add(key, *build_rehaul(os.path.join(ROOT, 'assets', src + '.png'), CLASS.get(key.split('/')[1], 'M')))
-    js = ('/* World sprites built from assets/heroes and assets/villains by tools/build_sprites.py. Do not edit by hand. */\n'
-          'const SPRITE_PNG={\n' + '\n'.join(lines) + '\n};\n')
-    with open(os.path.join(ROOT, 'js', 'sprites-w1.js'), 'w', encoding='utf-8', newline='\n') as f:
-        f.write(js)
+    for hd, file, var in ((1, 'sprites-w1.js', 'SPRITE_PNG'), (HD, 'sprites-w1-hd.js', 'SPRITE_PNG_HD')):
+        lines = []
+        def add(key, b64, size):
+            lines.append(f'  "{key}":"{b64}",')
+            print(f'{file} {key}: {size[0]} x {size[1]}', file=sys.stderr)
+        # the owner's finished sprites, except drafts and any that a rehaul replaces
+        for kind in ('heroes', 'villains'):
+            folder = os.path.join(ROOT, 'assets', kind)
+            if not os.path.isdir(folder): continue
+            for name in sorted(os.listdir(folder)):
+                if not name.lower().endswith('.png'): continue
+                key = name[:-4]
+                if any(m in key for m in DRAFT_MARKS) or f'{kind}/{key}' in REHAUL: continue
+                add(f'{kind}/{key}', *build(os.path.join(folder, name), SIZES[CLASS.get(key, 'M')] * hd))
+        # rehauls: built from their own file even when the old one has been deleted
+        for key, src in REHAUL.items():
+            add(key, *build_rehaul(os.path.join(ROOT, 'assets', src + '.png'), CLASS.get(key.split('/')[1], 'M'), hd))
+        note = '' if hd == 1 else f' {hd}x size, for the Sharp look.'
+        js = (f'/* World sprites built from assets/heroes and assets/villains by tools/build_sprites.py.{note} Do not edit by hand. */\n'
+              f'const {var}={{\n' + '\n'.join(lines) + '\n};\n')
+        with open(os.path.join(ROOT, 'js', file), 'w', encoding='utf-8', newline='\n') as f:
+            f.write(js)
 
 if __name__ == '__main__':
     main()

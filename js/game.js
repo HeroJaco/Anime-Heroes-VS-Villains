@@ -197,23 +197,35 @@ for(const id in CUSTOM_HERO_PNG){
 for(const id in HEROES)if(HEROES[id].art){SPR[id]=SPR[HEROES[id].art];IMG[id]=IMG[HEROES[id].art]}   // stand-ins share the art, untouched
 // The owner's sprites (js/sprites-w1.js): drawn unchanged, feet on the bottom edge of a 120 x 112 box.
 // Stand-ins above keep the art they borrowed (Jin keeps the old Ren sprite).
-function pngSprite(b64){
+function pngSprite(b64,k=1){
   // an XL character (128 px) gets a taller box; everyone else keeps 120 x 112. The PNG's height is read from its header.
+  // k = how many real pixels per game pixel (3 for the Sharp look's sprites): the box grows k times, c.k remembers it.
   const head=atob(b64.slice(0,32)),ph=(head.charCodeAt(20)<<24|head.charCodeAt(21)<<16|head.charCodeAt(22)<<8|head.charCodeAt(23))>>>0;
-  const c=document.createElement('canvas');c.width=120;c.height=Math.max(112,ph||0);
+  const c=document.createElement('canvas');c.k=k;c.width=120*k;c.height=Math.max(112*k,ph||0);
   const img=new Image();img.onload=()=>{const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(img,Math.round((c.width-img.width)/2),c.height-img.height)};img.src='data:image/png;base64,'+b64;
   return c;
 }
-for(const id in HEROES){const p=HEROES[id].img&&SPRITE_PNG[HEROES[id].img];if(p){SPR[id]=pngSprite(p);IMG[id]='data:image/png;base64,'+p}}
-for(const id in FOES){const p=FOES[id].img&&SPRITE_PNG[FOES[id].img];if(p)FSPR[id]=pngSprite(p)}
-// bare = the owner's picture once the armor or shield has broken (Zarbon's monster form, Android 19's broken palms)
-for(const id in FOES){const p=FOES[id].bare&&SPRITE_PNG[FOES[id].bare];if(p)FSPR[id+':bare']=pngSprite(p)}
+/* LOOK (2026-12-16): 'sharp' draws the battle at the screen's real pixel size from 3x sprites (js/sprites-w1-hd.js);
+   'classic' is the old way: a 1280 x 720 canvas stretched by the browser, 1x sprites. The player switches with the
+   Look button or the V key; the choice is saved. */
+const LOOK_KEY='ahvv-look';
+let SHARP=localStorage.getItem(LOOK_KEY)!=='classic'&&typeof SPRITE_PNG_HD!=='undefined';
+const STANDIN=[];
+function loadSprites(){
+  const P=SHARP?SPRITE_PNG_HD:SPRITE_PNG,k=SHARP?3:1;
+  for(const id in HEROES){const p=HEROES[id].img&&P[HEROES[id].img];if(p){SPR[id]=pngSprite(p,k);IMG[id]='data:image/png;base64,'+SPRITE_PNG[HEROES[id].img]}}
+  for(const id in FOES){const p=FOES[id].img&&P[FOES[id].img];if(p)FSPR[id]=pngSprite(p,k)}
+  // bare = the owner's picture once the armor or shield has broken (Zarbon's monster form, Android 19's broken palms)
+  for(const id in FOES){const p=FOES[id].bare&&P[FOES[id].bare];if(p)FSPR[id+':bare']=pngSprite(p,k)}
+  // a boss's forms (phases): FSPR['frieza#2'] = the third form
+  for(const id in FOES)(FOES[id].phases||[]).forEach((P2,i)=>{const p=P[P2.img];FSPR[id+'#'+i]=p?pngSprite(p,k):FSPR[id]});
+  STANDIN.forEach(id=>FSPR[id]=FSPR[FOES[id].art]);
+}
+loadSprites();
 const fspr=(id,bare)=>bare&&FSPR[id+':bare']||FSPR[id];
-// a boss's forms (phases): FSPR['frieza#2'] = the third form
-for(const id in FOES)(FOES[id].phases||[]).forEach((P,i)=>{const p=SPRITE_PNG[P.img];FSPR[id+'#'+i]=p?pngSprite(p):FSPR[id]});
 const foeSpr=f=>f.ph!=null?FSPR[f.id+'#'+f.ph]:fspr(f.id,f.bare);
 for(const id in FOES)if(!FOES[id].art&&!FSPR[id])FSPR[id]=sprite(FOES[id].look,FOES[id].boss?7:4,true);
-for(const id in FOES)if(FOES[id].art&&!FSPR[id])FSPR[id]=FSPR[FOES[id].art];   // stand-ins share the art, untouched, until their own PNG is built in
+for(const id in FOES)if(FOES[id].art&&!FSPR[id]){FSPR[id]=FSPR[FOES[id].art];STANDIN.push(id)}   // stand-ins share the art, untouched, until their own PNG is built in
 
 /* ---------------- save ---------------- */
 /* Dev mode: open index.html?dev (or dev.html). It keeps its own save, so the real one is never touched, and
@@ -370,6 +382,18 @@ function fsSync(){
   const on=!!fsEl();document.body.classList.toggle('fs',on);
   document.querySelectorAll('.fs-btn').forEach(b=>{const n=[...b.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());if(n)n.nodeValue=on?'Exit full screen':'Full screen'});
 }
+// Look switch (Sharp / Classic): the Look button or V, at any time, even mid-battle, to compare
+const lookLabel=()=>SHARP?'Look: Sharp':'Look: Classic';
+function toggleLook(){
+  if(typeof SPRITE_PNG_HD==='undefined')return;
+  SHARP=!SHARP;localStorage.setItem(LOOK_KEY,SHARP?'sharp':'classic');loadSprites();lookSync();
+}
+function lookSync(){document.querySelectorAll('.look-btn').forEach(b=>{const n=[...b.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());if(n)n.nodeValue=lookLabel()})}
+lookSync();
+document.addEventListener('click',e=>{if(e.target.closest('.look-btn'))toggleLook()});
+document.addEventListener('keydown',e=>{
+  if((e.key==='v'||e.key==='V')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)&&!$('#game-image-loader'))toggleLook();
+});
 document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
 document.addEventListener('click',e=>{if(e.target.closest('.fs-btn'))toggleFullscreen()});
 document.addEventListener('keydown',e=>{
@@ -396,7 +420,7 @@ const MENU={
     {id:'infinite',  label:'Infinite',  crop:[17,704,695,238], box:[720,480,245]},
     {id:'challenges',label:'Challenges',crop:[817,704,698,238],box:[975,480,245]},
   ],
-  bar:{x:720,y:620,w:500,h:60},
+  bar:{x:440,y:620,w:780,h:60},   // wider since Full screen and Look joined Team and Traits
 };
 const pct=(v,of)=>(v/of*100).toFixed(3)+'%';
 function cropHTML(src,[cx,cy,cw,ch],[iw,ih]){ // shows only the [cx,cy,cw,ch] part of the image, scaled to fill its box
@@ -412,7 +436,7 @@ function buildMenu(){
       return `<button class="menu-sign${m.go?'':' soon'}" data-mode="${m.id}" style="${box(x,y,bw,bh)}" aria-label="${m.label}${m.go?'':' (coming soon)'}">${cropHTML(M.signs,m.crop,M.signsSize)}${m.go?'':'<span class="ribbon">COMING SOON</span>'}</button>`}).join('')}
     <div class="menu-bar" style="${box(M.bar.x,M.bar.y,M.bar.w,M.bar.h)}">
       <span class="menu-cur"><span id="mGems"></span><span id="mToks"></span></span>
-      <button data-go="team">Team</button><button data-go="traits">Traits</button><button class="fs-btn">${fsEl()?'Exit full screen':'Full screen'}</button>
+      <button data-go="team">Team</button><button data-go="traits">Traits</button><button class="fs-btn">${fsEl()?'Exit full screen':'Full screen'}</button><button class="look-btn">${lookLabel()}</button>
     </div>`;
   // the hero image is 1024 x 1536; size it from its real size once loaded, in case the owner swaps it
   const him=st.querySelector('.menu-hero img');
@@ -442,7 +466,7 @@ const KIT={
   tabOn:{r:[762,284,356,140],cap:70},tabOff:{r:[1138,284,360,140],cap:70},
 };
 const BUTTON_SKINS=[   // which buttons get which colour; the first match wins
-  ['#mretry','green'],['#mback','blue'],['#bquit','red'],['.fs-btn','blue'],['.menu-bar button','blue'],['.to-menu','blue'],
+  ['#mretry','green'],['#mback','blue'],['#bquit','red'],['.fs-btn','blue'],['.look-btn','blue'],['.menu-bar button','blue'],['.to-menu','blue'],
   ['.lg-play','green'],['.lg-back','blue'],['.pull button','gold'],
 ];
 const cropVars=([x,y,w,h])=>`--cx:${x};--cy:${y};--cw:${w};--ch:${h}`;
@@ -734,6 +758,24 @@ $('#tauto').addEventListener('click',()=>{
 
 /* ---------------- battle ---------------- */
 const cv=$('#cv'),ctx=cv.getContext('2d');
+/* Sharp look: the canvas gets the screen's real pixels (its shown size x devicePixelRatio) and one scale keeps the
+   game in its 1280 x 720 units. Pictures drawn bigger than their file stay blocky (nearest neighbour); pictures
+   drawn smaller are averaged, so pixels stay even and edges stop flickering. Classic: 1280 x 720, always blocky. */
+let VSCALE=1;
+function sizeCanvas(){
+  let W=CW,H=CH;
+  if(SHARP&&cv.clientWidth){const s=cv.clientWidth*(window.devicePixelRatio||1)/CW;W=Math.round(CW*s);H=Math.round(CH*s)}
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  VSCALE=cv.width/CW;ctx.setTransform(VSCALE,0,0,VSCALE,0,0);
+}
+const rawDraw=ctx.drawImage.bind(ctx);
+ctx.drawImage=function(img,...a){
+  if(!SHARP)return rawDraw(img,...a);
+  const sw=a.length===8?a[2]:img.width,dw=a.length===8?a[6]:a.length===4?a[2]:img.width;
+  const t=ctx.getTransform(),scale=Math.hypot(t.a,t.b)*Math.abs(dw/(sw||1)),keep=ctx.imageSmoothingEnabled;
+  ctx.imageSmoothingEnabled=scale<.999;if(scale<.999)ctx.imageSmoothingQuality='high';
+  rawDraw(img,...a);ctx.imageSmoothingEnabled=keep;
+};
 let B=null,mouse=null,UI=[];
 const T=64;
 // Which side a battle is on: every battle today is Legacy; summon-side modes (Infinite...) will set 'summon'.
@@ -1607,6 +1649,7 @@ function fillPoly(p) {
 }
 
 function draw() {
+  sizeCanvas();
   // screen shake (step 2.7): bosses arriving, bombs, special moves; off when the player turns motion off
   if(B.quake>0){
     const k=B.qAmp*Math.min(1,B.quake/.2);
@@ -1714,7 +1757,7 @@ function drawScene() {
       }
       drawUnit(spr,f.r,x,bob,f.size,jig);
 
-      const s=unitScale(f.r,f.size),hh=spr.height*s;
+      const s=unitScale(f.r,f.size),hh=spr.height/SK(spr)*s;
       const yTop=unitTop(spr,f.r,x,f.size)+bob;
 
       if(f.hit>0||(f.open>0&&Math.floor(B.t*6)%2)) {   // hit, or a boss opening: flashes bright
@@ -1983,8 +2026,10 @@ function shadow(x,r,foe){
 }
 /* Finds the visible (non-transparent) part of a sprite so it can be centered on its tile */
 const BOX=new WeakMap();
+// the sprite's visible box in GAME pixels (a Sharp-look sprite has k real pixels per game pixel)
+const SK=spr=>spr.k||1;
 function bounds(spr){
-  const full={x0:0,y0:0,x1:spr.width-1,y1:spr.height-1};
+  const k=SK(spr),full={x0:0,y0:0,x1:spr.width/k-1,y1:spr.height/k-1};
   if(!spr.width||!spr.height)return full;
   if(BOX.has(spr))return BOX.get(spr);
   let d;
@@ -1994,7 +2039,7 @@ function bounds(spr){
     if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
   }
   if(x1<0)return full;
-  const b={x0,y0,x1,y1};BOX.set(spr,b);return b;
+  const b={x0:x0/k,y0:y0/k,x1:(x1+1)/k-1,y1:(y1+1)/k-1};BOX.set(spr,b);return b;
 }
 function unitTop(spr,r,x,foe){
   const b=bounds(spr),s=unitScale(r,foe);
@@ -2002,7 +2047,7 @@ function unitTop(spr,r,x,foe){
 }
 function drawUnit(spr,r,x,bob,foe,m){
   const b=bounds(spr),s=unitScale(r,foe);
-  const w=spr.width*s,h=spr.height*s;
+  const w=spr.width/SK(spr)*s,h=spr.height/SK(spr)*s;
   const cx=(b.x0+b.x1+1)/2*s,foot=(b.y1+1)*s;
   if(!m){ctx.drawImage(spr,Math.round(x-cx),Math.round(FOOT(r,x)-foot+bob),Math.round(w),Math.round(h));return}
   // game feel: m = {sx, sy, rot, dx, dy}; the sprite pivots at its feet
@@ -2122,7 +2167,7 @@ function hudArt(L){
     if(spr&&spr.width){
       const b=bounds(spr),bw=b.x1-b.x0+1,bh=Math.round((b.y1-b.y0+1)*.62); // top 62%: head and shoulders
       const k=Math.min((w-4)/bw,(h-3)/bh),dw=bw*k,dh=bh*k;
-      ctx.drawImage(spr,b.x0,b.y0,bw,bh,Math.round(cx-dw/2),y0+1,Math.round(dw),Math.round(dh));
+      {const q=SK(spr);ctx.drawImage(spr,b.x0*q,b.y0*q,bw*q,bh*q,Math.round(cx-dw/2),y0+1,Math.round(dw),Math.round(dh))}
     }
     if(!ok){ctx.fillStyle='rgba(10,6,20,.32)';ctx.fillRect(x0,y0,w,h)}
     if(cd>0){ctx.fillStyle='rgba(10,6,20,.42)';ctx.fillRect(x0,y0,w,h*cd/d.cd)}
