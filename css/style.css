@@ -117,7 +117,7 @@ main{padding-bottom:40px}
 #cv{width:100%;display:block;border:4px solid #000;border-radius:8px;background:#000;touch-action:manipulation;aspect-ratio:16/9}
 .under{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
 #info{flex:1;min-height:52px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-#modal{position:fixed;inset:0;background:rgba(5,3,12,.78);display:none;place-items:center;padding:16px;z-index:9}
+#modal{position:fixed;inset:0;background:rgba(5,3,12,.78);display:none;place-items:center;padding:16px;z-index:60}   /* above the menu and map screens (50) so Settings opens there too */
 #modal .panel{max-width:460px;text-align:center}
 #modal h2{font-size:40px}
 
@@ -374,3 +374,47 @@ body.fs #v-battle.on{position:fixed;inset:0;z-index:8;display:flex;flex-directio
 body.fs #v-battle.on #cv{width:min(100vw,calc((100vh - 56px)*16/9));width:min(100vw,calc((100dvh - 56px)*16/9));border-width:0;border-radius:0}
 body.fs #v-battle.on .under{margin:0;width:min(100vw,calc((100dvh - 56px)*16/9));padding:0 8px}
 body.fs:has(#v-battle.on){overflow:hidden}
+
+/* Settings panel (2026-12-17): frame, tabs and buttons are the owner's UI kit (dressed in js/game.js);
+   rows are plain cards. The middle scrolls when the panel is taller than the screen. */
+#modal .panel.settings{max-width:680px;width:100%;height:min(640px,calc(100dvh - 32px));display:flex;flex-direction:column;gap:10px;text-align:left}
+#mbody.settings h2{margin:0 auto;flex:none}
+.set-tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;flex:none}
+.set-tabs .skinned.tab{min-width:0;padding-inline:22px;font-size:15px}
+.set-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:2px 4px 2px 0}
+.set-body > *{flex:none}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;background:rgba(255,255,255,.07);border-radius:6px;padding:10px 14px;min-height:64px}
+.set-lab{display:grid;gap:3px;flex:1 1 200px;min-width:0}
+.set-lab b{font-size:17px;color:#f3eefe;font-weight:600}
+.set-lab small{font-size:12.5px;color:#b9aedb;line-height:1.35}
+.set-seg{display:flex;gap:4px;flex-wrap:wrap}
+.set-seg .skinned.tab{min-width:0;min-height:46px;padding-inline:16px;font-size:14px}
+.set-tog.skinned{min-width:116px;min-height:48px;font-size:15px}
+.set-row .fs-btn.skinned{min-height:48px;font-size:14px}
+.set-note{margin:0;padding:8px 12px;border-radius:6px;background:rgba(255,201,60,.12);color:#ffd76a;font-size:13px}
+.set-slide{flex:1 1 100%;display:flex;align-items:center;gap:12px}
+.set-pct{width:3.2em;text-align:right;font-size:15px}
+/* volume bar: light blue fill, white handle (drawn by CSS, no art) */
+.set-slide input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:44px;margin:0;background:transparent;cursor:pointer}
+.set-slide input[type=range]::-webkit-slider-runnable-track{height:16px;border:3px solid #120e1a;background:linear-gradient(#8fd3f0,#8fd3f0) 0 0/var(--p,100%) 100% no-repeat,#2a2340}
+.set-slide input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:34px;margin-top:-12px;background:#fff;border:3px solid #120e1a}
+.set-slide input[type=range]::-moz-range-track{height:10px;border:3px solid #120e1a;background:#2a2340}
+.set-slide input[type=range]::-moz-range-progress{height:10px;background:#8fd3f0}
+.set-slide input[type=range]::-moz-range-thumb{width:12px;height:28px;border-radius:0;background:#fff;border:3px solid #120e1a}
+.set-slide input[type=range]:disabled{opacity:.4;cursor:not-allowed}
+.set-code{display:flex;gap:8px;flex:1 1 100%}
+.set-code input{flex:1;min-width:0;min-height:50px;padding:0 12px;font:inherit;font-size:18px;letter-spacing:1px;text-transform:uppercase;color:#fff;background:#120e1a;border:3px solid #4a3f6b;border-radius:4px}
+.set-code input::placeholder{text-transform:none;color:#7c7099}
+.set-code input:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.set-code .skinned{min-width:130px}
+.set-msg{flex:1 1 100%;margin:0;font-size:15px}.set-msg.ok{color:#7dff9a}.set-msg.bad{color:#ff8a7a}
+.set-used{flex:1 1 100%;margin:0;font-size:12.5px;color:#b9aedb}
+.set-foot{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;flex:none}
+.set-foot .skinned{min-width:150px}
+@media (max-width:560px){
+  #mbody.settings.skinned-panel{padding:40px 20px 22px}
+  #modal:has(.settings){padding:10px}
+  #modal .panel.settings{height:calc(100dvh - 20px)}
+  .set-tabs .skinned.tab{padding-inline:14px;font-size:13px}
+  .set-row{padding:10px}
+}

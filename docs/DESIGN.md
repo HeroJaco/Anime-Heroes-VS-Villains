@@ -4,13 +4,15 @@ A pixel-art lane-defense game in the style of Plants vs. Zombies. Anime **heroes
 
 This file is the full vision. It is not a to-do list: see [ROADMAP.md](ROADMAP.md) for the build order.
 
+**Part 2 (below section 12)** adds the systems plan of 2026-12-17: the Story mode, hero levels, variants, the home-world rule, settings, a suggested build order and the problems to solve. Where Part 2 and Part 1 disagree, Part 2 is newer; the clashes are listed in Part 2, section 9.
+
 ---
 
 ## 1. The big idea: two sides of one game
 
 | | **Fair side** | **Roblox side** |
 |---|---|---|
-| Modes | Legacy (story), Roguelike | Summon, Traits, Infinite, Challenges, Raids, Events, Tournaments, PvP |
+| Modes | Legacy, Roguelike | Story, Summon, Traits, Infinite, Challenges, Raids, Events, Tournaments, PvP |
 | Feel | Classic PvZ | Collect, reroll, upgrade, compete with other players |
 | How you get heroes | Unlock them by playing | Summon with gems |
 | Allowed | Base hero stats, simple Legacy upgrades, Roguelike cards | Summons, traits, trait rerolls, stars from duplicates, 3-path upgrades, paid boosts |
@@ -42,7 +44,7 @@ This file is the full vision. It is not a to-do list: see [ROADMAP.md](ROADMAP.m
 
 ---
 
-## 4. Legacy mode (story, fair side)
+## 4. Legacy mode (fair side)
 
 - About **6 levels per world**, with more added over time.
 - **Each level unlocks a new hero** from that world's anime.
@@ -287,7 +289,7 @@ Some villains are **weak to certain elements.**
 ## 11. Technical rules
 
 - **Art is locked:** the owner makes all art. Code may position, scale and line things up with the art, but never draws, recolors or replaces it (see CLAUDE.md).
-- **Pixel art:** keep `image-rendering: pixelated` and `imageSmoothingEnabled = false`. Characters are chibi pixel sprites; new art keeps the same scale and palette.
+- **Pixel art:** keep `image-rendering: pixelated`. Enlarged pictures stay blocky; in the Sharp look (the default) shrunk pictures are averaged. The Classic look keeps the old 1280 x 720 always-blocky drawing (see CLAUDE.md). Characters are chibi pixel sprites; new art keeps the same scale and palette.
 - **Data first:** heroes, villains, worlds and levels are defined as data (role, element, cost, stats, abilities), so a new world is mostly new data plus art.
 - **Always playable:** keep the game playable after every step, and commit each working step with a clear message.
 - **Runs two ways:** by opening `index.html` directly from disk, and when the folder is served.
@@ -299,4 +301,159 @@ Some villains are **weak to certain elements.**
 | Decision | Comes up at |
 |---|---|
 | Do Legacy-unlocked heroes also unlock on the Roblox side? | Before the summon rework (roadmap step 3.1) |
-| Does the game stay in the browser, move to Roblox later, or both? | Before anything online: leaderboards, co-op, PvP (Phase 4) |
+| ~~Does the game stay in the browser, move to Roblox later, or both?~~ **Decided 2026-12-17: it will become a Roblox game.** The browser version is the prototype. | — |
+
+---
+---
+
+# Part 2: Systems plan (2026-12-17)
+
+The owner's plan for the systems still to come. Only the Settings screen (section 7) is built; the rest is design. Undecided points are marked **OPEN QUESTION**.
+
+---
+
+## 1. Game basics
+
+- **Board:** a top-down, slanted PvZ-style grid, one hero per tile. A money-maker hero (Bulma in World 1) works like PvZ's sun.
+  - **OPEN QUESTION:** 5 rows x 7 columns (this plan) or 5 x 9 (built now)? World 1's board art and the level balance use 5 x 9. Recommendation: keep 5 x 9 (see section 9).
+- **Style:** pixel art, chibi heroes and villains (Part 1, section 11).
+- **Worlds:** each map is one anime: its own heroes to unlock, its own villains, its own gimmick and a boss (World 1: Frieza). Each update adds a world.
+- **World order (draft):** Dragon Ball → Black Clover → Jujutsu Kaisen → Demon Slayer → Attack on Titan → One Punch Man.
+  - **OPEN QUESTION:** One Piece (Marineford) was planned as World 2 in Part 1 and the roadmap. Is it dropped, moved later, or still second?
+- **Platform:** it will become a Roblox game. The browser version is the prototype for the design, balance and art.
+
+---
+
+## 2. Game modes
+
+| Mode | Side | Heroes you use | Levels / traits | Status |
+|---|---|---|---|---|
+| **Story** | Roblox | Summoned heroes | Yes, both | New: to build |
+| **Legacy** | Fair | Unlocked by playing that world | No | World 1 built |
+| **Infinite** | Roblox | Summoned heroes | Yes | Planned |
+| **Roguelike** | Fair | Random each run | No (perk cards instead) | Planned |
+| **PvP** | Roblox | Summoned heroes | OPEN QUESTION: normalised for fairness? | Later |
+
+- **Story (the main mode; new players start here):** standard Roblox-style tower defense. You bring heroes from summons; they have levels and traits. Its levels can use worlds you have not cleared in Legacy.
+  - **OPEN QUESTION:** does Story have its own maps, or replay the Legacy worlds with harder waves?
+- **Legacy (separate from Story):** the fair, natural PvZ experience. About 6 levels per world (World 1 has 10, with challenge levels). You unlock that world's heroes level by level, and they counter its villains. No traits, no microtransactions. **Legacy pays out gems**, which buy summons for the other modes.
+- **Infinite:** endless waves and a highest-wave leaderboard.
+- **Roguelike:** random heroes and perks each wave, villains from mixed worlds.
+- **PvP:** later (Part 1, section 6: defeated villains get sent into the opponent's lanes).
+- **Menu:** if the menu gets crowded, the modes move into one **Game Modes** tab. Story needs a menu sign; the signs are the owner's art.
+
+---
+
+## 3. Hero types and variants
+
+- **Roles:** money maker, shooter, wall, slow/freeze, lobber, area damage, ground trap, one-shot (Part 1, section 7).
+- **One-time-use heroes:**
+  - **Traps** that deal damage to villains walking over them (like PvZ's Spikeweed).
+  - **Instant damage** (like Cherry Bomb). Chiaotzu's self-destruct (World 1) is the first.
+- **Variants** of an existing hero, like PvZ 2's Sunflower, Twin Sunflower and Sun-shroom:
+  - a stronger or more expensive version of a role (Twin Sunflower);
+  - a version that only works in some situations (Sun-shroom at night): for example a hero that only works in its home world, or on a world gimmick such as water lanes or night.
+  - In data, a variant is a hero entry with `base:` (the hero it varies) and optional `needs:` (the situation it needs).
+- **Elements and status effects:** Ice, Fire, Lightning, Curse, Wind (Part 1, section 8).
+- **3-path upgrades** (Bloons-style, 3 paths x 3 tiers, bought with in-match coins): Roblox-side modes only (Story, Infinite, PvP).
+
+---
+
+## 4. Home world rule (mainly Story, later)
+
+- A hero is strongest in **its home world.** Away from it, it loses some buffs or abilities but keeps the ones that are still useful.
+- Example: Goku in Jujutsu Kaisen keeps his Kamehameha but loses a Dragon Ball-only bonus, such as extra damage against Saiyan-hunting villains.
+- In data: each hero has `home:` (its world) and a list of abilities marked `homeOnly`.
+- **OPEN QUESTION:** what exactly is lost: a flat stat cut (for example -15%), only special abilities, or both?
+- **OPEN QUESTION:** does the rule apply in Infinite and PvP, where worlds mix?
+
+---
+
+## 5. Progression
+
+- **Hero levels** (Story side) only go up by **using the hero**: XP for battles it was in. There are no level-up materials.
+- **Less grind:**
+  - **Endgame levels** can be replayed for more XP.
+  - They can drop a **Max Level item** that takes one hero straight to max level.
+  - A player can only **hold a few Max Level items at a time** (cap suggested: 3).
+- **Traits** are a separate system: luck-based rerolls with tokens (already built in early form).
+- **OPEN QUESTION:** levels only, traits only, or both? The owner leans toward **both: levels = effort, traits = luck.**
+- **OPEN QUESTION:** does the Max Level item work on any hero, or only on certain ones (for example by rarity, or by world)?
+- **Stars:** summon duplicates add stars (+10% damage and health each). This is already built. Stars, levels and traits stack, so the numbers need a combined balance check.
+
+---
+
+## 6. Economy (how the sides connect)
+
+- **Gems:** earned in Legacy (and codes), spent on summons.
+- **Reroll tokens:** earned from levels (and codes), spent on traits.
+- **Summoned heroes and traits never enter Legacy or Roguelike** (Part 1, section 1).
+
+---
+
+## 7. Settings (built 2026-12-17)
+
+Open it from the **⚙ Settings** button on the main menu, the **Settings** button under the battle, or **SETTINGS** on the pause screen. Opening it pauses the battle.
+
+The settings are saved on the device, in `ahvv-settings`, shared by dev mode and the real game. Gems and used codes are saved in the game save, in `save.codes`.
+
+| Tab | Setting | What it does |
+|---|---|---|
+| **Codes** | Code box + Redeem | One use per save; not case-sensitive; shows success, not valid, or already used. The codes are in `CODES` at the top of `js/game.js`. |
+| **Audio** | Master, Music, Sound effects: ON/OFF + 0-100% | Sets the levels for `playMusic()` and `playSfx()`. **Placeholder:** the game has no sound files yet. |
+| **Graphics** | Look: Sharp / Classic | The same switch as the Look button and the V key. |
+| | Effects: Off / Low / Med / High | Off: only attacks and callout text. Low: + explosions. Med: + flashes, rings, gusts, sweeps. High: + dust. |
+| | Camera shake | Turns off screen shake (bosses, bombs, special moves). |
+| | Damage numbers | Hides the numbers that pop off villains. |
+| | Low detail mode | For weak phones: Classic drawing, effects capped at Low, no idle breathing. |
+| | Full screen | The same switch as the F key. |
+| **Gameplay** | Show free tiles | Lights up the free tiles while a hero is picked. |
+| | Show hero range | Shades the tiles the picked hero can hit, on the tile you point at. |
+| | Game speed: 1x / 2x / 3x | Starting speed; the in-battle speed button changes it too. |
+| | Pause when you leave | Switching tabs or apps pauses the battle. |
+
+- **Not built, on purpose:**
+  - **Auto-start next wave:** waves already come on a timer (and early once the field is clear), so there is no "start wave" step to automate.
+  - **Keybinds tab:** there are few keys so far (1-6, S, G, Space, V, F, Esc).
+- **Each tab with settings has Reset to default.**
+- **Adding a tab:** one entry in `SETTINGS_TABS` in `js/game.js`.
+- **Future Social tab** (with trading and PvP): accept trade requests, accept PvP requests, show my profile, friends only.
+
+---
+
+## 8. Suggested build order
+
+1. **Settings** (done).
+2. **Finish Legacy World 1:** the remaining art rehauls and their copyright-free twins (docs/COPYRIGHT-FREE.md), sound effects and music hooked into the Audio settings, and a balance pass.
+3. **Summon screen rework** (roadmap 3.1).
+   - Decide first whether Legacy heroes also unlock on the summon side.
+4. **Hero levels and XP** on summoned heroes: the data fields `lvl` and `xp`, XP after each Roblox-side battle, a level curve. Traits already exist, so this answers the levels-and-traits question in practice.
+5. **Story mode,** first version: World 1 maps with summoned heroes, harder waves, levels and traits on. It becomes the first menu sign (art needed: a Story sign).
+6. **Infinite mode** with a highest-wave score. It reuses the Story rules and is the natural place to test endgame XP.
+7. **Variants and one-time-use heroes:** add `base:` and `needs:` to the hero data, then the first trap hero.
+8. **3-path upgrades** for Roblox-side modes.
+9. **Max Level item** and replayable endgame levels, after levels have been played for a while.
+10. **Home world rule,** once there are two worlds to test it on.
+11. **World 2,** then one world per update.
+12. **Roguelike** (fair side: random heroes and perks).
+13. **Port to Roblox:** move saving, codes and currency to the server (DataStore) before anything online.
+14. **PvP and the Social settings tab.**
+
+---
+
+## 9. Problems and clashes to solve
+
+1. **Grid size:** this plan says about 5 x 7; the game, World 1's board art and the balance are 5 x 9. Changing it means new board art and a rebalance of every level. Recommendation: keep 5 x 9.
+2. **One Piece is missing** from the new world order, though Part 1 and the roadmap have Marineford as World 2 and One Piece prompts were started. Decide before World 2.
+3. **"Story" used to mean Legacy.** Part 1 called Legacy the story; Story is now a separate Roblox-side mode. The menu, the docs and the code (`side:'legacy'`) need clear names so players don't mix them up.
+4. **Codes and gems touch the fair side:** gems also buy the one Legacy upgrade per hero (1000 gems, Team screen). Free gems from codes can buy Legacy upgrades, which slightly breaks "no paid boosts in Legacy". If gems become buyable on Roblox, this becomes a real pay-to-win hole.
+   - Fix: pay for Legacy upgrades with something earned only in Legacy (stars, or Legacy coins).
+5. **Codes are only safe on a server:** in the browser, codes, gems and settings live in localStorage, so clearing site data resets codes and anyone can edit their gems. That's fine for a prototype; on Roblox the save, codes and currency must be checked on the server.
+6. **Levels by use plus replayable XP invites AFK farming,** especially in Infinite.
+   - Possible fixes: XP per wave survived with a daily cap, or XP only from first clears and endgame levels.
+7. **Stacking power:** stars (+10% each), levels, traits, 3-path upgrades and the home-world rule all multiply. Without one place that adds them up (the `stats()` function), Story balance will be hard.
+   - Plan the caps before building levels. For example: max level x1.5, stars x1.5, trait x1.2, with the home-world cut applied last.
+8. **The home-world rule vs mixed modes:** Infinite, PvP and Roguelike mix worlds, so every hero would be "away" all the time there. Decide per mode (see section 4).
+9. **Variants vs Legacy unlocks:** if a variant (like Twin Sunflower) is unlocked in Legacy, does it also appear on summon banners? It follows the same open decision as roadmap 3.1.
+10. **Copyright on Roblox:** real anime characters on a public Roblox game risk takedowns. The copyright-free twin of every model (docs/COPYRIGHT-FREE.md) is the fallback, so the game should be able to swap the whole art set with one setting before launch.
+11. **Menu art:** Story (and a Game Modes tab, if the menu gets crowded) needs new sign art from the owner. Code can't draw it (art is locked).

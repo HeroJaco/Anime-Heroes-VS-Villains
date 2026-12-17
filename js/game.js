@@ -1,5 +1,12 @@
 {
 const $=s=>document.querySelector(s);
+/* ---------------- CODES (Settings > Codes) ----------------
+   Add a code: one line, NAME:{gems:N, tok:N}. Players type it in any case (release = RELEASE);
+   each save can use a code once. tok = reroll tokens. Remove a line to switch a code off. */
+const CODES={
+  RELEASE:{gems:100},
+  NAMEK:{gems:250,tok:5},
+};
 /* ---------------- pixel chibi builder ---------------- */
 const SW=19,SH=23,OL='#120e1a';
 function grid(s){
@@ -210,9 +217,18 @@ function pngSprite(b64,k=1){
    Look button or the V key; the choice is saved. */
 const LOOK_KEY='ahvv-look';
 let SHARP=localStorage.getItem(LOOK_KEY)!=='classic'&&typeof SPRITE_PNG_HD!=='undefined';
+/* SETTINGS (2026-12-17): the player's sound, graphics and gameplay choices. Kept apart from the game save, so dev
+   mode and the real game share them; gems and redeemed codes stay in the game save (save.codes). */
+const SET_KEY='ahvv-settings';
+const SET_DEF={masterOn:1,masterVol:100,musicOn:1,musicVol:70,sfxOn:1,sfxVol:80,
+  effects:'high',shake:1,dmgNums:1,lowDetail:0,placeTiles:1,showRange:1,speed:1,autoPause:1};
+const SET=Object.assign({},SET_DEF);
+try{Object.assign(SET,JSON.parse(localStorage.getItem(SET_KEY))||{})}catch(e){}
+const saveSet=()=>{try{localStorage.setItem(SET_KEY,JSON.stringify(SET))}catch(e){}};
+const HIRES=()=>SHARP&&!SET.lowDetail;   // Low detail mode draws the way the Classic look does
 const STANDIN=[];
 function loadSprites(){
-  const P=SHARP?SPRITE_PNG_HD:SPRITE_PNG,k=SHARP?3:1;
+  const P=HIRES()?SPRITE_PNG_HD:SPRITE_PNG,k=HIRES()?3:1;
   for(const id in HEROES){const p=HEROES[id].img&&P[HEROES[id].img];if(p){SPR[id]=pngSprite(p,k);IMG[id]='data:image/png;base64,'+SPRITE_PNG[HEROES[id].img]}}
   for(const id in FOES){const p=FOES[id].img&&P[FOES[id].img];if(p)FSPR[id]=pngSprite(p,k)}
   // bare = the owner's picture once the armor or shield has broken (Zarbon's monster form, Android 19's broken palms)
@@ -436,7 +452,7 @@ function buildMenu(){
       return `<button class="menu-sign${m.go?'':' soon'}" data-mode="${m.id}" style="${box(x,y,bw,bh)}" aria-label="${m.label}${m.go?'':' (coming soon)'}">${cropHTML(M.signs,m.crop,M.signsSize)}${m.go?'':'<span class="ribbon">COMING SOON</span>'}</button>`}).join('')}
     <div class="menu-bar" style="${box(M.bar.x,M.bar.y,M.bar.w,M.bar.h)}">
       <span class="menu-cur"><span id="mGems"></span><span id="mToks"></span></span>
-      <button data-go="team">Team</button><button data-go="traits">Traits</button><button class="fs-btn">${fsEl()?'Exit full screen':'Full screen'}</button><button class="look-btn">${lookLabel()}</button>
+      <button data-go="team">Team</button><button data-go="traits">Traits</button><button class="fs-btn">${fsEl()?'Exit full screen':'Full screen'}</button><button class="set-btn">⚙ Settings</button>
     </div>`;
   // the hero image is 1024 x 1536; size it from its real size once loaded, in case the owner swaps it
   const him=st.querySelector('.menu-hero img');
@@ -466,7 +482,7 @@ const KIT={
   tabOn:{r:[762,284,356,140],cap:70},tabOff:{r:[1138,284,360,140],cap:70},
 };
 const BUTTON_SKINS=[   // which buttons get which colour; the first match wins
-  ['#mretry','green'],['#mback','blue'],['#bquit','red'],['.fs-btn','blue'],['.look-btn','blue'],['.menu-bar button','blue'],['.to-menu','blue'],
+  ['#mretry','green'],['.set-close','green'],['.set-redeem','gold'],['.set-reset','blue'],['.set-act','blue'],['.set-btn','gold'],['#mback','blue'],['#bquit','red'],['.fs-btn','blue'],['.look-btn','blue'],['.menu-bar button','blue'],['.to-menu','blue'],
   ['.lg-play','green'],['.lg-back','blue'],['.pull button','gold'],
 ];
 const cropVars=([x,y,w,h])=>`--cx:${x};--cy:${y};--cw:${w};--ch:${h}`;
@@ -508,6 +524,138 @@ let dressQueued=false;
 new MutationObserver(()=>{if(dressQueued)return;dressQueued=true;queueMicrotask(()=>{dressAll();dressQueued=false})})
   .observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-current','aria-pressed']});
 dressAll();
+
+/* ---------------- Settings (2026-12-17) ----------------
+   Opened by the Settings button (menu bar, under the battle) and the SETTINGS button on the pause screen.
+   ADD A TAB (e.g. Social for trade / PvP requests later): add an entry to SETTINGS_TABS. Rows are drawn from
+   their type: toggle (ON / OFF), choice (one of a few buttons), volume (ON / OFF and a 0-100% slider), button.
+   A row saves to SET[key] (defaults in SET_DEF) unless it has its own get / set; then() runs after a change;
+   off() returns a reason when the row can't be changed right now. A tab with no rows draws itself (Codes). */
+const SETTINGS_TABS=[
+  {id:'codes',label:'Codes',html:()=>codesHTML()},
+  {id:'audio',label:'Audio',note:'The game has no music or sound effects yet. These settings are ready and saved for when they are added.',rows:[
+    {type:'volume',key:'master',label:'Master'},
+    {type:'volume',key:'music',label:'Music'},
+    {type:'volume',key:'sfx',label:'Sound effects'},
+  ]},
+  {id:'graphics',label:'Graphics',rows:[
+    {type:'choice',key:'look',label:'Look',hint:'Sharp uses your screen\'s real pixels. Classic is the old 1280 x 720 (V key).',
+      opts:[['sharp','Sharp'],['classic','Classic']],get:()=>SHARP?'sharp':'classic',set:v=>{if((v==='sharp')!==SHARP)toggleLook()},def:'sharp',
+      off:()=>SET.lowDetail?'Low detail mode is on, so the Classic look is used':''},
+    {type:'choice',key:'effects',label:'Effects',hint:'Explosions, dust, flashes and rings',
+      opts:[['off','Off'],['low','Low'],['med','Med'],['high','High']],off:()=>SET.lowDetail?'Low detail mode keeps effects at Low':''},
+    {type:'toggle',key:'shake',label:'Camera shake',hint:'Bosses, bombs and special moves shake the screen'},
+    {type:'toggle',key:'dmgNums',label:'Damage numbers'},
+    {type:'toggle',key:'lowDetail',label:'Low detail mode',hint:'For slow phones: Classic look, Low effects, no idle animation',then:()=>loadSprites()},
+    {type:'button',label:'Full screen',cls:'fs-btn',text:()=>fsEl()?'Exit full screen':'Full screen'},
+  ]},
+  {id:'gameplay',label:'Gameplay',rows:[
+    {type:'toggle',key:'placeTiles',label:'Show free tiles',hint:'Light up the tiles you can use while placing a hero'},
+    {type:'toggle',key:'showRange',label:'Show hero range',hint:'Shade the tiles a hero can hit while placing it'},
+    {type:'choice',key:'speed',label:'Game speed',hint:'The speed button in battle changes this too',opts:[[1,'1x'],[2,'2x'],[3,'3x']],then:()=>{if(B)B.speed=SET.speed}},
+    {type:'toggle',key:'autoPause',label:'Pause when you leave',hint:'Switching tabs or apps pauses the battle'},
+  ]},
+];
+let setTab='codes',setMsg=null;
+const setOpen=()=>$('#modal').style.display==='grid'&&$('#mbody').classList.contains('settings');
+const setCurTab=()=>SETTINGS_TABS.find(t=>t.id===setTab)||SETTINGS_TABS[0];
+const rowVal=r=>r.get?r.get():SET[r.key];
+function setRow(r,v){if(r.set)r.set(v);else{SET[r.key]=v;saveSet()}if(r.then)r.then()}
+function rowHTML(r,i){
+  const why=r.off&&r.off(),dis=why?'disabled':'';
+  const lab=`<div class="set-lab"><b>${r.label}</b>${why||r.hint?`<small>${why||r.hint}</small>`:''}</div>`;
+  if(r.type==='toggle'){const on=!!rowVal(r);return `<div class="set-row">${lab}<button class="set-tog" data-i="${i}" aria-pressed="${on}" aria-label="${r.label}" ${dis}>${on?'ON':'OFF'}</button></div>`}
+  if(r.type==='choice'){const v=rowVal(r);return `<div class="set-row">${lab}<div class="set-seg" role="group" aria-label="${r.label}">${r.opts.map(([k,t],j)=>`<button class="set-opt" data-i="${i}" data-j="${j}" aria-pressed="${k===v}" ${dis}>${t}</button>`).join('')}</div></div>`}
+  if(r.type==='volume'){const on=!!SET[r.key+'On'],vol=SET[r.key+'Vol'];
+    return `<div class="set-row vol">${lab}<button class="set-tog" data-i="${i}" aria-pressed="${on}" aria-label="${r.label}">${on?'ON':'OFF'}</button>
+      <div class="set-slide"><input type="range" min="0" max="100" step="5" value="${vol}" style="--p:${vol}%" data-i="${i}" aria-label="${r.label} volume" ${on?'':'disabled'}><span class="set-pct">${vol}%</span></div></div>`}
+  if(r.type==='button')return `<div class="set-row">${lab}<button class="${r.cls||'set-act'}" data-i="${i}">${r.text()}</button></div>`;
+  return '';
+}
+function codesHTML(){
+  const used=Object.keys(save.codes||{});
+  return `<div class="set-row codes"><div class="set-lab"><b>Redeem a code</b><small>Codes give free gems and reroll tokens. Each code works once.</small></div>
+    <form class="set-code"><input id="setCode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter code..." aria-label="Code"><button class="set-redeem" type="submit">Redeem</button></form>
+    ${setMsg?`<p class="set-msg ${setMsg.ok?'ok':'bad'}" role="status">${setMsg.s}</p>`:''}
+    ${used.length?`<p class="set-used">Used: ${used.join(', ')}</p>`:''}</div>`;
+}
+function redeem(raw){
+  const c=raw.trim().toUpperCase(),k=Object.keys(CODES).find(n=>n.toUpperCase()===c),R=CODES[k];
+  if(!c)return {ok:0,s:'Type a code first.'};
+  if(!R)return {ok:0,s:'That code is not valid.'};
+  save.codes=save.codes||{};
+  if(save.codes[c])return {ok:0,s:'You already used that code.'};
+  save.codes[c]=Date.now();save.gems+=R.gems||0;save.tok+=R.tok||0;persist();cur();
+  return {ok:1,s:'Code redeemed! '+[R.gems?'+'+R.gems+' 💎':'',R.tok?'+'+R.tok+' 🎲':''].filter(Boolean).join('  ')};
+}
+let setDrawn=null;
+function renderSettings(focus){
+  const T=setCurTab(),mb=$('#mbody'),old=mb.querySelector('.set-body'),keep=setDrawn===T.id&&old?old.scrollTop:0;   // same tab: keep the scroll place
+  setDrawn=T.id;
+  mb.innerHTML=`<h2>Settings</h2>
+    <div class="set-tabs" role="tablist" aria-label="Settings">${SETTINGS_TABS.map(t=>`<button class="set-tab" role="tab" data-tab="${t.id}" aria-selected="${t===T}">${t.label}</button>`).join('')}</div>
+    <div class="set-body" role="tabpanel" aria-label="${T.label}">${T.note?`<p class="set-note">${T.note}</p>`:''}${T.rows?T.rows.map(rowHTML).join(''):T.html()}</div>
+    <div class="set-foot">${T.rows?'<button class="set-reset">Reset to default</button>':''}<button class="set-close">Close</button></div>
+    <button class="xbtn crop kit set-x" aria-label="Close settings"></button>`;
+  mb.querySelectorAll('.set-tab').forEach(b=>dressButton(b,b.getAttribute('aria-selected')==='true'?'tabOn':'tabOff'));
+  mb.querySelectorAll('.set-opt').forEach(b=>dressButton(b,b.getAttribute('aria-pressed')==='true'?'tabOn':'tabOff'));
+  mb.querySelectorAll('.set-tog').forEach(b=>dressButton(b,b.getAttribute('aria-pressed')==='true'?'green':'red'));
+  dressAll();
+  mb.querySelector('.set-body').scrollTop=keep;
+  const f=focus&&mb.querySelector(focus);if(f)f.focus({preventScroll:true});
+}
+function openSettings(tab){
+  if(B&&!B.over&&view==='battle')B.paused=true;   // the battle waits while the panel is open
+  if(tab)setTab=tab;setMsg=null;
+  const mb=$('#mbody');mb.classList.remove('results');mb.classList.add('settings');
+  $('#modal').style.display='grid';setDrawn=null;renderSettings(`[data-tab="${setCurTab().id}"]`);
+}
+function closeSettings(){$('#modal').style.display='none';$('#mbody').classList.remove('settings')}
+$('#mbody').addEventListener('click',e=>{
+  if(!setOpen())return;
+  const b=e.target.closest('button');if(!b)return;
+  if(b.matches('.set-x,.set-close'))return closeSettings();
+  if(b.dataset.tab){setTab=b.dataset.tab;setMsg=null;return renderSettings(`[data-tab="${setTab}"]`)}
+  const T=setCurTab();if(!T.rows)return;
+  if(b.matches('.set-reset')){
+    for(const r of T.rows){
+      if(r.type==='volume'){SET[r.key+'On']=SET_DEF[r.key+'On'];SET[r.key+'Vol']=SET_DEF[r.key+'Vol']}
+      else if(r.type!=='button'&&rowVal(r)!==(r.def??SET_DEF[r.key]))setRow(r,r.def??SET_DEF[r.key]);
+    }
+    saveSet();applyAudio();return renderSettings('.set-reset');
+  }
+  const i=+b.dataset.i,r=T.rows[i];if(!r||b.dataset.i==null)return;
+  if(r.type==='toggle')setRow(r,rowVal(r)?0:1);
+  else if(r.type==='choice')setRow(r,r.opts[+b.dataset.j][0]);
+  else if(r.type==='volume'){SET[r.key+'On']=SET[r.key+'On']?0:1;saveSet();applyAudio()}
+  else if(r.type==='button'){if(r.act)r.act();return}   // full screen: the shared handler toggles it and relabels the button
+  renderSettings(`[data-i="${i}"]${b.dataset.j!=null?`[data-j="${b.dataset.j}"]`:''}`);
+});
+$('#mbody').addEventListener('submit',e=>{
+  if(!e.target.matches('.set-code'))return;
+  e.preventDefault();setMsg=redeem($('#setCode').value);renderSettings('#setCode');
+});
+$('#mbody').addEventListener('input',e=>{   // volume sliders: change the sound at once, save when let go
+  const s=e.target;if(!setOpen()||s.type!=='range')return;
+  const r=setCurTab().rows[+s.dataset.i];SET[r.key+'Vol']=+s.value;s.style.setProperty('--p',s.value+'%');s.nextElementSibling.textContent=s.value+'%';applyAudio();
+});
+$('#mbody').addEventListener('change',e=>{if(e.target.type==='range')saveSet()});
+document.addEventListener('click',e=>{if(e.target.closest('.set-btn'))openSettings()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&setOpen()){e.preventDefault();closeSettings()}});
+// Pause when you leave (Settings > Gameplay): switching tab or app pauses the battle
+const autoPause=()=>{if(SET.autoPause&&B&&!B.over&&view==='battle')B.paused=true};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)autoPause()});
+window.addEventListener('blur',autoPause);
+
+/* Sound (2026-12-17): the game has no sound files yet; the Audio settings set these levels. When sounds are added,
+   play them with playSfx('assets/audio/hit.mp3') and playMusic('assets/audio/world1.mp3'). Plain <audio>, so they
+   also work when the game is opened from disk. */
+const audioLevel=ch=>SET.masterOn&&SET[ch+'On']?SET.masterVol/100*SET[ch+'Vol']/100:0;
+let MUSIC=null;
+function applyAudio(){if(!MUSIC)return;MUSIC.volume=audioLevel('music');if(MUSIC.volume<=0)MUSIC.pause();else if(MUSIC.paused)MUSIC.play().catch(()=>{})}
+function playMusic(src){if(!MUSIC){MUSIC=new Audio();MUSIC.loop=true}if(!MUSIC.src.endsWith(src))MUSIC.src=src;applyAudio()}
+function stopMusic(){if(MUSIC)MUSIC.pause()}
+function playSfx(src){const v=audioLevel('sfx');if(v<=0)return;const a=new Audio(src);a.volume=v;a.play().catch(()=>{})}
 
 /* ---------------- Legacy map (step 2.3) ----------------
    The owner's art: legacy-bg.png behind everything, each world's map, and level-nodes.png markers.
@@ -764,13 +912,13 @@ const cv=$('#cv'),ctx=cv.getContext('2d');
 let VSCALE=1;
 function sizeCanvas(){
   let W=CW,H=CH;
-  if(SHARP&&cv.clientWidth){const s=cv.clientWidth*(window.devicePixelRatio||1)/CW;W=Math.round(CW*s);H=Math.round(CH*s)}
+  if(HIRES()&&cv.clientWidth){const s=cv.clientWidth*(window.devicePixelRatio||1)/CW;W=Math.round(CW*s);H=Math.round(CH*s)}
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
   VSCALE=cv.width/CW;ctx.setTransform(VSCALE,0,0,VSCALE,0,0);
 }
 const rawDraw=ctx.drawImage.bind(ctx);
 ctx.drawImage=function(img,...a){
-  if(!SHARP)return rawDraw(img,...a);
+  if(!HIRES())return rawDraw(img,...a);
   const sw=a.length===8?a[2]:img.width,dw=a.length===8?a[6]:a.length===4?a[2]:img.width;
   const t=ctx.getTransform(),scale=Math.hypot(t.a,t.b)*Math.abs(dw/(sw||1)),keep=ctx.imageSmoothingEnabled;
   ctx.imageSmoothingEnabled=scale<.999;if(scale<.999)ctx.imageSmoothingQuality='high';
@@ -803,7 +951,7 @@ function makeWaves(w,L){
 }
 function startLevel(w,L){
   setGrid(WORLD_GRID[w]);UNIT=UNIT_SCALES[w];
-  B={w,L,side:'legacy',coins:150,heroes:[],foes:[],shots:[],drops:[],fx:[],t:0,wi:0,next:18,last:0,queue:[],waves:makeWaves(w,L),bells:[1,1,1,1,1],dmg:{},made:{},placed:[],pick:null,shovel:false,cds:{},speed:1,paused:false,over:false,sky:6,banner:null,tint:0,selH:null,flying:[],pop:0,poor:0,shake:{},dying:[],lastKill:null,reward:null};
+  B={w,L,side:'legacy',coins:150,heroes:[],foes:[],shots:[],drops:[],fx:[],t:0,wi:0,next:18,last:0,queue:[],waves:makeWaves(w,L),bells:[1,1,1,1,1],dmg:{},made:{},placed:[],pick:null,shovel:false,cds:{},speed:SET.speed||1,paused:false,over:false,sky:6,banner:null,tint:0,selH:null,flying:[],pop:0,poor:0,shake:{},dying:[],lastKill:null,reward:null};
   B.guards=LANE_GUARD[w]?Array.from({length:ROWS},()=>({u:-.35,go:false,gone:false,hit:new Set()})):null;
   const ch=LEVEL(w,L).ch;
   if(ch){B.ch=ch;B.team=chTeam(w,L).slice(0,chSlots(w,L));if(ch.coins)B.coins=ch.coins;if(ch.noGuard)B.guards=null}
@@ -816,7 +964,7 @@ const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;   // no sc
 const SHOUTS=['HYAH!','HAA!','ORA!'];
 function moveBanner(h){const d=HEROES[h.id];B.move={id:h.id,name:d.move||'Special Move',hero:d.n,tag:d.tag||'',col:MOVE_COL[d.element||'none'],t:2,max:2}}
 function shout(h,s,col){const x=tileCenterX(h.r,h.c);fx({type:'shout',x,y:unitTop(SPR[h.id],h.r,x)-14,s,col:col||'#ffffff',t:.9,max:.9})}   // just above the hero's head
-function quake(t,amp){if(!REDUCED&&B){B.quake=Math.max(B.quake||0,t);B.qAmp=Math.max(B.quake>t?B.qAmp||0:0,amp)}}
+function quake(t,amp){if(!REDUCED&&SET.shake&&B){B.quake=Math.max(B.quake||0,t);B.qAmp=Math.max(B.quake>t?B.qAmp||0:0,amp)}}
 const fmtNum=n=>{n=Math.round(n);return n>=10000?Math.round(n/1000)+'K':n>=1000?(n/1000).toFixed(1).replace(/\.0$/,'')+'K':''+n};
 // gems and tokens for winning a level (first clear pays more)
 const winLoot=(w,L)=>({gems:LG.prog[w]<L?300+(LEVEL(w,L).boss?500:0)+(LEVEL(w,L).ch?100:0):100,tok:5});
@@ -824,7 +972,14 @@ const winLoot=(w,L)=>({gems:LG.prog[w]<L?300+(LEVEL(w,L).boss?500:0)+(LEVEL(w,L)
 const chTeam=(w,L)=>{const ch=LEVEL(w,L).ch||{};return LG.load.filter(id=>!(ch.ban||[]).includes(id))};
 const chSlots=(w,L)=>(LEVEL(w,L).ch||{}).slots||6;
 function banner(txt,sub,t,col){if(B)B.banner={txt,sub,t,max:t,col:col||'#ffc93c'}}
-function fx(o){B.fx.push(Object.assign({t:.8,max:.8},o))}
+// Effects setting: what each effect needs. 0 (or not listed) = always shown: attacks, beams, callout text.
+const FX_TIER={boom:1,ring:2,flash:2,gust:2,sweep:2,dust:3};
+const fxLevel=()=>Math.min({off:0,low:1,med:2,high:3}[SET.effects]??3,SET.lowDetail?1:3);
+function fx(o){
+  if(o.type==='dmg'&&!SET.dmgNums)return;   // Damage numbers setting
+  if((FX_TIER[o.type]||0)>fxLevel())return;
+  B.fx.push(Object.assign({t:.8,max:.8},o));
+}
 function pick(id){
   if(!B)return;
   if(id==='shovel'){B.shovel=!B.shovel;B.pick=null}
@@ -1198,6 +1353,7 @@ cv.addEventListener('click',e=>{
 
 document.addEventListener('keydown',e=>{
   if(view!=='battle'||!B)return;
+  if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)||$('#modal').style.display==='grid')return;   // typing a code / a panel is open
 
   if(e.key==='Escape') {
     B.pick=null;
@@ -1216,6 +1372,7 @@ document.addEventListener('keydown',e=>{
   }
 });
 
+function cycleSpeed(){B.speed=B.speed===1?2:B.speed===2?3:1;SET.speed=B.speed;saveSet()}   // remembered (Settings > Gameplay)
 function togglePause() {
   if(B&&!B.over)B.paused=!B.paused;
 }
@@ -1671,6 +1828,10 @@ function drawScene() {
     }
   }
 
+  if(B.pick&&!B.paused&&SET.placeTiles){   // Show free tiles while placing (Settings > Gameplay)
+    ctx.fillStyle='rgba(255,255,255,.12)';
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(!B.heroes.some(h=>h.r===r&&h.c===c))fillPoly(tilePoly(r,c));
+  }
   if(mouse&&(B.pick||B.shovel)&&!B.paused) {
     const t=tileAt(mouse);
 
@@ -1681,6 +1842,7 @@ function drawScene() {
       fillPoly(tilePoly(t.r,t.c));
 
       if(B.pick&&!B.heroes.some(h=>h.r===t.r&&h.c===t.c)) {
+        if(SET.showRange){ctx.fillStyle='rgba(95,200,255,.3)';for(const [rr,cc] of reachTiles(B.pick,t.r,t.c))if(rr!==t.r||cc!==t.c)fillPoly(tilePoly(rr,cc))}
         ctx.globalAlpha=.55;
         drawUnit(SPR[B.pick],t.r,tileCenterX(t.r,t.c),0);
         ctx.globalAlpha=1;
@@ -1942,6 +2104,7 @@ function drawScene() {
     ctx.fillRect(0,0,CW,CH);
     text('PAUSED',CW/2,CH/2,72,'#fff','center');
     text('Click the pause button or press Space',CW/2,CH/2+56,22,'#b9aedb','center');
+    const sx=CW/2-120,sy=CH/2+96;pill(sx,sy,240,60);text('SETTINGS',CW/2,sy+31,26,'#ffc93c','center');btn(sx,sy,240,60,()=>openSettings());
     if(!HUD_ART[B.w])hudPause();
   }
 }
@@ -2093,8 +2256,8 @@ function drawReward(R){
   lines.forEach(([s,c],i)=>{const q=Math.max(0,Math.min(1,(R.t-.7-i*.22)/.25));if(q>0){ctx.globalAlpha=q;outlined(s,CW/2,y+h/2+34+i*38-(1-q)*16,30,c);ctx.globalAlpha=1}});
 }
 function heroMotion(h){
-  const ph=h.ph||0,br=Math.sin(B.t*2.6+ph);
-  const m={sy:1+br*.025,sx:1-br*.015,rot:Math.sin(B.t*1.3+ph)*.02,dx:0,dy:0};
+  const ph=h.ph||0,still=SET.lowDetail,br=still?0:Math.sin(B.t*2.6+ph);   // Low detail: no idle breathing or sway
+  const m={sy:1+br*.025,sx:1-br*.015,rot:still?0:Math.sin(B.t*1.3+ph)*.02,dx:0,dy:0};
   if(h.kick>0){                                   // lean back, then snap forward
     const p=1-h.kick/.18,back=p<.35?p/.35:0,fwd=p>=.35?Math.sin((p-.35)/.65*Math.PI):0;
     m.rot+=-.1*back+.07*fwd;m.dx+=-4*back+4*fwd;m.sy*=1-.05*back;
@@ -2113,6 +2276,16 @@ function heroMotion(h){
   return m;
 }
 
+// the tiles a hero can hit from (r,c), for the range preview while placing (matches the attack code in update())
+function reachTiles(id,r,c){
+  const d=HEROES[id],out=[];
+  const span=(c0,c1,rows=[r])=>{for(const rr of rows)if(rr>=0&&rr<ROWS)for(let cc=Math.max(0,c0);cc<=Math.min(COLS-1,c1);cc++)out.push([rr,cc])};
+  if(['shoot','beam','lob'].includes(d.attack))span(c,COLS-1);            // the rest of the lane
+  else if(d.attack==='brawl')span(c,Math.floor(c+.5+(d.range||1)));       // fists: range tiles ahead
+  else if(d.os==='blast')span(c-1,c+1,[r-1,r,r+1]);                       // bombs: 3 x 3
+  else if(d.os==='counter')span(c-1,c+1);                                 // the tiles either side
+  return out;                                                             // money makers and walls: none
+}
 function btn(x,y,w,h,act) {
   UI.push({x,y,w,h,act});
 }
@@ -2157,7 +2330,7 @@ function hudArt(L){
   if(boss)bossBar(boss);
   text('x'+B.speed,L.speed.x,660,23,'#3fd0b6','center');
   text('SPEED',L.speed.x,685,11,'#b9aedb','center');
-  btn(...L.speed.hit,()=>{B.speed=B.speed===1?2:B.speed===2?3:1});
+  btn(...L.speed.hit,()=>{cycleSpeed()});
   L.cards.forEach(([x0,y0,x1,y1],i)=>{
     const id=TEAM()[i],w=x1-x0,h=y1-y0;
     if(id&&B.shake[id]>0){x0+=shakeX(id);x1+=shakeX(id)}
@@ -2224,7 +2397,7 @@ function hud() {
   text('SPEED',53,by+70,11,'#b9aedb','center');
 
   btn(12,by+17,82,bh-26,()=>{
-    B.speed=B.speed===1?2:B.speed===2?3:1;
+    cycleSpeed();
   });
 
   for(let i=0;i<6;i++) {
@@ -2357,7 +2530,7 @@ function end(win) {
       <button id="mretry">${win?'Play again':'Retry'}</button>
       <button id="mback">Back to map</button>
     </div>`;
-  $('#mbody').classList.add('results');
+  $('#mbody').classList.remove('settings');$('#mbody').classList.add('results');
   countUp();
   $('#modal').style.display='grid';
 
