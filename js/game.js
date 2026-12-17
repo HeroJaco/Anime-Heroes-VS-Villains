@@ -72,7 +72,7 @@ function sprite(look,k,flip){
             used at base stats, and stay usable in every later world. Summoned heroes, stars
             and traits belong to the summon side (save.own / save.load) and never enter Legacy. */
 const HEROES={
-  penny:{n:'Bulma',t:'Capsule Corp Genius',img:'heroes/Chibi Bulma Ready for Battle',w:1,rar:'R',cost:80,cd:7,hp:420,role:'money',element:null,attack:'coin',make:25,every:9,d:'Capsule Corp gadgets make yen: +25 every 9s',look:{hair:'#168bd0',style:'bob',outfit:'#f4f7ff',accent:'#e8453c',pants:'#168bd0',item:'coin'}},
+  penny:{n:'Bulma',t:'Capsule Corp Genius',img:'heroes/Chibi Bulma Ready for Battle',w:1,rar:'R',cost:80,cd:7,hp:420,role:'money',element:null,attack:'coin',make:50,every:16,d:'Capsule Corp gadgets make yen: +50 every 16s',look:{hair:'#168bd0',style:'bob',outfit:'#f4f7ff',accent:'#e8453c',pants:'#168bd0',item:'coin'}},
   ren:{n:'Krillin',t:'Turtle School Fighter',img:'heroes/krillin',w:1,rar:'R',cost:80,cd:7,hp:900,role:'brawler',element:null,attack:'brawl',dmg:48,rate:1.0,range:2.4,d:'Rushes nearby villains with fast martial-arts punches',look:{hair:'#17121a',style:'spiky',outfit:'#c92d32',accent:'#f2c23b',pants:'#315fb0',item:'fists'}},
   tetsu:{n:'Goku',t:'Saiyan Hero',img:'heroes/goku',w:1,rar:'R',cost:100,cd:15,hp:650,role:'area',element:null,attack:'beam',dmg:65,rate:3,ult:25,move:'Spirit Bomb',tag:'AOE',d:'Kamehameha hits the whole lane; a Spirit Bomb every 25s hits every villain',look:{hair:'#f4f1ff',style:'spiky',outfit:'#20172c',accent:'#7650a8',pants:'#20172c',item:'staff'}},
   vegeta:{n:'Vegeta',t:'Saiyan Prince',w:1,rar:'R',cost:100,cd:7,hp:300,role:'shooter',element:null,attack:'shoot',dmg:20,rate:1.4,pc:'#8fd8ff',img:'heroes/vegeta',story:1,d:'Rapid ki blasts down his lane'},
@@ -87,7 +87,7 @@ const HEROES={
   bakuha:{n:'Bakuha',t:'Blast Bomber',w:1,rar:'E',cost:150,cd:30,hp:9999,role:'oneshot',element:'fire',attack:'oneshot',os:'blast',dmg:900,d:'One-use blast hitting a 3×3 area',look:{hair:'#ff5a2a',style:'spiky',outfit:'#3d2b2b',accent:'#ffd54a',pants:'#2a1f1f',item:'bomb'}},
   jin:{n:'Jin',t:'Counter Monk',w:1,rar:'E',cost:75,cd:25,hp:9999,role:'oneshot',element:null,attack:'oneshot',os:'counter',dmg:3000,art:'ren',d:'Waits in a counter stance, then one-shots the first villain that comes close',look:{}},
   akane:{n:'Akane',t:'Crimson Mask Sorceress',w:1,rar:'M',cost:300,cd:15,hp:500,role:'area',element:'curse',attack:'beam',dmg:65,rate:3,ult:25,move:'Crimson Field',tag:'AOE',d:'Beam hits the whole lane; Domain every 25s hits every foe',look:{hair:'#d22a4a',style:'long',face:'mask',outfit:'#1d1730',accent:'#e8453c',pants:'#151024',item:'staff'}},
-  goldie:{n:'Goldie',t:'Treasure Navigator',w:2,rar:'E',cost:75,cd:7,hp:300,role:'money',element:null,attack:'coin',make:25,every:7,d:'Finds treasure: +25 every 7s',look:{hair:'#ffd54a',style:'tricorn',outfit:'#2f6fa8',accent:'#ffd54a',pants:'#1f3a6b',item:'coin'}},
+  goldie:{n:'Goldie',t:'Treasure Navigator',w:2,rar:'E',cost:75,cd:7,hp:300,role:'money',element:null,attack:'coin',make:50,every:12,d:'Finds treasure: +50 every 12s',look:{hair:'#ffd54a',style:'tricorn',outfit:'#2f6fa8',accent:'#ffd54a',pants:'#1f3a6b',item:'coin'}},
   rook:{n:'Rook',t:'Deckhand Gunner',w:2,rar:'R',cost:175,cd:7,hp:300,role:'shooter',element:null,attack:'shoot',dmg:12,rate:.55,pc:'#ffd54a',d:'Rapid-fire flintlock',look:{hair:'#8a5a34',style:'bandana',band:'#2f6fa8',outfit:'#e9e4d4',accent:'#2f6fa8',pants:'#3b3b46',item:'gun'}},
   gus:{n:'Gus',t:'Anchor Brute',w:2,rar:'R',cost:125,cd:20,hp:3400,role:'wall',element:'wind',attack:'wall',d:'Toughest wall; sometimes knocks foes back',look:{hair:'#3b2a1f',style:'bandana',band:'#8b97a5',skin:'#d9a37a',outfit:'#4b5a6b',accent:'#c7d0db',pants:'#2e3540',item:'anchor'}},
   mae:{n:'Mae',t:'Mortar Gunner',w:2,rar:'E',cost:250,cd:8,hp:300,role:'lobber',element:null,attack:'lob',dmg:50,rate:2.6,d:'Lobs shells that splash nearby lanes',look:{hair:'#ff6f61',style:'bun',outfit:'#3a5a40',accent:'#d9b26f',pants:'#2b3f2e',item:'cannon'}},
@@ -161,7 +161,7 @@ const WORLDS=[
       {hp:1.55,unlock:'chiaotzu',waves:[
         {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2},{blob:4,scout:1,crawler:3,shield:1,elite:1,hulk:3},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:5,drone:1,burrower:1,babidi:1},{blob:4,scout:1,crawler:3,trooper:1,elite:1,hulk:6,brute:1},{blob:4,scout:1,crawler:3,trooper:1,shield:1,elite:1,hulk:7,drone:1,burrower:1,babidi:1},{blob:6,scout:2,crawler:5,trooper:2,shield:2,elite:1,hulk:12,drone:2,burrower:2,brute:2,babidi:2}]},
       // Challenge: Ginyu Force raid. No Bulma; extra starting yen and faster sky cash instead.
-      {hp:1.7,ch:{n:'Ginyu Force Raid',d:'Bulma sits this one out: start with 350 yen, and cash falls from the sky a bit faster.',ban:['penny'],coins:350,sky:8},waves:[
+      {hp:1.7,ch:{n:'Ginyu Force Raid',d:'Bulma sits this one out: start with 350 yen, and cash falls from the sky a bit faster.',ban:['penny'],coins:350,sky:14},waves:[
         {blob:3,crawler:2,scout:1},{blob:3,scout:2,crawler:2,hulk:2},{blob:3,scout:2,crawler:2,trooper:1,hulk:3,captain:1},{blob:3,scout:2,crawler:3,elite:1,hulk:4,babidi:1},{blob:4,scout:2,crawler:3,trooper:1,elite:1,hulk:5,brute:1},{blob:5,scout:3,crawler:4,trooper:2,elite:1,hulk:9,captain:2,brute:1,babidi:1}]},
       {hp:1.6,boss:1,waves:[
         {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2,drone:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:4,burrower:1,brute:1,babidi:1},{blob:4,scout:1,crawler:4,elite:1,shield:1,hulk:5,captain:1},{blob:4,scout:1,crawler:3,trooper:1,elite:1,hulk:6,drone:1,burrower:1,brute:1,glutton:1,babidi:1},{blob:4,scout:2,crawler:3,trooper:1,shield:1,elite:1,hulk:7,captain:1,brute:1},{blob:6,scout:2,crawler:6,trooper:2,shield:2,elite:1,hulk:12,drone:2,burrower:2,captain:2,brute:2,glutton:2,babidi:2}]},
@@ -1179,10 +1179,10 @@ function update(dt) {
     B.cds[k]=Math.max(0,B.cds[k]-dt);
 
   if((B.sky-=dt)<=0) {
-    B.sky=(B.ch&&B.ch.sky)||10;
+    B.sky=(B.ch&&B.ch.sky)||18;   // a 50-yen stack every 18 s (was 25 every 10 s)
     const r=Math.floor(Math.random()*ROWS);
     const x=ux(r,.6+Math.random()*(COLS-1.2));
-    B.drops.push({x,y:-24,ty:RG[r].yc,val:25,life:8,kind:'sky',ph:Math.random()*6,age:0,sx:0});
+    B.drops.push({x,y:-24,ty:RG[r].yc,val:50,life:8,kind:'sky',ph:Math.random()*6,age:0,sx:0});
   }
 
   const field=!B.queue.length&&!B.foes.length;
