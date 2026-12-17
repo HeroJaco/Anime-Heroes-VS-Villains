@@ -373,6 +373,10 @@ function drawCash(x,y,w){
 const ALIEN_BOARD_DATA='assets/world1-board.png';
 const ALIEN_BOARD=new Image();ALIEN_BOARD.src=ALIEN_BOARD_DATA;
 const BG={1:ALIEN_BOARD},BGURL={1:ALIEN_BOARD_DATA};   // a world with no board art yet has none here
+// The owner's crisp redraw of a board (same tiles and HUD frames in the same places): used by the Sharp look;
+// the Classic look keeps the original, so V compares them. A world with no crisp board uses its original in both.
+const BG_SHARP={1:Object.assign(new Image(),{src:'assets/world1-board-crisp-2.png'})};
+const boardImg=w=>{const c=BG_SHARP[w];return HIRES()&&c&&c.complete&&c.naturalWidth?c:BG[w]};
 
 /* ---------------- views ---------------- */
 let view='menu';
@@ -1818,7 +1822,7 @@ function draw() {
 function drawScene() {
   ctx.imageSmoothingEnabled=false;
   UI=[];
-  ctx.drawImage(BG[B.w],0,0,CW,CH);
+  ctx.drawImage(boardImg(B.w),0,0,CW,CH);
   if(B.showGrid){
     ctx.strokeStyle='rgba(255,255,0,.9)';ctx.lineWidth=2;
     for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
