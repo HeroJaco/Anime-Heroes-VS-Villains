@@ -716,7 +716,7 @@ function makeWaves(w,L){
 }
 function startLevel(w,L){
   setGrid(WORLD_GRID[w]);UNIT=UNIT_SCALES[w];
-  B={w,L,side:'legacy',coins:150,heroes:[],foes:[],shots:[],drops:[],fx:[],t:0,wi:0,next:18,last:0,queue:[],waves:makeWaves(w,L),bells:[1,1,1,1,1],pick:null,shovel:false,cds:{},speed:1,paused:false,over:false,sky:6,banner:null,tint:0,selH:null,flying:[],pop:0,poor:0,shake:{},dying:[],lastKill:null,reward:null};
+  B={w,L,side:'legacy',coins:150,heroes:[],foes:[],shots:[],drops:[],fx:[],t:0,wi:0,next:18,last:0,queue:[],waves:makeWaves(w,L),bells:[1,1,1,1,1],dmg:{},made:{},placed:[],pick:null,shovel:false,cds:{},speed:1,paused:false,over:false,sky:6,banner:null,tint:0,selH:null,flying:[],pop:0,poor:0,shake:{},dying:[],lastKill:null,reward:null};
   B.guards=LANE_GUARD[w]?Array.from({length:ROWS},()=>({u:-.35,go:false,gone:false,hit:new Set()})):null;
   const ch=LEVEL(w,L).ch;
   if(ch){B.ch=ch;B.team=chTeam(w,L).slice(0,chSlots(w,L));if(ch.coins)B.coins=ch.coins;if(ch.noGuard)B.guards=null}
@@ -790,7 +790,7 @@ function applyElement(f,el,dmg,chained){
   if(el==='fire'){
     if(f.slow>0||f.frz>0){f.slow=0;f.frz=0;f.chill=0;fx({type:'txt',x:ux(f.r,f.u),y:RG[f.r].top-34,s:'MELT',col:E.col})}
     f.bdps=Math.max(f.burn>0?f.bdps:0,dmg*E.burnPct);   // a weaker hit never lowers a burn already going
-    f.burn=E.burn;
+    f.burn=E.burn;f.bsrc=credit;
   }
   if(el==='lightning'){
     if(!f.boss&&Math.random()<E.stunChance)f.stun=E.stun;
@@ -881,7 +881,16 @@ function spawnFoe(q){
 }
 // el: the element of the hit (by default the element of src, the hero that hit); chained: a lightning jump
 // open: the hit goes round shields (special moves)
+/* Damage per hero (step 2.16a, for the results screen): who dealt each hit. Lightning jumps and burn
+   ticks are credited to the hero whose hit caused them (credit = that hero's id while its effect runs). */
+let credit=null;
+const pool=f=>Math.max(0,f.hp)+(f.arm||0)+(f.shd||0);
 function hurt(f,dmg,src,col,el,chained,open){
+  const who=src&&src.id&&HEROES[src.id]?src.id:credit,before=pool(f);
+  hurtRaw(f,dmg,src,col,el,chained,open);
+  if(who&&B&&B.dmg)B.dmg[who]=(B.dmg[who]||0)+Math.max(0,before-pool(f));
+}
+function hurtRaw(f,dmg,src,col,el,chained,open){
   const crit=src&&src.crit&&Math.random()<src.crit;if(crit)dmg*=2.5;
   el=el||(src&&src.id&&HEROES[src.id]&&HEROES[src.id].element)||null;
   const weak=el&&FOES[f.id].weak===el;
@@ -904,7 +913,7 @@ function hurt(f,dmg,src,col,el,chained,open){
   fx({type:'dmg',x,y:RG[f.r].top-(f.boss?60:10),s:fmtNum(dmg)+(crit||weak?'!':''),col:crit?'#ffc93c':weak?ELEMENTS[el].col:col||'#fff',
       sz:big?34:col?20:26,t:.9,max:.9});
   if(big||dmg>=150)fx({type:'flash',x,y:FOOT(f.r,x)-CHEST*unitScale(f.r,1),t:.18,max:.18,big:dmg>=400});
-  if(el)applyElement(f,el,dmg,chained);
+  if(el){const prev=credit;credit=src&&src.id&&HEROES[src.id]?src.id:credit;applyElement(f,el,dmg,chained);credit=prev}
 }
 /* One-shot heroes (step 2.12): drop in, pose, strike once, leave. They are never "lost" and villains
    walk past them once they have struck. blast: charges for 1 s (tile blinks), then hits a 3x3 area.
@@ -940,7 +949,7 @@ function breakOff(f,msg){
 function place(r,c){
   const id=B.pick,d=HEROES[id];if(B.heroes.some(h=>h.r===r&&h.c===c))return;
   if(B.coins<d.cost||(B.cds[id]||0)>0)return;
-  B.coins-=d.cost;B.cds[id]=d.cd;
+  B.coins-=d.cost;B.cds[id]=d.cd;if(!B.placed.includes(id))B.placed.push(id);
   const s=stats(id,1);B.heroes.push(Object.assign({id,r,c,lvl:1,cd:d.attack==='coin'?d.every*.5:.3,ult:d.ult||0,fuse:1,max:s.hp,ph:Math.random()*6,drop:.35,kick:0},s));
   fx({type:'dust',x:ux(r,c+.5),y:FOOT(r,ux(r,c+.5)),t:.6,max:.6,delay:.2});
   fx({type:'ring',x:ux(r,c+.5),y:RG[r].yc,col:'#ffc93c',t:.4,max:.4});
@@ -1181,6 +1190,7 @@ function update(dt) {
         ty:RG[h.r].yc+8,vx:(30+Math.random()*30)*(Math.random()<.5?-1:1),vy:-280,b:0,
         val:h.make,life:10,kind:'hop',ph:Math.random()*6,age:0,sx:0
       });
+      B.made[h.id]=(B.made[h.id]||0)+h.make;   // yen made, for the results screen
     }
 
     if(d.attack==='shoot'&&ahead.length&&h.cd<=0) {
@@ -1280,7 +1290,7 @@ function update(dt) {
     f.frz-=dt;f.frzCd-=dt;f.stun-=dt;f.curse-=dt;
     if(f.burn>0){   // burning: a small fire tick every half second
       f.burn-=dt;f.btick-=dt;
-      if(f.btick<=0){f.btick=.5;hurt(f,f.bdps*.5,null,ELEMENTS.fire.col)}
+      if(f.btick<=0){f.btick=.5;credit=f.bsrc||null;hurt(f,f.bdps*.5,null,ELEMENTS.fire.col);credit=null}
     }
 
     f.rage-=dt;f.slam=Math.max(0,(f.slam||0)-dt);f.since+=dt;
@@ -2185,6 +2195,27 @@ function hud() {
 }
 
 /* End of level */
+/* Results screen (step 2.16a): stars pop in one by one, the loot counts up, a card for a new hero,
+   and each hero's part in the fight as a bar (damage; money makers show the yen they made). */
+function resHero(id){const d=HEROES[id];
+  return `<div class="res-hero"><img src="${IMG[id]}" alt=""><div><b>NEW HERO!</b><span>${d.n} joins your team</span>
+    <small>${ROLE_NAME[d.role]||d.role} · ● ${d.cost}${d.element?' · '+EL_NAME[d.element]:''}</small></div></div>`}
+function resDamage(){
+  const rows=B.placed.map(id=>{const d=HEROES[id],money=d.attack==='coin';
+    return {id,d,money,v:money?(B.made[id]||0):(B.dmg[id]||0)}});
+  if(!rows.length)return '';
+  const fight=rows.filter(r=>!r.money).sort((a,b)=>b.v-a.v),cash=rows.filter(r=>r.money),top=Math.max(1,...fight.map(r=>r.v));
+  const row=r=>`<div class="rd"><img src="${IMG[r.id]}" alt=""><span class="rd-n">${r.d.n}</span>
+    <span class="rd-bar"><i style="--w:${r.money?100:Math.max(2,r.v/top*100)}%;background:${r.money?'#ffc93c':r.d.element?ELEMENTS[r.d.element].col:r.d.pc||'#7ff0d6'}"></i></span>
+    <span class="rd-v">${r.money?'¥'+fmtNum(r.v):fmtNum(r.v)}</span></div>`;
+  return `<div class="res-dmg"><div class="rd-h">Damage dealt</div>${fight.map(row).join('')}${cash.length?'<div class="rd-h">Money made</div>'+cash.map(row).join(''):''}</div>`;
+}
+function countUp(){
+  const els=[...document.querySelectorAll('#mbody .res-loot b')],t0=performance.now()+(REDUCED?0:900);
+  const step=now=>{const k=REDUCED?1:Math.min(1,Math.max(0,(now-t0)/700));
+    els.forEach(e=>e.textContent=Math.round(+e.dataset.n*k));if(k<1&&document.contains(els[0]))requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
 function end(win) {
   if(!B||B.over)return;
   B.over=true;
@@ -2194,7 +2225,7 @@ function end(win) {
   const first=win&&LG.prog[w]<L;
   const gems=win?winLoot(w,L).gems:25;   // read before progress is saved below
   const tok=win?5:1;
-  let extra='';
+  let extra='',newHero=null;
 
   if(win&&first) {
     LG.prog[w]=L;
@@ -2206,7 +2237,7 @@ function end(win) {
     if(u&&!LG.own[u]) {
       LG.own[u]=1;
       if(LG.load.length<6)LG.load.push(u);
-      extra+=(extra?' ':'')+'New Legacy hero: '+HEROES[u].n+' joins your team!';
+      newHero=u;
     }
   }
 
@@ -2221,17 +2252,23 @@ function end(win) {
   persist();
   cur();
 
+  const got=[true,B.bells.every(b=>b),!B.lost];
   $('#mbody').innerHTML=`
     <h2 style="color:${win?'#3fd0b6':'#e8453c'}">${win?'Victory!':'Defeated'}</h2>
-    <p>${win?'The lane holds.':'A foe broke through to your base.'}</p>
-    ${win?`<p class="res-stars">${starText(stars)}</p><p class="small">${STAR_RULE.map((r,i)=>`<span class="${i===0||(i===1?B.bells.every(b=>b):!B.lost)?'star-on':'star-off'}">★</span> `+r).join(' · ')}${best&&stars>1?' · New best!':''}</p>`:''}
-    <p style="font-size:20px">+💎${gems} &nbsp; +🎲${tok}</p>
-    ${extra?`<p>${extra}</p>`:''}
+    <p class="res-sub">${win?(B.ch?'Challenge complete: '+B.ch.n+'!':'The lane holds.'):'A foe broke through to your base.'}</p>
+    ${win?`<div class="res-stars3">${got.map((g,i)=>`<span class="rs ${g?'on':''}" style="--i:${i}">★</span>`).join('')}</div>
+    <ul class="res-rules">${STAR_RULE.map((r,i)=>`<li class="${got[i]?'on':''}">${got[i]?'✔':'✖'} ${r}</li>`).join('')}</ul>
+    ${best&&stars>1?'<p class="res-best">New best!</p>':''}`:''}
+    <div class="res-loot"><span>💎 <b data-n="${gems}">0</b></span><span>🎲 <b data-n="${tok}">0</b></span>${win&&first?'<em>First clear!</em>':''}</div>
+    ${newHero?resHero(newHero):''}
+    ${resDamage()}
+    ${extra?`<p class="res-extra">${extra}</p>`:''}
     <div class="pull">
       <button id="mretry">${win?'Play again':'Retry'}</button>
       <button id="mback">Back to map</button>
     </div>`;
-
+  $('#mbody').classList.add('results');
+  countUp();
   $('#modal').style.display='grid';
 
   $('#mretry').onclick=()=>{
