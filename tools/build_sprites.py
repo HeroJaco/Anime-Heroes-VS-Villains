@@ -38,12 +38,26 @@ CLASS = {
 # class height, so every rehauled body of a class comes out the same size and hair, horns or hats add height
 # on top instead of shrinking the body (owner's rule, 2026-12-16).
 REHAUL = {
+    'heroes/goku': 'heroes/goku-rehual',
     'heroes/vegeta': 'heroes/vegeta-overhaul-2',
     'heroes/krillin': 'heroes/krillin-overhaul-2',
+    'heroes/Chibi Bulma Ready for Battle': 'heroes/bulma-rehual-2',
+    'heroes/tien': 'heroes/tien-rehual',
+    'heroes/piccolo': 'heroes/piccolo-rehaul',
+    'heroes/gohan-ss2': 'heroes/gohan-ss2-overhaul',
+    'heroes/chiaotzu': 'heroes/chiaotzu-rehaul',
 }
 # Drafts the owner keeps next to the sprites; never built on their own.
-DRAFT_MARKS = ('-rehaul', '-overhaul')
-TEMPLATE_FILES = {'XS': ['body-xs'], 'S': ['body-s'], 'M': ['body-m'], 'L': ['body-l', 'body-x'], 'XL': ['body-xl']}
+DRAFT_MARKS = ('-rehaul', '-rehual', '-overhaul')
+# The template each size was drawn on, first one found wins. claude-made/ holds Claude's resized copies of the
+# owner's L and XL templates (feet on M's line, room above the head); Piccolo was drawn on that L copy.
+TEMPLATE_FILES = {
+    'XS': ['assets/templates/body-xs'],
+    'S': ['assets/templates/body-s'],
+    'M': ['assets/templates/body-m'],
+    'L': ['assets/templates/body-l', 'claude-made/templates/body-l', 'assets/templates/body-x'],
+    'XL': ['claude-made/templates/body-xl', 'assets/templates/body-xl'],
+}
 
 def visible_box(im):
     return im.getchannel('A').point(lambda a: 255 if a > 20 else 0).getbbox()
@@ -51,11 +65,11 @@ def visible_box(im):
 def template(cls):
     """(body height, canvas height) of the class's blank template, in the template's own pixels."""
     for n in TEMPLATE_FILES[cls]:
-        path = os.path.join(ROOT, 'assets', 'templates', n + '.png')
+        path = os.path.join(ROOT, n + '.png')
         if os.path.exists(path):
             im = Image.open(path).convert('RGBA'); box = visible_box(im)
             return box[3] - box[1], im.height
-    raise SystemExit(f'no blank template for size {cls} in assets/templates')
+    raise SystemExit(f'no blank template for size {cls}')
 
 def build_rehaul(path, cls):
     # same canvas as the template = same scale: the template body maps to the class height
@@ -79,21 +93,21 @@ def build(path, h):
 
 def main():
     lines = []
+    def add(key, b64, size):
+        lines.append(f'  "{key}":"{b64}",')
+        print(f'{key}: {size[0]} x {size[1]}', file=sys.stderr)
+    # the owner's finished sprites, except drafts and any that a rehaul replaces
     for kind in ('heroes', 'villains'):
         folder = os.path.join(ROOT, 'assets', kind)
         if not os.path.isdir(folder): continue
         for name in sorted(os.listdir(folder)):
             if not name.lower().endswith('.png'): continue
             key = name[:-4]
-            if any(m in key for m in DRAFT_MARKS): continue
-            cls = CLASS.get(key, 'M')
-            src = REHAUL.get(f'{kind}/{key}')
-            if src:
-                b64, size = build_rehaul(os.path.join(ROOT, 'assets', src + '.png'), cls)
-            else:
-                b64, size = build(os.path.join(folder, name), SIZES[cls])
-            lines.append(f'  "{kind}/{key}":"{b64}",')
-            print(f'{kind}/{key}: {size[0]} x {size[1]}', file=sys.stderr)
+            if any(m in key for m in DRAFT_MARKS) or f'{kind}/{key}' in REHAUL: continue
+            add(f'{kind}/{key}', *build(os.path.join(folder, name), SIZES[CLASS.get(key, 'M')]))
+    # rehauls: built from their own file even when the old one has been deleted
+    for key, src in REHAUL.items():
+        add(key, *build_rehaul(os.path.join(ROOT, 'assets', src + '.png'), CLASS.get(key.split('/')[1], 'M')))
     js = ('/* World sprites built from assets/heroes and assets/villains by tools/build_sprites.py. Do not edit by hand. */\n'
           'const SPRITE_PNG={\n' + '\n'.join(lines) + '\n};\n')
     with open(os.path.join(ROOT, 'js', 'sprites-w1.js'), 'w', encoding='utf-8', newline='\n') as f:

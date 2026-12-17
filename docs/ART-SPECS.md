@@ -373,6 +373,8 @@ Then tell me the size, or add the file to `CLASS` in `tools/build_sprites.py`.
 
 **Putting a rehauled sprite in the game (2026-12-16):** list it in `REHAUL` in `tools/build_sprites.py` (game name -> the owner's file) and run the builder. Rehauled sprites are scaled by their template, not by their own height: the template's body becomes the class height (M = 100 px), so every rehauled body of a class is the same size and hair, horns or hats add height on top. Files with `-rehaul` or `-overhaul` in the name are drafts and are never built on their own. First in: Vegeta (`vegeta-overhaul-2.png`, 142 px with his hair) and Krillin (`krillin-overhaul-2.png`, 108 px).
 
+**All eight World 1 heroes but Android 16 are rehauled (2026-12-16):** Goku 131 px, Vegeta 142, Krillin 108, Bulma 109, Tien 104 (M); Piccolo 139 (L, drawn on `claude-made/templates/body-l.png`); Gohan 95, Chiaotzu 91 (S). The builder no longer needs the old files: a rehaul is built from its own file. Files with `-rehaul`, `-rehual` or `-overhaul` in the name are only built through `REHAUL`.
+
 ## World 1 character sprites: real Dragon Ball Z characters (roster in DESIGN.md)
 
 These replace the earlier "original character" specs (Kaito, Jin, Visor Trooper and the rest), which are no longer used. Make them in this order: it is the order the game needs them.
