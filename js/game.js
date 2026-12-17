@@ -72,17 +72,18 @@ function sprite(look,k,flip){
             and traits belong to the summon side (save.own / save.load) and never enter Legacy. */
 const HEROES={
   penny:{n:'Bulma',t:'Capsule Corp Genius',img:'heroes/Chibi Bulma Ready for Battle',w:1,rar:'R',cost:80,cd:7,hp:420,role:'money',element:null,attack:'coin',make:25,every:9,d:'Capsule Corp gadgets make yen: +25 every 9s',look:{hair:'#168bd0',style:'bob',outfit:'#f4f7ff',accent:'#e8453c',pants:'#168bd0',item:'coin'}},
-  ren:{n:'Krillin',t:'Turtle School Fighter',img:'heroes/krillin',w:1,rar:'R',cost:80,cd:7,hp:900,role:'shooter',element:null,attack:'brawl',dmg:48,rate:1.0,range:2.4,d:'Rushes nearby villains with fast martial-arts punches',look:{hair:'#17121a',style:'spiky',outfit:'#c92d32',accent:'#f2c23b',pants:'#315fb0',item:'fists'}},
+  ren:{n:'Krillin',t:'Turtle School Fighter',img:'heroes/krillin',w:1,rar:'R',cost:80,cd:7,hp:900,role:'brawler',element:null,attack:'brawl',dmg:48,rate:1.0,range:2.4,d:'Rushes nearby villains with fast martial-arts punches',look:{hair:'#17121a',style:'spiky',outfit:'#c92d32',accent:'#f2c23b',pants:'#315fb0',item:'fists'}},
   tetsu:{n:'Goku',t:'Saiyan Hero',img:'heroes/goku',w:1,rar:'R',cost:100,cd:15,hp:650,role:'area',element:null,attack:'beam',dmg:65,rate:3,ult:25,move:'Spirit Bomb',tag:'AOE',d:'Kamehameha hits the whole lane; a Spirit Bomb every 25s hits every villain',look:{hair:'#f4f1ff',style:'spiky',outfit:'#20172c',accent:'#7650a8',pants:'#20172c',item:'staff'}},
   vegeta:{n:'Vegeta',t:'Saiyan Prince',w:1,rar:'R',cost:100,cd:7,hp:300,role:'shooter',element:null,attack:'shoot',dmg:20,rate:1.4,pc:'#8fd8ff',img:'heroes/vegeta',story:1,d:'Rapid ki blasts down his lane'},
   gohan:{n:'Gohan',t:'Super Saiyan 2',w:1,rar:'E',cost:200,cd:7,hp:300,role:'shooter',element:'lightning',attack:'shoot',dmg:24,rate:1.4,pc:'#ffe066',img:'heroes/gohan-ss2',story:1,d:'Lightning ki shots that jump to nearby villains and can stun'},
   yuki:{n:'Yuki',t:'Frost Maiden',w:1,rar:'E',cost:175,cd:7,hp:300,role:'slow',element:'ice',attack:'shoot',dmg:16,rate:1.4,pc:'#bfe9ff',slow:1,d:'Frost charms that slow foes by half',look:{hair:'#bfe9ff',style:'long',outfit:'#f4f7ff',accent:'#5fa8e8',pants:'#dfe9f8',item:'fan'}},
   piccolo:{n:'Piccolo',t:'Namekian Warrior',w:1,rar:'E',cost:250,cd:8,hp:300,role:'lobber',element:null,attack:'lob',dmg:50,rate:2.6,img:'heroes/piccolo',story:1,d:'Hellzone Grenade: ki blasts arc over shields and splash nearby lanes'},
-  chiaotzu:{n:'Chiaotzu',t:'Crane School Psychic',w:1,rar:'E',cost:150,cd:30,hp:9999,role:'oneshot',element:'fire',attack:'oneshot',os:'blast',dmg:900,img:'heroes/chiaotzu',story:1,d:'Self-destruct: one-use blast hitting a 3×3 area'},
+  chiaotzu:{n:'Chiaotzu',t:'Crane School Psychic',w:1,rar:'E',cost:150,cd:30,hp:9999,role:'oneshot',element:null,attack:'oneshot',os:'blast',dmg:900,img:'heroes/chiaotzu',story:1,d:'Self-destruct: one-use blast hitting a 3×3 area'},
   // Tien and Android 16 borrow Yuki's and Gus's sprites (art:) until the owner's tien.png and android-16.png are
-  // built in; then img takes over by itself. Stats match the hero whose job they took (Yuki: slow, Gus: wall).
-  tien:{n:'Tien',t:'Triclops Fighter',w:1,rar:'E',cost:175,cd:7,hp:300,role:'slow',element:'ice',attack:'shoot',dmg:16,rate:1.4,pc:'#bfe9ff',slow:1,art:'yuki',img:'heroes/tien',story:1,d:'Tri-Beam blasts that slow villains by half and can freeze them'},
-  a16:{n:'Android 16',t:'Gentle Giant',w:1,rar:'R',cost:125,cd:20,hp:3400,role:'wall',element:'wind',attack:'wall',art:'gus',img:'heroes/android-16',story:1,d:'Toughest wall; his Rocket Punch sometimes knocks villains back'},
+  // built in; then img takes over by itself. World 1 only uses mechanics that match the show: no element for
+  // Tien (no ice powers), Android 16 (not wind) or Chiaotzu (a plain explosion, no burn); Gohan keeps SS2 lightning.
+  tien:{n:'Tien',t:'Triclops Fighter',w:1,rar:'E',cost:175,cd:7,hp:300,role:'shooter',element:null,attack:'shoot',dmg:45,rate:3,pc:'#ffe9a8',art:'yuki',img:'heroes/tien',story:1,d:'Tri-Beam: a slow, heavy blast down his lane'},
+  a16:{n:'Android 16',t:'Gentle Giant',w:1,rar:'R',cost:125,cd:20,hp:3400,role:'wall',element:null,attack:'wall',art:'gus',img:'heroes/android-16',story:1,d:'The toughest wall: villains have to chew through him'},
   bakuha:{n:'Bakuha',t:'Blast Bomber',w:1,rar:'E',cost:150,cd:30,hp:9999,role:'oneshot',element:'fire',attack:'oneshot',os:'blast',dmg:900,d:'One-use blast hitting a 3×3 area',look:{hair:'#ff5a2a',style:'spiky',outfit:'#3d2b2b',accent:'#ffd54a',pants:'#2a1f1f',item:'bomb'}},
   jin:{n:'Jin',t:'Counter Monk',w:1,rar:'E',cost:75,cd:25,hp:9999,role:'oneshot',element:null,attack:'oneshot',os:'counter',dmg:3000,art:'ren',d:'Waits in a counter stance, then one-shots the first villain that comes close',look:{}},
   akane:{n:'Akane',t:'Crimson Mask Sorceress',w:1,rar:'M',cost:300,cd:15,hp:500,role:'area',element:'curse',attack:'beam',dmg:65,rate:3,ult:25,move:'Crimson Field',tag:'AOE',d:'Beam hits the whole lane; Domain every 25s hits every foe',look:{hair:'#d22a4a',style:'long',face:'mask',outfit:'#1d1730',accent:'#e8453c',pants:'#151024',item:'staff'}},
@@ -93,36 +94,36 @@ const HEROES={
   ruffo:{n:'Ruffo',t:'Storm Brawler',w:2,rar:'M',cost:225,cd:10,hp:1100,role:'shooter',element:'lightning',attack:'brawl',dmg:70,rate:.8,range:2.6,d:'Close-range storm punches, tanky',look:{hair:'#2fd0b0',style:'bandana',band:'#ff8a1c',outfit:'#7a4e2c',accent:'#ff8a1c',pants:'#3b2a1f',item:'fists',gaunt:'#c7d0db'}},
 };
 const FOES={
-  blob:{n:'Frieza Soldier',img:'villains/frieza-soldier',hp:110,spd:26,dmg:20,tier:'grunt',weak:'fire',look:{skin:'#9be86b',style:'none',eye:'#1b1426',outfit:'#6bc24f',noLegs:1}},
-  crawler:{n:'Appule',img:'villains/appule',hp:300,spd:15,dmg:40,tier:'grunt',weak:'ice',look:{skin:'#b48cff',style:'none',face:'four',eye:'#ffd54a',horns:1,hornC:'#e7d6ff',outfit:'#4b2f8a',accent:'#7dff9a',pants:'#2a1f4a',item:'ray'}},
-  hulk:{n:'Nappa',img:'villains/nappa',hp:850,spd:10,dmg:50,tier:'heavy',weak:'curse',look:{skin:'#5fa38f',style:'none',eye:'#ff4f6d',outfit:'#7b8794',accent:'#ffd54a',pants:'#4b5663',item:'club'}},
-  // Step 2.10 types. A villain still waiting for art (Babidi) has `art`: it names the villain whose sprite they borrow,
+  blob:{n:'Frieza Soldier',img:'villains/frieza-soldier',hp:110,spd:26,dmg:20,tier:'grunt',look:{skin:'#9be86b',style:'none',eye:'#1b1426',outfit:'#6bc24f',noLegs:1}},
+  crawler:{n:'Appule',img:'villains/appule',hp:300,spd:15,dmg:40,tier:'grunt',look:{skin:'#b48cff',style:'none',face:'four',eye:'#ffd54a',horns:1,hornC:'#e7d6ff',outfit:'#4b2f8a',accent:'#7dff9a',pants:'#2a1f4a',item:'ray'}},
+  hulk:{n:'Nappa',img:'villains/nappa',hp:850,spd:10,dmg:50,tier:'heavy',look:{skin:'#5fa38f',style:'none',eye:'#ff4f6d',outfit:'#7b8794',accent:'#ffd54a',pants:'#4b5663',item:'club'}},
+  // Step 2.10 types. A villain still waiting for art has `art`: it names the villain whose sprite they borrow,
   // unchanged. armor = extra health that soaks every hit first, then breaks off. shield = held in front: soaks
   // straight hits (shots, beams, punches) but not lobs, bombs, burns, lightning jumps or special moves.
-  trooper:{n:'Cui',img:'villains/cui',hp:300,armor:370,spd:15,dmg:40,tier:'grunt',kind:'Armor',weak:'lightning'},
-  elite:{n:'Zarbon',img:'villains/zarbon',bare:'villains/zarbon-bare',hp:300,armor:1100,spd:15,dmg:40,tier:'grunt',kind:'Heavy armor',weak:'lightning'},
-  scout:{n:'Burter',img:'villains/burter',hp:190,spd:44,dmg:20,tier:'grunt',kind:'Fast',weak:'ice'},
-  shield:{n:'Android 19',img:'villains/android-19',bare:'villains/android-19-bare',hp:300,shield:800,spd:13,dmg:40,tier:'grunt',kind:'Shield',weak:'fire'},
+  trooper:{n:'Cui',img:'villains/cui',hp:300,armor:370,spd:15,dmg:40,tier:'grunt',kind:'Armor'},
+  elite:{n:'Zarbon',img:'villains/zarbon',bare:'villains/zarbon-bare',hp:300,armor:1100,spd:15,dmg:40,tier:'grunt',kind:'Heavy armor'},
+  scout:{n:'Burter',img:'villains/burter',hp:190,spd:44,dmg:20,tier:'grunt',kind:'Fast'},
+  shield:{n:'Android 19',img:'villains/android-19',bare:'villains/android-19-bare',hp:300,shield:800,shieldVs:['shoot','beam','lob'],spd:13,dmg:40,tier:'grunt',kind:'Shield'},
   // Step 2.11 types. fly = passes over heroes without stopping; punches and lobs can't reach it.
   // dig = travels underground where nothing can hit it, pops up at the far left, then walks right into heroes
   // from behind. heal = every 4 s heals nearby villains. rally = villains near it move faster.
-  drone:{n:'Cell Jr.',img:'villains/cell-jr',hp:160,spd:20,dmg:0,tier:'grunt',kind:'Flying',weak:'wind',fly:1},
-  burrower:{n:'Saibaman',img:'villains/saibaman',hp:300,spd:15,dmg:40,tier:'grunt',kind:'Digger',weak:'fire',dig:1},
-  medic:{n:'Babidi',img:'villains/babidi',art:'crawler',hp:260,spd:13,dmg:20,tier:'grunt',kind:'Healer',weak:'curse',heal:1},
-  captain:{n:'Captain Ginyu',img:'villains/ginyu',hp:700,spd:10,dmg:50,tier:'heavy',kind:'Rallies allies',weak:'ice',rally:1},
+  drone:{n:'Cell Jr.',img:'villains/cell-jr',hp:160,spd:20,dmg:0,tier:'grunt',kind:'Flying',fly:1},
+  burrower:{n:'Saibaman',img:'villains/saibaman',hp:300,spd:15,dmg:40,tier:'grunt',kind:'Digger',dig:1},
+  medic:{n:'Field Medic',art:'crawler',hp:260,spd:13,dmg:20,tier:'grunt',kind:'Healer',weak:'curse',heal:1},   // not in World 1 (no DBZ villain heals); kept for a later world
+  captain:{n:'Captain Ginyu',img:'villains/ginyu',hp:700,spd:10,dmg:50,tier:'heavy',kind:'Rallies allies',rally:1},
   // Step 2.13 heavies (Raditz and Majin Buu, drawn bigger). smash = instead of biting,
   // winds up for `wind` s, then smashes the hero in front for `hit` damage every `every` s, shaking the screen.
   // regen = heals this share of its health per second after 3 s without being hit.
-  brute:{n:'Raditz',img:'villains/raditz',hp:1800,spd:12,dmg:0,tier:'heavy',kind:'Smasher',weak:'ice',size:1.15,smash:{hit:700,every:2.6,wind:.7}},
-  glutton:{n:'Majin Buu',img:'villains/fat-buu',hp:3200,spd:7,dmg:0,tier:'heavy',kind:'Smasher, regrows',weak:'fire',size:1.3,smash:{hit:2000,every:3.6,wind:.9},regen:.02},
+  brute:{n:'Raditz',img:'villains/raditz',hp:1800,spd:12,dmg:0,tier:'heavy',kind:'Smasher',size:1.15,smash:{hit:700,every:2.6,wind:.7}},
+  glutton:{n:'Majin Buu',img:'villains/fat-buu',hp:3200,spd:7,dmg:0,tier:'heavy',kind:'Smasher, regrows',size:1.3,smash:{hit:2000,every:3.6,wind:.9},regen:.02},
   // Step 2.14 Frieza (World 1 boss). phases = forms, each starting at a share of his health (at); the boss bar
   // has a line at each one. Crossing a line: he stops, can't be hurt for a moment, and turns into the next form.
   // Big hits can't skip a form. wide = every lane's heroes can hit him; hover = floats; hold = stays in the
   // last column instead of walking; rage = moves faster.
   // Step 2.15 attacks, per form: beam = every `every` s a lane flashes red for 1.2 s (he stands still), then a
   // Death Beam hits every hero in that lane in front of him for `dmg`; afterwards he is open for 2.5 s and takes
-  // double damage. freeze = every `every` s one hero is frozen in ice for `t` s and can't act.
-  frieza:{n:'Frieza',img:'villains/frieza-pod',hp:12000,spd:5,dmg:300,tier:'boss',weak:'ice',phases:[
+  // double damage. freeze = every `every` s his telekinesis holds one hero for `t` s; it can't act.
+  frieza:{n:'Frieza',img:'villains/frieza-pod',hp:12000,spd:5,dmg:300,tier:'boss',phases:[
     {at:1,img:'villains/frieza-pod',n:'Frieza · Hover Pod',size:1.5,wide:1,hover:1,hold:1,beam:{every:9,dmg:200}},
     {at:.8,img:'villains/frieza-2',n:'Frieza · Second Form',size:1.7,say:'THIS ISN\'T EVEN MY FINAL FORM!',beam:{every:8,dmg:250}},
     {at:.6,img:'villains/frieza-3',n:'Frieza · Third Form',size:1.7,say:'BEHOLD MY THIRD FORM!',beam:{every:8,dmg:250},freeze:{every:12,t:4}},
@@ -150,9 +151,9 @@ const WORLDS=[
       {hp:1.5,unlock:'a16',waves:[
         {blob:4,crawler:3},{blob:3,scout:1,crawler:3,hulk:2},{blob:3,scout:1,crawler:3,shield:1,hulk:3,drone:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:4,burrower:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:5},{blob:4,scout:1,crawler:3,trooper:1,shield:1,hulk:6,drone:1,burrower:1},{blob:6,scout:2,crawler:4,trooper:2,shield:2,hulk:11,drone:2,burrower:2}]},
       {hp:1.6,unlock:'chiaotzu',waves:[
-        {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2},{blob:4,scout:1,crawler:2,shield:1,elite:1,hulk:3,medic:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:5,drone:1,burrower:1},{blob:4,scout:1,crawler:2,trooper:1,elite:1,hulk:6,medic:1,brute:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,elite:1,hulk:7,drone:1,burrower:1,medic:1},{blob:6,scout:2,crawler:3,trooper:2,shield:2,elite:1,hulk:12,drone:2,burrower:2,medic:2,brute:2}]},
+        {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2},{blob:4,scout:1,crawler:3,shield:1,elite:1,hulk:3},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:5,drone:1,burrower:1},{blob:4,scout:1,crawler:3,trooper:1,elite:1,hulk:6,brute:1},{blob:4,scout:1,crawler:3,trooper:1,shield:1,elite:1,hulk:7,drone:1,burrower:1},{blob:6,scout:2,crawler:5,trooper:2,shield:2,elite:1,hulk:12,drone:2,burrower:2,brute:2}]},
       {hp:1.6,boss:1,waves:[
-        {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2,drone:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:4,burrower:1,brute:1},{blob:4,scout:1,crawler:3,elite:1,shield:1,hulk:5,medic:1,captain:1},{blob:4,scout:1,crawler:3,trooper:1,elite:1,hulk:6,drone:1,burrower:1,brute:1,glutton:1},{blob:4,scout:2,crawler:2,trooper:1,shield:1,elite:1,hulk:7,medic:1,captain:1,brute:1},{blob:6,scout:2,crawler:4,trooper:2,shield:2,elite:1,hulk:12,drone:2,burrower:2,medic:2,captain:2,brute:2,glutton:2}]},
+        {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2,drone:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:4,burrower:1,brute:1},{blob:4,scout:1,crawler:4,elite:1,shield:1,hulk:5,captain:1},{blob:4,scout:1,crawler:3,trooper:1,elite:1,hulk:6,drone:1,burrower:1,brute:1,glutton:1},{blob:4,scout:2,crawler:3,trooper:1,shield:1,elite:1,hulk:7,captain:1,brute:1},{blob:6,scout:2,crawler:6,trooper:2,shield:2,elite:1,hulk:12,drone:2,burrower:2,captain:2,brute:2,glutton:2}]},
     ]},
   // World 2 will be Marineford (One Piece). It has no levels or art yet, so it shows locked, then "coming soon".
   {id:2,n:'Marineford',sub:'The great war at the navy fortress.',soon:1,foes:[],levels:[]},
@@ -517,7 +518,7 @@ function renderPreview(){
     <div class="lg-sub">${lev.boss?FOES[W.boss].n:'Level '+L} · ${lev.waves.length} waves</div>
     <div class="lg-h">Villains</div>
     <div class="lg-foes${foes.length>8?' many':''}">${foes.map(f=>{const wk=FOES[f].weak;return `<span class="lg-foe" title="${FOES[f].n}${FOES[f].kind?' · '+FOES[f].kind:''}${wk?' · weak to '+EL_NAME[wk]:''}"><img src="${FSPR[f].toDataURL()}" alt="${FOES[f].n}" class="${FOES[f].tier}">${FOES[f].kind?`<b class="lg-kind">${FOES[f].kind}</b>`:''}${wk?`<i style="color:${ELEMENTS[wk].col}">${EL_NAME[wk]}</i>`:''}</span>`}).join('')}</div>
-    <div class="lg-weak">Coloured words: what each villain is weak to.</div>
+    ${foes.some(f=>FOES[f].weak)?'<div class="lg-weak">Coloured words: what each villain is weak to.</div>':''}
     <div class="lg-h">Stars <span class="lg-st">${starText(st)}</span></div>
     <ul class="lg-rule">${STAR_RULE.map((r,i)=>`<li class="${st>i?'got':''}">★ ${r}</li>`).join('')}</ul>
     <div class="lg-h">${done?'Replay loot':'First clear'}</div>
@@ -530,7 +531,7 @@ function renderPreview(){
 /* Team pick (step 2.9): PLAY opens this over the map, so you choose heroes while the villain list
    (with weaknesses) stays in view beside it. It edits the same Legacy team as the Team screen. */
 let picking=false;
-const ROLE_NAME={money:'Money',shooter:'Shooter',wall:'Wall',slow:'Slow',lobber:'Lobber',area:'Area',oneshot:'One-shot',trap:'Trap'};
+const ROLE_NAME={money:'Money',shooter:'Shooter',brawler:'Brawler',wall:'Wall',slow:'Slow',lobber:'Lobber',area:'Area',oneshot:'One-shot',trap:'Trap'};
 function renderPick(){
   const box=$('#lgPick');if(!box)return;
   box.hidden=!picking;if(!picking){box.innerHTML='';return}
@@ -778,8 +779,8 @@ function bossAttacks(f,dt){
       const hs=B.heroes.filter(h=>!h.gone&&!(h.frz>0)&&HEROES[h.id].attack!=='oneshot');
       if(hs.length){
         const h=hs[Math.floor(Math.random()*hs.length)],hx=tileCenterX(h.r,h.c);h.frz=P.freeze.t;
-        fx({type:'txt',x:hx,y:RG[h.r].top-10,s:'FROZEN!',col:ELEMENTS.ice.col});
-        fx({type:'ring',x:hx,y:RG[h.r].yc,col:ELEMENTS.ice.col,t:.5,max:.5});
+        fx({type:'txt',x:hx,y:RG[h.r].top-10,s:'HELD!',col:'#d9a6ff'});   // Frieza's telekinesis
+        fx({type:'ring',x:hx,y:RG[h.r].yc,col:'#d9a6ff',t:.5,max:.5});
       }
     }
   }
@@ -840,7 +841,7 @@ function hurt(f,dmg,src,col,el,chained,open){
   const att=src&&src.id&&HEROES[src.id]?HEROES[src.id].attack:null;
   if(f.dig||(f.fly&&(att==='brawl'||att==='lob')))return;   // underground, or out of reach in the air
   if(f.trans>0)return;   // a boss changing form can't be hurt
-  if(f.shd>0&&!open&&['shoot','beam','brawl'].includes(att)){   // straight hits land on the shield
+  if(f.shd>0&&!open&&(FOES[f.id].shieldVs||['shoot','beam','brawl']).includes(att)){   // straight hits land on the shield (Android 19: ki only, punches go through)
     const a=Math.min(f.shd,dmg);f.shd-=a;f.hp-=dmg-a;
     if(f.shd<=0){f.bare=1;breakOff(f,'SHIELD BROKE!')}
   }else if(f.arm>0){                                              // armor soaks any hit first
@@ -1115,7 +1116,7 @@ function update(dt) {
 
   for(const h of B.heroes) {
     const d=HEROES[h.id],hu=h.c+.5;
-    if(h.frz>0){h.frz-=dt;continue}   // frozen by the boss: can't act
+    if(h.frz>0){h.frz-=dt;continue}   // held by the boss's telekinesis: can't act
     h.cd-=dt;h.kick=Math.max(0,(h.kick||0)-dt);h.lunge=Math.max(0,(h.lunge||0)-dt);h.drop=Math.max(0,(h.drop||0)-dt);
 
     const ahead=B.foes
@@ -1558,9 +1559,9 @@ function drawScene() {
       const h=e.h,x=tileCenterX(h.r,h.c),s=RG[h.r].s;
       shadow(x,h.r);
 
-      if(h.frz>0){ctx.fillStyle='rgba(159,224,255,.35)';fillPoly(tilePoly(h.r,h.c))}   // frozen: icy tile
+      if(h.frz>0){ctx.fillStyle='rgba(179,107,255,.35)';fillPoly(tilePoly(h.r,h.c))}   // held by telekinesis: purple tile
       drawUnit(SPR[h.id],h.r,x,0,false,h.frz>0?null:heroMotion(h));
-      if(h.frz>0){   // frozen: the sprite glows icy white
+      if(h.frz>0){   // held: the sprite glows
         ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.4;
         drawUnit(SPR[h.id],h.r,x,0,false,null);
         ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';

@@ -124,6 +124,8 @@ Every hero has **one clear PvZ-style role**:
 
 ### Character roster (decided 2026-12-16: real characters)
 
+**Rule (owner, 2026-12-16):** every move, element and status effect must match what the character does in the show. If it doesn't, leave it out and save the mechanic for a later world; World 1 stays simple. So in World 1 only Gohan (SS2 lightning) has an element, villains have no weaknesses, and Frieza's hold on heroes is his telekinesis.
+
 Each world uses real characters from its anime, matched to slots by what they do in the show. This replaces the earlier "inspired-by originals" plan. Stand-in art stays until the owner's sprites arrive. Numbers are set in code and tuned in 2.17.
 
 #### World 1: Dragon Ball Z (Alien Planet)
@@ -138,9 +140,9 @@ Each world uses real characters from its anime, matched to slots by what they do
 | 1-1 | **Vegeta** | Shooter | none | Rapid ki-blast barrages; special: Galick Gun. |
 | 1-2 | **Gohan (Super Saiyan 2)** | Shooter (chain) | Lightning | The lightning aura of Super Saiyan 2 against Cell; shots chain and stun. |
 | 1-3 | **Piccolo** | Lobber | none | Hellzone Grenade: ki blasts that circle and drop from above, over shields. |
-| 1-4 | **Tien** | Slow / freeze | Ice (slow, freeze) | Neo Tri-Beam pinned Cell into the ground; Solar Flare blinds. |
-| 1-5 | **Android 16** | Wall | Wind | Huge, nearly indestructible android; Rocket Punch knocks villains back. |
-| 1-6 | **Chiaotzu** | One-shot (3x3 blast) | Fire | Self-destructed on Nappa: drop in, blow up everything nearby. |
+| 1-4 | **Tien** | Shooter (heavy) | none | Tri-Beam: a slow, very strong blast. (He has no ice powers, so no Ice; the slow/freeze job waits for a later world.) |
+| 1-5 | **Android 16** | Wall | none | Huge, nearly indestructible android. (Not wind-based, so no Wind knockback.) |
+| 1-6 | **Chiaotzu** | One-shot (3x3 blast) | none | Self-destructed on Nappa: drop in, blow up everything nearby. (A plain explosion, no burn.) |
 
 **Summon banner** (World 1): Rare: Master Roshi (MAX Power Kamehameha, lane beam), Yamcha (Wolf Fang Fist, brawler), Videl (brawler). Epic: **Future Trunks** (the counter one-shot, replaces Jin: arrives and cuts Frieza down in one stroke), Android 18 (energy-disc shooter). Mythic: **Gotenks** (Super Ghost Kamikaze Attack: ghosts drift out and explode, Curse element).
 
@@ -153,10 +155,10 @@ Each world uses real characters from its anime, matched to slots by what they do
 | Armor, light (Visor Trooper) | **Cui** | Saiyan-style battle armor and scouter; armor breaks off. |
 | Armor, heavy (Elite Trooper) | **Zarbon** | Heavy armor; when it breaks he is "unmasked" (his monster form, later art). |
 | Fast (Speed Scout) | **Burter** | "Fastest in the universe" of the Ginyu Force. |
-| Shield (Shield Trooper) | **Android 19** | Absorbs ki blasts through his palms, so shots and beams are soaked. (Small rule tweak to consider: let punches go through his shield, as in the show.) |
+| Shield (Shield Trooper) | **Android 19** | Absorbs ki through his palms: shots, beams and Hellzone Grenades are soaked, but punches go through, as in the show. |
 | Flying (Sky Drone) | **Cell Juniors** | Small, fast, flying swarm. |
 | Digger (Burrow Trooper) | **Saibamen** | Grown from seeds in the ground; they burst out of the soil behind you. |
-| Healer (Field Medic) | **Babidi** | His magic keeps his minions going. |
+| Healer (Field Medic) | *(not in World 1)* | No DBZ villain heals others, so the healer waits for a later world. |
 | Captain (rallies) | **Captain Ginyu** | Leader of the Ginyu Force; his squad fights harder around him. |
 | Heavy (Crag Hulk) | **Nappa** | Big, bald, slow Saiyan bruiser. |
 | Heavy smasher (Tailed Brute) | **Raditz** | Long-haired, tailed Saiyan who smashes the first fighter he meets. |
