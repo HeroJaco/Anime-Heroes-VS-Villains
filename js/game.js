@@ -65,7 +65,8 @@ function sprite(look,k,flip){
             move, tag = the special move's name and tag on its banner (step 2.7)
    Villains: tier = grunt, heavy or boss; weak = the element that hits it for WEAK x damage (step 2.6)
    Worlds:  foes (grunt, mid, heavy), boss, hpm (world health boost), soon = shown but not playable yet,
-            levels: waves = each wave's villains (id -> count), hp = level health boost, safe = used lane guards come back (learning levels), boss = boss shows in the final wave,
+            levels: waves = each wave's villains (id -> count), hp = level health boost, safe = used lane guards come back (learning levels),
+            ch = challenge level (noGuard: no lane guards, slots: team size, ban: heroes not allowed, coins: starting yen, sky: seconds between sky cash), boss = boss shows in the final wave,
                     unlock = the Legacy hero this level unlocks on its first clear
    Legacy (fair side): heroes are unlocked by playing (LEGACY_START, then each level's unlock),
             used at base stats, and stay usable in every later world. Summoned heroes, stars
@@ -147,12 +148,21 @@ const WORLDS=[
         {blob:3,crawler:2},{blob:4,crawler:3},{blob:4,crawler:3,hulk:2},{blob:4,crawler:4,hulk:3},{blob:6,crawler:6,hulk:8}]},
       {hp:1.3,unlock:'piccolo',waves:[
         {blob:3,crawler:3},{blob:4,crawler:3,hulk:1},{blob:4,crawler:2,trooper:1,hulk:3},{blob:4,crawler:3,trooper:1,hulk:4},{blob:4,crawler:3,trooper:1,hulk:6},{blob:6,crawler:4,trooper:2,hulk:12}]},
+      // Challenge (PvZ 2-style special level): no lane guards, one villain through and the village falls.
+      {hp:1.3,ch:{n:'Protect the Village',d:'No lane guards: if one villain gets through, the village falls.',noGuard:1},waves:[
+        {blob:3,crawler:2},{blob:3,crawler:3,hulk:1},{blob:3,scout:1,crawler:2,hulk:2},{blob:4,crawler:3,trooper:1,hulk:3},{blob:4,scout:1,crawler:3,trooper:1,hulk:7}]},
       {hp:1.4,unlock:'tien',waves:[
         {blob:4,crawler:2},{blob:3,scout:1,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2},{blob:3,scout:1,crawler:3,trooper:1,hulk:4,drone:1},{blob:4,scout:1,crawler:3,trooper:1,hulk:5},{blob:6,scout:2,crawler:5,trooper:2,hulk:10,drone:2}]},
-      {hp:1.5,unlock:'a16',waves:[
+      {hp:1.45,unlock:'a16',waves:[
         {blob:4,crawler:3},{blob:3,scout:1,crawler:3,hulk:2},{blob:3,scout:1,crawler:3,shield:1,hulk:3,drone:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:4,burrower:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:5},{blob:4,scout:1,crawler:3,trooper:1,shield:1,hulk:6,drone:1,burrower:1},{blob:6,scout:2,crawler:4,trooper:2,shield:2,hulk:11,drone:2,burrower:2}]},
-      {hp:1.6,unlock:'chiaotzu',waves:[
+      // Challenge: a team of at most three heroes.
+      {hp:1.6,ch:{n:'Three Warriors',d:'Only 3 heroes in your team for this fight.',slots:3},waves:[
+        {blob:3,crawler:2},{blob:3,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,hulk:2},{blob:3,crawler:2,trooper:1,shield:1,hulk:3},{blob:4,scout:1,crawler:3,trooper:1,hulk:4,drone:1},{blob:4,scout:1,crawler:3,trooper:1,hulk:5,drone:1,burrower:1},{blob:5,scout:2,crawler:4,trooper:2,shield:1,hulk:9,drone:2,brute:1}]},
+      {hp:1.55,unlock:'chiaotzu',waves:[
         {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2},{blob:4,scout:1,crawler:3,shield:1,elite:1,hulk:3},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:5,drone:1,burrower:1,babidi:1},{blob:4,scout:1,crawler:3,trooper:1,elite:1,hulk:6,brute:1},{blob:4,scout:1,crawler:3,trooper:1,shield:1,elite:1,hulk:7,drone:1,burrower:1,babidi:1},{blob:6,scout:2,crawler:5,trooper:2,shield:2,elite:1,hulk:12,drone:2,burrower:2,brute:2,babidi:2}]},
+      // Challenge: Ginyu Force raid. No Bulma; extra starting yen and faster sky cash instead.
+      {hp:1.7,ch:{n:'Ginyu Force Raid',d:'Bulma sits this one out: start with 350 yen, and cash falls from the sky a bit faster.',ban:['penny'],coins:350,sky:8},waves:[
+        {blob:3,crawler:2,scout:1},{blob:3,scout:2,crawler:2,hulk:2},{blob:3,scout:2,crawler:2,trooper:1,hulk:3,captain:1},{blob:3,scout:2,crawler:3,elite:1,hulk:4,babidi:1},{blob:4,scout:2,crawler:3,trooper:1,elite:1,hulk:5,brute:1},{blob:5,scout:3,crawler:4,trooper:2,elite:1,hulk:9,captain:2,brute:1,babidi:1}]},
       {hp:1.6,boss:1,waves:[
         {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2,drone:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:4,burrower:1,brute:1,babidi:1},{blob:4,scout:1,crawler:4,elite:1,shield:1,hulk:5,captain:1},{blob:4,scout:1,crawler:3,trooper:1,elite:1,hulk:6,drone:1,burrower:1,brute:1,glutton:1,babidi:1},{blob:4,scout:2,crawler:3,trooper:1,shield:1,elite:1,hulk:7,captain:1,brute:1},{blob:6,scout:2,crawler:6,trooper:2,shield:2,elite:1,hulk:12,drone:2,burrower:2,captain:2,brute:2,glutton:2,babidi:2}]},
     ]},
@@ -228,6 +238,15 @@ for(const W of WORLDS)save.legacy.prog[W.id]=save.legacy.prog[W.id]||0;
 for(const id in save.legacy.own)if(!HEROES[id])delete save.legacy.own[id];
 save.legacy.load=save.legacy.load.filter(id=>save.legacy.own[id]);if(!save.legacy.load.length)save.legacy.load=Object.keys(save.legacy.own).slice(0,6);
 if(!save.legacy.stars)save.legacy.stars={};   // step 2.3: best stars per level, e.g. {'1-2':3}
+/* World 1 grew from 7 to 10 levels (challenge levels at 4, 7 and 9): move old progress and stars
+   to the new numbers, e.g. old 1-4 (Tien) is now 1-5, old 1-7 (Frieza) is now 1-10. */
+if(!save.legacy.w1x10){
+  const to=[0,1,2,3,5,6,8,10],P=save.legacy.prog,S=save.legacy.stars,old={};
+  if(P[1]>0&&P[1]<to.length)P[1]=to[P[1]];
+  for(let L=1;L<=7;L++)if(S['1-'+L]!=null){old[L]=S['1-'+L];delete S['1-'+L]}
+  for(const L in old)S['1-'+to[L]]=old[L];
+  save.legacy.w1x10=1;
+}
 if(DEV){
   save.gems=Math.max(save.gems,999999);save.tok=Math.max(save.tok,9999);
   save.legacy.own={};for(const id of LEGACY_START)save.legacy.own[id]=1;   // exactly the current Legacy heroes
@@ -449,7 +468,7 @@ dressAll();
    board with the nodes in a row. NODE_ART: [x, y, w, h] of each marker in level-nodes.png. */
 const MAPS={
   1:{src:'assets/world1-map.png',size:[1672,941],
-     spots:[[324,819],[458,687],[702,616],[868,502],[929,361],[1207,315]],arena:[1445,212]},
+     spots:[[324,819],[458,687],[580,652],[702,616],[785,560],[868,502],[929,361],[1066,372],[1207,315]],arena:[1445,212]},
 };
 const NODE_ART={locked:[24,416,326,272],open:[378,416,318,272],cleared:[722,416,320,272],boss:[1072,334,432,376]};
 const STAR_RULE=['Clear the level','No lane guard used','No hero lost'];
@@ -516,7 +535,8 @@ function renderPreview(){
   const gems=winLoot(w,L).gems;
   $('#lgSide').innerHTML=`
     <h3>${w}-${L}${lev.boss?' Boss':''}</h3>
-    <div class="lg-sub">${lev.boss?FOES[W.boss].n:'Level '+L} · ${lev.waves.length} waves</div>
+    <div class="lg-sub">${lev.boss?FOES[W.boss].n:lev.ch?'Challenge':'Level '+L} · ${lev.waves.length} waves</div>
+    ${lev.ch?`<div class="lg-ch"><b>Challenge: ${lev.ch.n}</b>${lev.ch.d}</div>`:''}
     <div class="lg-h">Villains</div>
     <div class="lg-foes${foes.length>8?' many':''}">${foes.map(f=>{const wk=FOES[f].weak;return `<span class="lg-foe" title="${FOES[f].n}${FOES[f].kind?' · '+FOES[f].kind:''}${wk?' · weak to '+EL_NAME[wk]:''}"><img src="${FSPR[f].toDataURL()}" alt="${FOES[f].n}" class="${FOES[f].tier}">${FOES[f].kind?`<b class="lg-kind">${FOES[f].kind}</b>`:''}${wk?`<i style="color:${ELEMENTS[wk].col}">${EL_NAME[wk]}</i>`:''}</span>`}).join('')}</div>
     ${foes.some(f=>FOES[f].weak)?'<div class="lg-weak">Coloured words: what each villain is weak to.</div>':''}
@@ -525,7 +545,7 @@ function renderPreview(){
     <div class="lg-h">${done?'Replay loot':'First clear'}</div>
     <div class="lg-loot">💎${gems} &nbsp;🎲5${newHero?`<span class="lg-hero"><img src="${IMG[u]}" alt="">${HEROES[u].n} joins!</span>`:''}</div>
     ${!open?`<p class="lg-locked">Clear ${w}-${L-1} first.</p>`:picking
-      ?`<button class="lg-play lg-fight" ${LG.load.length?'':'disabled'}>FIGHT!</button><button class="lg-back">Back to map</button>`
+      ?`${fightNote(w,L)}<button class="lg-play lg-fight" ${fightOK(w,L)?'':'disabled'}>FIGHT!</button><button class="lg-back">Back to map</button>`
       :'<button class="lg-play">PLAY</button>'}`;
   renderPick();
 }
@@ -539,9 +559,9 @@ function renderPick(){
   const w=mapW,L=mapSel.L,W=WORLDS[w-1],lev=LEVEL(w,L);
   const foes=levelFoes(w,L);
   const counters=id=>{const el=HEROES[id].element;return el?foes.filter(f=>FOES[f].weak===el).map(f=>FOES[f].n):[]};
-  const owned=Object.keys(HEROES).filter(id=>LG.own[id]),slots=[0,1,2,3,4,5].map(i=>LG.load[i]);
+  const ch=lev.ch||{},ban=ch.ban||[],owned=Object.keys(HEROES).filter(id=>LG.own[id]),slots=[0,1,2,3,4,5].map(i=>LG.load[i]);
   const tile=(id,inTeam)=>{const d=HEROES[id],c=counters(id),el=d.element;
-    return `<button class="pk-hero ${inTeam?'in':''}" data-id="${id}" aria-pressed="${inTeam}" title="${d.n}: ${d.d}">
+    return `<button class="pk-hero ${inTeam?'in':''} ${ban.includes(id)?'ban':''}" data-id="${id}" aria-pressed="${inTeam}" title="${d.n}: ${ban.includes(id)?'not allowed in this challenge':d.d}">
       <img src="${IMG[id]}" alt=""><b>${d.n}</b>
       <span class="pk-tags"><span>● ${d.cost}</span><span>${ROLE_NAME[d.role]||d.role}</span>${el?`<span style="color:${ELEMENTS[el].col}">${EL_NAME[el]}</span>`:''}</span>
       ${c.length?`<span class="pk-good">Strong vs ${c.join(', ')}</span>`:''}</button>`};
@@ -549,10 +569,14 @@ function renderPick(){
     <div class="pk-slots">${slots.map((id,i)=>id
       ?`<button class="pk-slot" data-id="${id}" aria-label="Remove ${HEROES[id].n}" title="Click to remove"><img src="${IMG[id]}" alt=""></button>`
       :`<span class="pk-slot empty">${i+1}</span>`).join('')}</div>
-    <div class="pk-note">${LG.load.length} / 6 · Click a hero to add or remove it. "Strong vs" means the hero hits that villain's weakness.</div>
+    ${lev.ch?`<div class="pk-ch">Challenge: ${ch.d}</div>`:''}
+    <div class="pk-note">${LG.load.length} / ${chSlots(w,L)} · Click a hero to add or remove it. "Strong vs" means the hero hits that villain's weakness.</div>
     <div class="pk-grid">${owned.map(id=>tile(id,LG.load.includes(id))).join('')}</div>`;
 }
 function setPicking(on){picking=on;renderPreview()}
+const fightOK=(w,L)=>{const n=chTeam(w,L).length;return n>0&&n<=chSlots(w,L)};
+function fightNote(w,L){const n=chTeam(w,L).length,m=chSlots(w,L);
+  return n>m?`<p class="lg-locked">Too many heroes: remove ${n-m} (${m} max).</p>`:n?'':'<p class="lg-locked">Pick at least one allowed hero.</p>'}
 $('#lgStage').addEventListener('click',e=>{
   const wb=e.target.closest('.lg-world'),nb=e.target.closest('.lg-node'),pb=e.target.closest('.lg-play');
   if(wb&&!wb.disabled){mapW=+wb.dataset.world;mapSel=null;picking=false;renderPlay();return}
@@ -564,10 +588,10 @@ $('#lgStage').addEventListener('click',e=>{
   }
   const pk=e.target.closest('.pk-hero,.pk-slot[data-id]');
   if(pk){const id=pk.dataset.id,i=LG.load.indexOf(id);
-    if(i>=0)LG.load.splice(i,1);else if(LG.load.length<6)LG.load.push(id);
+    if(i>=0)LG.load.splice(i,1);else if(pk.classList.contains('ban'))return;else if(LG.load.length<6)LG.load.push(id);
     persist();renderPreview();return}
   if(e.target.closest('.lg-back')){setPicking(false);return}
-  if(pb&&pb.classList.contains('lg-fight')){if(LG.load.length){picking=false;startLevel(mapW,mapSel.L)}return}
+  if(pb&&pb.classList.contains('lg-fight')){if(fightOK(mapW,mapSel.L)){picking=false;startLevel(mapW,mapSel.L)}return}
   if(pb)setPicking(true);
 });
 
@@ -654,7 +678,7 @@ const cv=$('#cv'),ctx=cv.getContext('2d');
 let B=null,mouse=null,UI=[];
 const T=64;
 // Which side a battle is on: every battle today is Legacy; summon-side modes (Infinite...) will set 'summon'.
-const TEAM=()=>B&&B.side==='summon'?save.load:LG.load;
+const TEAM=()=>B&&B.team?B.team:B&&B.side==='summon'?save.load:LG.load;
 function stats(id,lvl){
   const legacy=!B||B.side!=='summon';   // Legacy: base stats only, no stars, no traits
   const d=HEROES[id],o=legacy?{s:1}:(save.own[id]||{s:1}),tr=o.tr?TRAITS[o.tr]:{},st=1+(o.s-1)*.1,lv=1+(lvl-1)*.4;
@@ -674,7 +698,9 @@ function startLevel(w,L){
   setGrid(WORLD_GRID[w]);UNIT=UNIT_SCALES[w];
   B={w,L,side:'legacy',coins:150,heroes:[],foes:[],shots:[],drops:[],fx:[],t:0,wi:0,next:18,last:0,queue:[],waves:makeWaves(w,L),bells:[1,1,1,1,1],pick:null,shovel:false,cds:{},speed:1,paused:false,over:false,sky:6,banner:null,tint:0,selH:null,flying:[],pop:0,poor:0,shake:{},dying:[],lastKill:null,reward:null};
   B.guards=LANE_GUARD[w]?Array.from({length:ROWS},()=>({u:-.35,go:false,gone:false,hit:new Set()})):null;
-  show('battle');banner('READY?','Place heroes before the first wave',1.8);info();
+  const ch=LEVEL(w,L).ch;
+  if(ch){B.ch=ch;B.team=chTeam(w,L).slice(0,chSlots(w,L));if(ch.coins)B.coins=ch.coins;if(ch.noGuard)B.guards=null}
+  show('battle');ch?banner('CHALLENGE: '+ch.n.toUpperCase(),ch.d,3.2,'#ff8a3c'):banner('READY?','Place heroes before the first wave',1.8);info();
 }
 /* Battle effects (step 2.7), all drawn by code; the art is only placed and scaled, never changed.
    A special move gets a banner that slides across in its element's colour (gold when it has none). */
@@ -686,7 +712,10 @@ function shout(h,s,col){const x=tileCenterX(h.r,h.c);fx({type:'shout',x,y:unitTo
 function quake(t,amp){if(!REDUCED&&B){B.quake=Math.max(B.quake||0,t);B.qAmp=Math.max(B.quake>t?B.qAmp||0:0,amp)}}
 const fmtNum=n=>{n=Math.round(n);return n>=10000?Math.round(n/1000)+'K':n>=1000?(n/1000).toFixed(1).replace(/\.0$/,'')+'K':''+n};
 // gems and tokens for winning a level (first clear pays more)
-const winLoot=(w,L)=>({gems:LG.prog[w]<L?300+(LEVEL(w,L).boss?500:0):100,tok:5});
+const winLoot=(w,L)=>({gems:LG.prog[w]<L?300+(LEVEL(w,L).boss?500:0)+(LEVEL(w,L).ch?100:0):100,tok:5});
+// the Legacy team a level actually uses: challenge bans removed, cut to the challenge's team size
+const chTeam=(w,L)=>{const ch=LEVEL(w,L).ch||{};return LG.load.filter(id=>!(ch.ban||[]).includes(id))};
+const chSlots=(w,L)=>(LEVEL(w,L).ch||{}).slots||6;
 function banner(txt,sub,t,col){if(B)B.banner={txt,sub,t,max:t,col:col||'#ffc93c'}}
 function fx(o){B.fx.push(Object.assign({t:.8,max:.8},o))}
 function pick(id){
@@ -1095,7 +1124,7 @@ function update(dt) {
     B.cds[k]=Math.max(0,B.cds[k]-dt);
 
   if((B.sky-=dt)<=0) {
-    B.sky=10;
+    B.sky=(B.ch&&B.ch.sky)||10;
     const r=Math.floor(Math.random()*ROWS);
     const x=ux(r,.6+Math.random()*(COLS-1.2));
     B.drops.push({x,y:-24,ty:RG[r].yc,val:25,life:8,kind:'sky',ph:Math.random()*6,age:0,sx:0});
@@ -1322,7 +1351,7 @@ function update(dt) {
     }
 
     if(f.u<-.05) {
-      if(B.bells[f.r]) {
+      if(B.bells[f.r]&&!(B.ch&&B.ch.noGuard)) {
         B.bells[f.r]=0;
         if(B.guards)B.guards[f.r].go=true;   // the row's guard drives across (see update loop)
         else{

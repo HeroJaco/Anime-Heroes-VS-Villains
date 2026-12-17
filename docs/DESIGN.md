@@ -122,6 +122,21 @@ Every hero has **one clear PvZ-style role**:
 | Ground trap | Spikeweed | Damages villains walking over it |
 | One-shot | Cherry Bomb, Squash | Drops in, does one move, leaves |
 
+### World 1: 10 levels with challenge levels (2026-12-16)
+
+| Level | What | Unlock |
+|---|---|---|
+| 1-1, 1-2 | learning levels (lane guards come back) | Vegeta, Gohan |
+| 1-3 | | Piccolo |
+| **1-4** | **Challenge: Protect the Village**: no lane guards, one villain through and you lose | gems (+100) |
+| 1-5, 1-6 | | Tien, Android 16 |
+| **1-7** | **Challenge: Three Warriors**: a team of at most 3 heroes | gems (+100) |
+| 1-8 | Babidi appears | Chiaotzu |
+| **1-9** | **Challenge: Ginyu Force Raid**: no Bulma, start with 350 yen, sky cash every 8 s | gems (+100) |
+| 1-10 | Frieza boss | World 2 |
+
+Challenges are data on the level (`ch:{noGuard, slots, ban, coins, sky}`), like PvZ 2's special levels (no lawn mowers, limited seeds, no Sunflowers). Auto-player check: all three are won by a sensible team; 1-7's puzzle is picking the right three (Bulma, Goku, Vegeta win easily; other trios struggle); 1-9 usually costs a lane guard or two. Old saves move to the new numbers (old 1-4 = new 1-5, old 1-7 = new 1-10).
+
 ### World 1 balance (2026-12-16, compared with PvZ 2's Ancient Egypt)
 
 Checked with an auto-player that uses only the heroes unlocked so far, at base level (3 runs per level, 3 play styles):

@@ -311,3 +311,9 @@ body:has(#v-play.on){overflow:hidden}
 /* Dev mode badge (index.html?dev): click to reset the dev save */
 #devTag{position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:9999;font:700 12px "Pixelify Sans",monospace;color:#120e1a;background:#ffc93c;border:2px solid #120e1a;padding:3px 8px;cursor:pointer;opacity:.85}
 #devTag:hover{opacity:1}
+/* challenge levels (World 1: 1-4, 1-7, 1-9) */
+.lg-ch{margin:.3cqw 0 .5cqw;padding:.4cqw .6cqw;border:.15cqw solid #ff8a3c;border-radius:.4cqw;background:#ff8a3c22;font:.95cqw Silkscreen,monospace;color:#ffd9b8;line-height:1.35}
+.lg-ch b{display:block;color:#ffb067;font-size:1.05cqw;margin-bottom:.15cqw}
+.pk-ch{font:1cqw Silkscreen,monospace;color:#ffb067;margin:.2cqw 0}
+.pk-hero.ban{opacity:.38}
+.pk-hero.ban:not(.in){cursor:not-allowed}
