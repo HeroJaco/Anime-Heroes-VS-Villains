@@ -308,6 +308,8 @@ Each size has a **star model**: the owner's best finished sprite of that size. I
 
 ### The templates (the owner makes these; reference only, the game never loads them)
 
+**Done (2026-12-16):** all five are in `assets/templates/`. The L file is saved as `body-x.png` (meant as `body-l.png`). The canvases differ a little in size; that doesn't matter, because the sprite builder crops and resizes every character to its size class.
+
 Save as `assets/templates/body-xs.png`, `body-s.png`, `body-m.png`, `body-l.png`, `body-xl.png`.
 All five on the **same 1024 x 1024 transparent canvas** with the **feet on the same line** (y = 984), so every size shares one pixel size and outline weight. Make **M first**, then attach the finished `body-m.png` to the others so the outline and pixel size match.
 
@@ -347,12 +349,22 @@ PLACEMENT: centred left to right, soles exactly on a line 40 px above the bottom
 
 ### Using a template for a new character
 
+**This is how the owner plans to make new models (2026-12-16):** prompt from the blank template of the character's size.
+
+**The template is a SIZE reference, not a physique.** It sets the height, head size, stance, outline weight and pixel size. It does NOT decide the body type. Each character keeps their real build from the show, even when the template looks different:
+- Majin Buu is fat and round, not muscular, even though the L template is a muscle build.
+- Frieza is slim, Babidi is a hunched old man in a robe, a Saibaman crouches.
+- Female characters, kids and old characters keep their own shapes.
+
 Attach the template for the character's size (table above "Size classes") **and** that size's star model, then:
 
 ```
-Draw [character] over this exact template: keep the same size, pose, proportions, head size,
-outline thickness, pixel size and foot line. Use the attached star model as the finished-style
-example. Fill it in with [hair, face, outfit, colours]. Transparent background, no guide lines.
+Draw [character] at the size of the attached blank template: match its total height, head size,
+foot line, outline thickness and pixel size, and use a similar ready stance facing right.
+The template is ONLY a size reference, not the body type: give [character] their own build from
+the show ([e.g. fat and round / slim / muscular / hunched]), even if it looks different from the
+template. Use the attached star model as the finished-style example. Fill in [hair, face, outfit,
+colours]. Transparent background, no guide lines.
 ```
 
 Then tell me the size, or add the file to `CLASS` in `tools/build_sprites.py`.
