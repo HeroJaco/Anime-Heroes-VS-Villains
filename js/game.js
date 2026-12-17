@@ -111,6 +111,16 @@ const FOES={
   // regen = heals this share of its health per second after 3 s without being hit.
   brute:{n:'Raditz',img:'villains/raditz',hp:1800,spd:12,dmg:0,tier:'heavy',kind:'Smasher',weak:'ice',size:1.15,smash:{hit:700,every:2.6,wind:.7}},
   glutton:{n:'Majin Buu',img:'villains/fat-buu',hp:3200,spd:7,dmg:0,tier:'heavy',kind:'Smasher, regrows',weak:'fire',size:1.3,smash:{hit:2000,every:3.6,wind:.9},regen:.02},
+  // Step 2.14 Frieza (World 1 boss). phases = forms, each starting at a share of his health (at); the boss bar
+  // has a line at each one. Crossing a line: he stops, can't be hurt for a moment, and turns into the next form.
+  // Big hits can't skip a form. wide = every lane's heroes can hit him; hover = floats; hold = stays in the
+  // last column instead of walking; rage = moves faster.
+  frieza:{n:'Frieza',img:'villains/frieza-pod',hp:12000,spd:5,dmg:300,tier:'boss',weak:'ice',phases:[
+    {at:1,img:'villains/frieza-pod',n:'Frieza · Hover Pod',size:1.5,wide:1,hover:1,hold:1},
+    {at:.8,img:'villains/frieza-2',n:'Frieza · Second Form',size:1.7,say:'THIS ISN\'T EVEN MY FINAL FORM!'},
+    {at:.6,img:'villains/frieza-3',n:'Frieza · Third Form',size:1.7,say:'BEHOLD MY THIRD FORM!'},
+    {at:.4,img:'villains/frieza-4-chill',n:'Frieza · Final Form',size:1.45,say:'MY FINAL FORM!'},
+    {at:.15,img:'villains/frieza-4-distraught',n:'Frieza · Last Stand',size:1.45,rage:1,say:'I\'LL DESTROY YOU ALL!'}]},
   zorvax:{n:'Overmind Zorvax',hp:9000,spd:5,dmg:300,tier:'boss',weak:'fire',look:{skin:'#7a5cff',hair:'#2a1f4a',style:'long',face:'four',eye:'#ffd54a',horns:1,hornC:'#e7d6ff',outfit:'#2a1f4a',accent:'#7dff9a',pants:'#1a1330',item:'staff'}},
 };
 /* Worlds and their levels, as data (step 2.4).
@@ -120,7 +130,7 @@ const FOES={
    (levels 1-4 to 1-6 use stand-in heroes until step 2.8 adds the real World 1 heroes).
    Levels 1-1 to 1-3 match the average size and mix of the old random waves; 2.17 tunes the rest. */
 const WORLDS=[
-  {id:1,n:'Alien Planet',sub:'A strange world under a striped giant. Raiders pour out of the canyon.',foes:['blob','crawler','hulk'],boss:'zorvax',hpm:1,
+  {id:1,n:'Alien Planet',sub:'A strange world under a striped giant. Raiders pour out of the canyon.',foes:['blob','crawler','hulk'],boss:'frieza',hpm:1,
     levels:[
       {hp:1,unlock:'vegeta',waves:[
         {blob:3,crawler:1},{blob:4,crawler:2},{blob:4,crawler:3,hulk:1},{blob:6,crawler:5,hulk:4}]},
@@ -178,6 +188,9 @@ for(const id in FOES){const p=FOES[id].img&&SPRITE_PNG[FOES[id].img];if(p)FSPR[i
 // bare = the owner's picture once the armor or shield has broken (Zarbon's monster form, Android 19's broken palms)
 for(const id in FOES){const p=FOES[id].bare&&SPRITE_PNG[FOES[id].bare];if(p)FSPR[id+':bare']=pngSprite(p)}
 const fspr=(id,bare)=>bare&&FSPR[id+':bare']||FSPR[id];
+// a boss's forms (phases): FSPR['frieza#2'] = the third form
+for(const id in FOES)(FOES[id].phases||[]).forEach((P,i)=>{const p=SPRITE_PNG[P.img];FSPR[id+'#'+i]=p?pngSprite(p):FSPR[id]});
+const foeSpr=f=>f.ph!=null?FSPR[f.id+'#'+f.ph]:fspr(f.id,f.bare);
 for(const id in FOES)if(!FOES[id].art&&!FSPR[id])FSPR[id]=sprite(FOES[id].look,FOES[id].boss?7:4,true);
 for(const id in FOES)if(FOES[id].art)FSPR[id]=FSPR[FOES[id].art];   // stand-ins share the art, untouched
 
@@ -724,12 +737,32 @@ function applyElement(f,el,dmg,chained){
   if(el==='curse')f.curse=E.time;
   if(el==='wind'&&Math.random()<E.chance)knockBack(f);
 }
+// A wide villain (Frieza's hover pod) counts as being in every lane, so every hero can hit it.
+const laneOf=(f,r)=>f.wide?r:f.r,onLane=(f,r)=>laneOf(f,r)===r;
+function setPhase(f,i){
+  const P=FOES[f.id].phases[i];
+  f.ph=i;f.size=P.size||1;f.wide=!!P.wide;f.hover=!!P.hover;f.hold=!!P.hold;f.enrage=!!P.rage;
+}
+// after a hit: crossing the next line on the boss bar starts the next form
+function phaseCheck(f){
+  const ps=FOES[f.id].phases,nx=ps[f.ph+1];
+  if(!nx||f.hp>nx.at*f.max)return;
+  f.hp=Math.max(f.hp,Math.round(nx.at*f.max));   // a big hit can't skip a form
+  setPhase(f,f.ph+1);
+  f.trans=1.6;f.stun=0;f.slow=0;f.atk=1;
+  const x=ux(f.r,f.u);
+  banner(nx.n.split('·').pop().trim().toUpperCase(),nx.say||'He transforms!',2.2,'#b36bff');
+  B.tint=1.5;quake(.6,9);
+  fx({type:'flash',x,y:FOOT(f.r,x)-CHEST*unitScale(f.r,f.size),t:.5,max:.5,big:true});
+  fx({type:'ring',x,y:RG[f.r].yc,col:'#d9a6ff',t:.6,max:.6});
+}
 function spawnFoe(q){
   const d=FOES[q.id],m=WORLDS[B.w-1].hpm*LEVEL(B.w,B.L).hp;
   const f={id:q.id,r:q.r,u:q.u??COLS+1.7,hp:Math.round(d.hp*m),max:Math.round(d.hp*m),spd:d.spd/T,dmg:d.dmg,atk:0,slow:0,chill:0,frz:0,frzCd:0,burn:0,bdps:0,btick:.5,stun:0,curse:0,boss:!!d.boss,sk:6,hit:0,
     fly:!!d.fly,dig:d.dig?1:0,size:d.size||1,wind:0,since:9,dir:-1,rage:0,hcd:d.heal?2:0,dust:0,
     arm:Math.round((d.armor||0)*m),armMax:Math.round((d.armor||0)*m),shd:Math.round((d.shield||0)*m),shdMax:Math.round((d.shield||0)*m)};
   if(d.smash)f.atk=d.smash.wind;
+  if(d.phases)setPhase(f,0);
   B.foes.push(f);
   if(f.boss){banner(d.n.toUpperCase()+' DESCENDS','Defeat the boss to win',2.8,'#e8453c');B.tint=1.2;quake(.6,8)}
 }
@@ -743,6 +776,7 @@ function hurt(f,dmg,src,col,el,chained,open){
   if(f.curse>0)dmg*=ELEMENTS.curse.amp;
   const att=src&&src.id&&HEROES[src.id]?HEROES[src.id].attack:null;
   if(f.dig||(f.fly&&(att==='brawl'||att==='lob')))return;   // underground, or out of reach in the air
+  if(f.trans>0)return;   // a boss changing form can't be hurt
   if(f.shd>0&&!open&&['shoot','beam','brawl'].includes(att)){   // straight hits land on the shield
     const a=Math.min(f.shd,dmg);f.shd-=a;f.hp-=dmg-a;
     if(f.shd<=0){f.bare=1;breakOff(f,'SHIELD BROKE!')}
@@ -750,6 +784,7 @@ function hurt(f,dmg,src,col,el,chained,open){
     const a=Math.min(f.arm,dmg);f.arm-=a;f.hp-=dmg-a;
     if(f.arm<=0){f.bare=1;breakOff(f,'ARMOR OFF!')}
   }else f.hp-=dmg;
+  if(f.ph!=null)phaseCheck(f);
   f.hit=.12;f.since=0;
   const x=ux(f.r,f.u),big=crit||weak||dmg>=200;
   fx({type:'dmg',x,y:RG[f.r].top-(f.boss?60:10),s:fmtNum(dmg)+(crit||weak?'!':''),col:crit?'#ffc93c':weak?ELEMENTS[el].col:col||'#fff',
@@ -769,12 +804,12 @@ function oneShot(h,d,hu,dt){
     if(h.fuse<=0){
       shout(h,'KABOOM!',MOVE_COL[d.element||'none']);quake(.35,7);
       fx({type:'boom',x:ux(h.r,hu),y:RG[h.r].yc,t:.6,max:.6});
-      B.foes.forEach(f=>{if(Math.abs(f.r-h.r)<=1&&Math.abs(f.u-hu)<1.6)hurt(f,h.dmg,h)});
+      B.foes.forEach(f=>{if(Math.abs(laneOf(f,h.r)-h.r)<=1&&Math.abs(f.u-hu)<1.6)hurt(f,h.dmg,h)});
       strike();
     }
   }
   if(d.os==='counter'&&h.drop<=0){
-    const f=B.foes.filter(f=>f.r===h.r&&!f.dig&&!f.fly&&Math.abs(f.u-hu)<1.15).sort((a,b)=>Math.abs(a.u-hu)-Math.abs(b.u-hu))[0];
+    const f=B.foes.filter(f=>onLane(f,h.r)&&!f.dig&&!f.fly&&Math.abs(f.u-hu)<1.15).sort((a,b)=>Math.abs(a.u-hu)-Math.abs(b.u-hu))[0];
     if(f){
       h.jump=f.u-hu;h.lunge=.28;
       shout(h,'COUNTER!','#7ff0d6');quake(.2,4);
@@ -1020,7 +1055,7 @@ function update(dt) {
     h.cd-=dt;h.kick=Math.max(0,(h.kick||0)-dt);h.lunge=Math.max(0,(h.lunge||0)-dt);h.drop=Math.max(0,(h.drop||0)-dt);
 
     const ahead=B.foes
-      .filter(f=>f.r===h.r&&!f.dig&&f.u>hu-.2&&ux(f.r,f.u)<CW-6)
+      .filter(f=>onLane(f,h.r)&&!f.dig&&f.u>hu-.2&&ux(f.r,f.u)<CW-6)
       .sort((a,b)=>a.u-b.u);
 
     if(d.attack==='coin'&&h.cd<=0) {
@@ -1101,8 +1136,8 @@ function update(dt) {
         });
 
         B.foes.forEach(f=>{
-          if(Math.abs(f.r-s.r)<=1&&Math.abs(f.u-s.tu)<1)
-            hurt(f,f.r===s.r?s.dmg:s.dmg*.6,s.src);
+          if(Math.abs(laneOf(f,s.r)-s.r)<=1&&Math.abs(f.u-s.tu)<1)
+            hurt(f,onLane(f,s.r)?s.dmg:s.dmg*.6,s.src);
         });
       }
       continue;
@@ -1112,7 +1147,7 @@ function update(dt) {
     if(ux(s.r,s.u)>CW+20)s.dead=1;
 
     const f=B.foes.find(f=>
-      f.r===s.r&&!f.dig&&!s.hit.has(f)&&Math.abs(f.u-s.u)<.25
+      onLane(f,s.r)&&!f.dig&&!s.hit.has(f)&&Math.abs(f.u-s.u)<.25
     );
 
     if(f) {
@@ -1153,14 +1188,18 @@ function update(dt) {
     if(FOES[f.id].rally)   // captain: nearby villains move faster while it lives
       for(const o of B.foes)if(o!==f&&!o.boss&&Math.abs(o.r-f.r)<=1&&Math.abs(o.u-f.u)<2)o.rage=.3;
 
-    const blk=f.fly?null:B.heroes.find(h=>{   // flyers pass over heroes
+    if(f.trans>0)f.trans-=dt;
+    if(f.enrage)f.rage=.3;   // last stand: moves faster
+    const blk=f.fly||f.hold?null:B.heroes.find(h=>{   // flyers pass over heroes; the hover pod never bites
       if(h.r!==f.r||h.hp<=0||h.gone)return false;
       const d=f.u-(h.c+.5);
       return f.dir>0?d>-.47&&d<.2:d<.47&&d>-.2;   // a popped-up digger bites from behind
     });
 
-    if(f.frz>0||f.stun>0) {
-      // frozen or stunned: no moving, no biting
+    if(f.frz>0||f.stun>0||f.trans>0) {
+      // frozen, stunned or changing form: no moving, no biting
+    } else if(f.hold) {   // hover pod: glides in fast, then hangs over the last column
+      f.wind=0;if(f.u>COLS-.6)f.u=Math.max(COLS-.6,f.u-1.2*dt)
     } else if(blk&&FOES[f.id].smash) {   // heavy: wind up, then smash the hero in front
       const S=FOES[f.id].smash;
       f.atk-=dt;f.wind=f.atk<=S.wind?1-f.atk/S.wind:0;
@@ -1246,7 +1285,7 @@ function update(dt) {
   });
 
   for(const f of B.foes)if(f.hp<=0){
-    const x=ux(f.r,f.u);B.dying.push({id:f.id,bare:f.bare,r:f.r,x,t:.75,max:.75});B.lastKill={x,y:FOOT(f.r,x)-50};
+    const x=ux(f.r,f.u);B.dying.push({id:f.id,bare:f.bare,ph:f.ph,size:f.size,r:f.r,x,t:.75,max:.75});B.lastKill={x,y:FOOT(f.r,x)-50};
   }
   B.foes=B.foes.filter(f=>f.hp>0);
   for(const k of B.dying)k.t-=dt;
@@ -1353,6 +1392,20 @@ function coinIcon(x,y,r) {
   ctx.fillRect(x-r+6,y-r+6,4,4);
 }
 
+// The boss's health bar at the top: one bar for the whole fight, a line where each new form starts,
+// the current form's name, and "phase 2 / 5" on the right.
+function bossBar(f){
+  const d=FOES[f.id],ps=d.phases,w=460,x=CW/2-w/2,bx=x+16,bw=w-32,y=110;
+  pill(x,84,w,44);
+  text(ps?ps[f.ph].n:d.n,bx,98,16,'#ffc93c');
+  if(ps)text('Phase '+(f.ph+1)+' / '+ps.length,bx+bw,98,13,'#d9a6ff','right');
+  hpbar(bx,y,bw,f.hp/f.max,f.trans>0&&Math.floor(B.t*10)%2?'#d9a6ff':'#e8453c');
+  if(ps)ps.forEach((P,i)=>{if(!i)return;
+    const lx=Math.round(bx+bw*P.at);
+    ctx.fillStyle='#120e1a';ctx.fillRect(lx-2,y-4,4,14);
+    ctx.fillStyle=i<=f.ph?'#6b5a7a':'#ffe8a0';ctx.fillRect(lx-1,y-3,2,12);
+  });
+}
 function hpbar(x,y,w,p,col) {
   ctx.fillStyle='#120e1a';
   ctx.fillRect(x-2,y-2,w+4,10);
@@ -1424,7 +1477,7 @@ function drawScene() {
     if(e.k){                                     // defeated villain tips over backwards, slides and fades
       const k=e.k,p=1-k.t/k.max,q=Math.min(1,p/.55),ease=1-(1-q)*(1-q);
       ctx.globalAlpha=p<.5?1:Math.max(0,1-(p-.5)/.5);
-      drawUnit(fspr(k.id,k.bare),k.r,k.x,0,1,{rot:1.45*ease,dx:12*ease,dy:-2*Math.sin(q*Math.PI)});
+      drawUnit(foeSpr(k),k.r,k.x,0,k.size||1,{rot:1.45*ease,dx:12*ease,dy:-2*Math.sin(q*Math.PI)});
       ctx.globalAlpha=1;continue;
     }
     if(e.h) {
@@ -1460,10 +1513,10 @@ function drawScene() {
       }
 
     } else {
-      const f=e.f,x=ux(f.r,f.u),spr=fspr(f.id,f.bare);
+      const f=e.f,x=ux(f.r,f.u),spr=foeSpr(f);
       if(f.dig)continue;   // underground: only its dust trail shows
       // frozen villains stand still; flyers hover about half a tile up, their shadow stays on the ground
-      const bob=(f.frz>0?0:Math.round(Math.sin(B.t*6+f.u*3)*2))-(f.fly?Math.round((RG[f.r].bot-RG[f.r].top)*.55):0);
+      const bob=(f.frz>0?0:Math.round(Math.sin(B.t*6+f.u*3)*2))-(f.fly||f.hover?Math.round((RG[f.r].bot-RG[f.r].top)*.55):0);
       shadow(x,f.r,1);
       let jig=f.hit>0?{dx:Math.round(3*f.hit/.12+Math.sin(f.hit*90)*2),rot:.04*f.hit/.12}:null;
       if(f.wind>0||f.slam>0){   // heavy: lean back while winding up, then slam forward
@@ -1858,7 +1911,7 @@ function hudArt(L){
   text(`Wave ${Math.max(1,B.wi)} / ${B.waves.length}`,L.wave[0],L.wave[1],24,'#fff','center');
   btn(...L.pause,togglePause);
   const boss=B.foes.find(f=>f.boss);
-  if(boss){const w=460,x=CW/2-w/2;pill(x,84,w,44);text(FOES[boss.id].n,x+16,98,16,'#ffc93c');hpbar(x+16,110,w-32,boss.hp/boss.max,'#e8453c')}
+  if(boss)bossBar(boss);
   text('x'+B.speed,L.speed.x,660,23,'#3fd0b6','center');
   text('SPEED',L.speed.x,685,11,'#b9aedb','center');
   btn(...L.speed.hit,()=>{B.speed=B.speed===1?2:B.speed===2?3:1});
@@ -1918,12 +1971,7 @@ function hud() {
 
   const boss=B.foes.find(f=>f.boss);
 
-  if(boss) {
-    const w=460,x=CW/2-w/2;
-    pill(x,84,w,44);
-    text(FOES[boss.id].n,x+16,98,16,'#ffc93c');
-    hpbar(x+16,110,w-32,boss.hp/boss.max,'#e8453c');
-  }
+  if(boss)bossBar(boss);
 
   // Characters and prices are drawn inside the existing card frames.
   const by=600,bh=108,sw=126,gap=0,x0=256;
