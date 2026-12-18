@@ -15,6 +15,14 @@ A Plants vs. Zombies-style lane-defense game with pixel-art anime heroes (the "p
 - If a task can't be done without new art, STOP. Tell the owner exactly what
   image to make (size, what it shows, file name) and wait.
   The owner makes all art.
+- One exception (owner's OK, 2026-12-18): when the owner asks, Claude may make
+  TEST pictures with the Retro Diffusion tools. Save them only in
+  `art-inbox/retrodiffusion/`, never in assets/, assets-free/ or js/. They are
+  trials for the owner to judge; nothing goes into the game without the owner's OK.
+- Attack effects stay code-made (owner's choice, 2026-12-18): ki shots, beams,
+  lightning, impact stars, explosions, wind and dust are drawn in code, and
+  Claude may tune them or add new ones that fit a character. Characters, their
+  poses and animation frames are still the owner's art.
 - Before finishing any task, confirm: "No artwork was changed."
 
 ## Files
