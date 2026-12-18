@@ -307,7 +307,7 @@ Some villains are **weak to certain elements.**
 
 | Decision | Comes up at |
 |---|---|
-| Do Legacy-unlocked heroes also unlock on the Roblox side? | Before the summon rework (roadmap step 3.1) |
+| ~~Do Legacy-unlocked heroes also unlock on the Roblox side?~~ **Decided 2026-12-17: no, the two sides stay separate.** Summon banners have their own hero list; Legacy unlocks are never added to them. | — |
 | ~~Does the game stay in the browser, move to Roblox later, or both?~~ **Decided 2026-12-17: it will become a Roblox game.** The browser version is the prototype. | — |
 
 ---
@@ -433,7 +433,7 @@ The settings are saved on the device, in `ahvv-settings`, shared by dev mode and
 1. **Settings** (done).
 2. **Finish Legacy World 1:** the remaining art rehauls and their copyright-free twins (docs/COPYRIGHT-FREE.md), sound effects and music hooked into the Audio settings (done: docs/SOUNDS.md), and a balance pass (done 2026-12-17).
 3. **Summon screen rework** (roadmap 3.1).
-   - Decide first whether Legacy heroes also unlock on the summon side.
+   - Decided 2026-12-17: Legacy heroes do not unlock on the summon side; banners keep their own heroes.
 4. **Hero levels and XP** on summoned heroes: the data fields `lvl` and `xp`, XP after each Roblox-side battle, a level curve. Traits already exist, so this answers the levels-and-traits question in practice.
 5. **Story mode,** first version: World 1 maps with summoned heroes, harder waves, levels and traits on. It becomes the first menu sign (art needed: a Story sign).
 6. **Infinite mode** with a highest-wave score. It reuses the Story rules and is the natural place to test endgame XP.
@@ -461,6 +461,6 @@ The settings are saved on the device, in `ahvv-settings`, shared by dev mode and
 7. **Stacking power:** stars (+10% each), levels, traits, 3-path upgrades and the home-world rule all multiply. Without one place that adds them up (the `stats()` function), Story balance will be hard.
    - Plan the caps before building levels. For example: max level x1.5, stars x1.5, trait x1.2, with the home-world cut applied last.
 8. **The home-world rule vs mixed modes:** Infinite, PvP and Roguelike mix worlds, so every hero would be "away" all the time there. Decide per mode (see section 4).
-9. **Variants vs Legacy unlocks:** if a variant (like Twin Sunflower) is unlocked in Legacy, does it also appear on summon banners? It follows the same open decision as roadmap 3.1.
+9. **Variants vs Legacy unlocks:** if a variant (like Twin Sunflower) is unlocked in Legacy, does it also appear on summon banners? Settled by the 2026-12-17 decision: no, the sides stay separate, so a banner only gets a variant if it is put on that banner's own list.
 10. **Copyright on Roblox:** real anime characters on a public Roblox game risk takedowns. The copyright-free twin of every model (docs/COPYRIGHT-FREE.md) is the fallback, so the game should be able to swap the whole art set with one setting before launch.
 11. **Menu art:** Story (and a Game Modes tab, if the menu gets crowded) needs new sign art from the owner. Code can't draw it (art is locked).
