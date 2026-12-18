@@ -6,6 +6,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Silkscreen&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head><body>
+<!-- STUDIO INTRO (plays before the loading screen; see js/intro.js) -->
+<div id="game-intro" aria-label="Studio intro. Click or press any key to skip.">
+  <video src="assets/intro.mp4" playsinline preload="auto"></video>
+  <div class="intro-prompt">CLICK OR PRESS ANY KEY TO START</div>
+  <div class="intro-skip" aria-hidden="true">CLICK TO SKIP</div>
+</div>
+<script src="js/intro.js"></script>
 <!-- CUSTOM IMAGE LOADING SCREEN (start) -->
 <div id="game-image-loader" role="status" aria-label="Loading Anime Heroes vs Villains">
   <div class="loader-frame">

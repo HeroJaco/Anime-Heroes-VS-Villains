@@ -700,7 +700,8 @@ const SFX={
 const audioLevel=ch=>SET.masterOn&&SET[ch+'On']?SET.masterVol/100*SET[ch+'Vol']/100:0;
 const AUD_MISS=new Set(),SFX_BASE={},SFX_LAST={};
 let MUSIC=null,SFX_ON=0;
-function applyAudio(){if(!MUSIC||AUD_MISS.has(MUSIC.src))return;MUSIC.volume=audioLevel('music');if(MUSIC.volume<=0||MUSIC.stopped)MUSIC.pause();else if(MUSIC.paused)MUSIC.play().catch(()=>{})}
+function applyAudio(){if(!MUSIC||AUD_MISS.has(MUSIC.src))return;if(window.INTRO_ON){MUSIC.pause();return}   // the studio intro has its own sound
+ MUSIC.volume=audioLevel('music');if(MUSIC.volume<=0||MUSIC.stopped)MUSIC.pause();else if(MUSIC.paused)MUSIC.play().catch(()=>{})}
 // name = a music file name without .mp3 ('menu', 'world1', 'world1-boss')
 function playMusic(name){
   if(!MUSIC){MUSIC=new Audio();MUSIC.loop=true;MUSIC.addEventListener('error',()=>{AUD_MISS.add(MUSIC.src);MUSIC.pause()})}
@@ -725,6 +726,7 @@ function playSfx(name){
 }
 // browsers only allow sound after the first click or key press: start the music then
 ['pointerdown','keydown'].forEach(t=>document.addEventListener(t,()=>applyAudio(),{capture:true}));
+addEventListener('game-intro:done',()=>applyAudio());   // menu music starts once the intro is over
 // every page button clicks (canvas buttons click in the canvas handler)
 document.addEventListener('click',e=>{if(e.target.closest('button'))playSfx('click')},true);
 playMusic('menu');   // the game opens on the menu (it starts with the first click or key)

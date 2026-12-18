@@ -12,6 +12,15 @@ img.px,canvas{image-rendering:pixelated}
 
 /* ---------- */
 
+  /* studio intro (js/intro.js): the owner's video on black, above the loading screen */
+  #game-intro{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:#000;cursor:pointer;transition:opacity .5s ease}
+  #game-intro.is-fading{opacity:0;pointer-events:none}
+  #game-intro video{width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .3s}
+  #game-intro.playing video{opacity:1}
+  #game-intro .intro-prompt{position:absolute;left:0;right:0;bottom:44%;text-align:center;font:clamp(14px,2.2vw,26px) Silkscreen,monospace;color:#f3e9ff;opacity:0;pointer-events:none}
+  #game-intro.ask .intro-prompt{opacity:1;animation:loaderPulse 1.4s ease-in-out infinite}
+  #game-intro .intro-skip{position:absolute;right:16px;bottom:12px;font:12px Silkscreen,monospace;color:rgba(255,255,255,.55);opacity:0;transition:opacity .4s .8s;pointer-events:none}
+  #game-intro.playing .intro-skip{opacity:1}
   #game-image-loader {
     position:fixed; inset:0; z-index:99999; display:grid; place-items:center;
     background:#090617; opacity:1; transition:opacity .65s ease;

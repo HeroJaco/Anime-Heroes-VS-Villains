@@ -56,3 +56,5 @@ Tick a row when the copyright-free file exists.
 ### Other art with show material
 
 The battle board, World 1 map, menu art and loading screen also show Dragon Ball things (Capsule Corp domes, Namek, Goku on the menu). They need free versions too before a copyright-free build.
+
+- [ ] **Studio intro** (`assets/intro.mp4`, added 2026-12-17): the waving character in the "A game by Pixel Studio 91" video looks like an anime character (white spiky hair, blindfold). It needs a free version: the same 3 s video with an original mascot, same file name in `assets-free/`.
