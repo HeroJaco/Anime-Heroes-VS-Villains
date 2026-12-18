@@ -486,6 +486,53 @@ body:has(#v-summon.on){overflow:hidden}
 .sm-resbtns{display:flex;justify-content:center}
 .sm-ok.skinned{min-width:12cqw;min-height:44px;height:4.2cqw;font-size:max(13px,1.5cqw)}
 
+/* summon reveal (step 3.2): the owner's seals (summon-seals.png, 3 x 2 cells) on a dimmed shrine */
+.sm-rev{position:absolute;inset:0;z-index:5;cursor:pointer;background:rgba(9,6,23,0);transition:background .4s;outline:none;overflow:hidden}
+.sm-rev.dim{background:rgba(9,6,23,.86)}
+.sm-rev-in{position:absolute;inset:0}
+.sm-rev.quake .sm-rev-in{animation:smQuake .45s}
+@keyframes smQuake{15%{translate:-1.2cqw .6cqw}30%{translate:1cqw -.8cqw}45%{translate:-.8cqw .5cqw}60%{translate:.6cqw -.3cqw}80%{translate:-.3cqw .2cqw}}
+.sm-seal{position:absolute;left:50%;top:44%;width:27cqw;aspect-ratio:1;translate:-50% -50%;background:url(../assets/summon-seals.png) no-repeat;background-size:300% 200%;image-rendering:pixelated;opacity:0}
+.sm-rev.drop .sm-seal{opacity:1;animation:smDrop .45s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes smDrop{from{transform:translateY(-40cqw) scale(.7);opacity:0}70%{opacity:1}}
+.sm-rev .sm-seal.shake{animation:smShake .16s infinite}
+.sm-rev .sm-seal.shake.hard{animation:smShakeHard .1s infinite}
+.sm-rev .sm-seal.pop{scale:1.06}
+@keyframes smShake{25%{rotate:-2.5deg;translate:-51% -50%}75%{rotate:2.5deg;translate:-49% -50%}}
+@keyframes smShakeHard{25%{rotate:-4deg;translate:-52% -51%}75%{rotate:4deg;translate:-48% -49%}}
+.sm-rev .sm-seal.burst{animation:smBurst .9s ease-out both}
+@keyframes smBurst{0%{scale:.9}25%{scale:1.3}100%{scale:1.4;opacity:0}}
+.sm-rev .sm-seal.gone{opacity:0;animation:none}
+.sm-flash{position:absolute;inset:0;opacity:0;pointer-events:none;mix-blend-mode:screen}
+.sm-flash.go{animation:smFlash .55s ease-out}
+@keyframes smFlash{0%{opacity:var(--fo,.95)}100%{opacity:0}}
+.sm-word{position:absolute;left:0;right:0;top:79%;text-align:center;font:700 4.6cqw "Pixelify Sans",system-ui,sans-serif;letter-spacing:.3cqw;text-shadow:.25cqw .25cqw 0 #000;opacity:0}
+.sm-word.R,.sm-word.E,.sm-word.M{opacity:1;animation:smWord .5s cubic-bezier(.3,1.6,.5,1) both}
+.sm-word.R{color:#5fa8e8}.sm-word.E{color:#c98bff}.sm-word.M{color:#ffc93c}
+.sm-rev.cards .sm-word{top:3.5%;font-size:3.2cqw}
+@keyframes smWord{from{scale:2.2;opacity:0}}
+.sm-rcard{position:absolute;left:50%;top:50%;translate:-50% -50%;display:none;justify-items:center;gap:.5cqw}
+.sm-rcard.in{display:grid;animation:smCard .5s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes smCard{from{scale:.15;rotate:-8deg;opacity:0}}
+.sm-rcard .rframe{width:15.5cqw;max-width:none}
+.sm-rcard .rframe .rname{font-size:1.7cqw}
+.sm-rstars{font:2cqw Silkscreen,monospace;color:#4a3a5c;text-shadow:.12cqw .12cqw 0 #000}
+.sm-rstars b{color:#ffd76a;font-weight:400}
+.sm-rcard .sm-tag{font-size:1.7cqw}
+.sm-rcard.M .sm-tag{animation:smTag .9s ease-in-out infinite}
+@keyframes smTag{50%{scale:1.12}}
+.sm-skip.skinned{position:absolute;right:2cqw;top:2.2cqw;min-width:9cqw;min-height:44px;height:3.6cqw;font-size:max(13px,1.4cqw);z-index:2}
+.sm-hint{position:absolute;left:0;right:0;bottom:3%;display:none;justify-content:center;gap:2cqw;font:1.4cqw Silkscreen,monospace;color:#e6dcff;text-shadow:.1cqw .1cqw 0 #000;pointer-events:none}
+.sm-rev.cards .sm-hint{display:flex}
+.sm-count{color:#ffd76a}
+.sm-hint span:last-child{animation:smBlink 1.2s steps(2) infinite}
+@keyframes smBlink{50%{opacity:.35}}
+.sm-res.after-rev .sm-card{animation-duration:.25s}
+@media (prefers-reduced-motion:reduce){
+  .sm-rev .sm-seal.shake,.sm-rev .sm-seal.shake.hard,.sm-rev.quake .sm-rev-in,.sm-hint span:last-child,.sm-rcard.M .sm-tag{animation:none}
+  .sm-rev.drop .sm-seal{animation-duration:.01s}.sm-rcard.in{animation:none}
+}
+
 /* tall screens (phones held upright): the stage becomes a scrolling column */
 @media (max-aspect-ratio:1/1){
   #v-summon.on{display:block;overflow-y:auto}
@@ -522,4 +569,15 @@ body:has(#v-summon.on){overflow:hidden}
   .sm-card .rframe .rname,.sm-res.one .sm-card .rframe .rname{font-size:11px}
   .sm-tag,.sm-res.one .sm-tag{font-size:12px}
   .sm-ok.skinned{min-width:140px;height:50px;font-size:16px}
+  .sm-rev{position:fixed;inset:0;z-index:60}
+  .sm-seal{width:min(86vw,60vh)}
+  .sm-word{font-size:34px;letter-spacing:3px;top:auto;bottom:16%}
+  .sm-rev.cards .sm-word{top:56px;bottom:auto;font-size:26px}
+  .sm-rcard .rframe{width:min(56vw,34vh)}
+  .sm-rcard .rframe .rname{font-size:18px}
+  .sm-rstars{font-size:22px}.sm-rcard .sm-tag{font-size:16px}
+  .sm-skip.skinned{right:10px;top:10px;min-width:96px;height:46px;font-size:15px}
+  .sm-hint{font-size:14px;bottom:24px;gap:18px}
+  @keyframes smQuake{15%{translate:-10px 5px}30%{translate:8px -6px}45%{translate:-6px 4px}60%{translate:4px -2px}80%{translate:-2px 1px}}
+  @keyframes smDrop{from{transform:translateY(-70vh) scale(.7);opacity:0}70%{opacity:1}}
 }

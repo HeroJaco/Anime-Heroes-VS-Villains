@@ -221,7 +221,7 @@ let SHARP=localStorage.getItem(LOOK_KEY)!=='classic'&&typeof SPRITE_PNG_HD!=='un
    mode and the real game share them; gems and redeemed codes stay in the game save (save.codes). */
 const SET_KEY='ahvv-settings';
 const SET_DEF={masterOn:1,masterVol:100,musicOn:1,musicVol:70,sfxOn:1,sfxVol:80,
-  effects:'high',shake:1,dmgNums:1,lowDetail:0,placeTiles:1,showRange:1,speed:1,autoPause:1};
+  effects:'high',shake:1,dmgNums:1,lowDetail:0,placeTiles:1,showRange:1,speed:1,autoPause:1,skipSummon:0};
 const SET=Object.assign({},SET_DEF);
 try{Object.assign(SET,JSON.parse(localStorage.getItem(SET_KEY))||{})}catch(e){}
 const saveSet=()=>{try{localStorage.setItem(SET_KEY,JSON.stringify(SET))}catch(e){}};
@@ -487,7 +487,7 @@ const KIT={
 };
 const BUTTON_SKINS=[   // which buttons get which colour; the first match wins
   ['#mretry','green'],['.set-close','green'],['.set-redeem','gold'],['.set-reset','blue'],['.set-act','blue'],['.set-btn','gold'],['#mback','blue'],['#bquit','red'],['.fs-btn','blue'],['.look-btn','blue'],['.menu-bar button','blue'],['.to-menu','blue'],
-  ['.lg-play','green'],['.lg-back','blue'],['.pull button','gold'],['.sm-pull','gold'],['.sm-ok','green'],
+  ['.lg-play','green'],['.lg-back','blue'],['.pull button','gold'],['.sm-pull','gold'],['.sm-ok','green'],['.sm-skip','blue'],
 ];
 const cropVars=([x,y,w,h])=>`--cx:${x};--cy:${y};--cw:${w};--ch:${h}`;
 function skinHTML(name){
@@ -558,6 +558,7 @@ const SETTINGS_TABS=[
     {type:'toggle',key:'showRange',label:'Show hero range',hint:'Shade the tiles a hero can hit while placing it'},
     {type:'choice',key:'speed',label:'Game speed',hint:'The speed button in battle changes this too',opts:[[1,'1x'],[2,'2x'],[3,'3x']],then:()=>{if(B)B.speed=SET.speed}},
     {type:'toggle',key:'autoPause',label:'Pause when you leave',hint:'Switching tabs or apps pauses the battle'},
+    {type:'toggle',key:'skipSummon',label:'Skip summon animation',hint:'Go straight to the results after summoning'},
   ]},
 ];
 let setTab='codes',setMsg=null;
@@ -688,6 +689,13 @@ const SFX={
   bossDown:{},                 // the boss is defeated
   win:{},                      // victory screen
   lose:{},                     // defeat screen
+  sealDrop:{},                 // summon: the seal drops in
+  sealShake:{},                // summon: the seal shakes
+  sealUp:{},                   // summon: the seal climbs a colour (blue to purple, purple to gold)
+  sealBurst:{},                // summon: the seal bursts (Rare or Epic)
+  burstMythic:{},              // summon: the seal bursts gold (Mythic)
+  reveal:{},                   // summon: a hero card appears
+  revealMythic:{},             // summon: a Mythic hero card appears
 };
 const audioLevel=ch=>SET.masterOn&&SET[ch+'On']?SET.masterVol/100*SET[ch+'Vol']/100:0;
 const AUD_MISS=new Set(),SFX_BASE={},SFX_LAST={};
@@ -941,6 +949,7 @@ function sumHero(id,x){
   return `<div class="sm-hero ${r}" style="--x:${x}">${r==='E'?`<span class="sm-ped"><img class="sm-pedimg" src="assets/summon-pedestal.png" alt=""><img class="sm-spr" src="${IMG[id]}" alt="${d.n}"></span>`:`<img class="sm-spr" src="${IMG[id]}" alt="${d.n}">`}${plate}</div>`;
 }
 function renderSummon(){
+  REV=null;   // a reveal never survives a re-draw (leaving, switching banners)
   if(!BANNERS[sumW]||!bannerOpen(sumW))sumW=1;
   const W=WORLDS[sumW-1],B=BANNERS[sumW];
   const tabs=WORLDS.filter(V=>BANNERS[V.id]||V.soon).map(V=>{
@@ -989,16 +998,99 @@ function pull(w,n){
     if(!o)save.own[id]={s:1};else if(o.s<5){o.s++;note='★'+o.s}else{save.gems+=50;note='+💎50'}
     got.push({id,note});
   }
-  persist();sumGot=got;renderSummon();cur();
-  $('#smRes .sm-ok')?.focus();
+  persist();cur();
+  if(SET.skipSummon){showResults(got);return}
+  startReveal(got);
+}
+function showResults(got){REV=null;sumGot=got;renderSummon();$('#smRes .sm-ok')?.focus()}
+
+/* ---------------- Summon reveal (step 3.2) ----------------
+   The owner's seals (summon-seals.png: 3 x 2 cells of 512 px; top row the closed seals Rare / Epic / Mythic,
+   bottom row the same seals bursting) drop onto a dimmed shrine, shake, climb through the colours up to the
+   best hero pulled (blue, then purple, then gold) and burst with a flash. Then each Epic or Mythic gets its own
+   card in its rarity frame (a single pull always does); Rares go straight to the results grid. Skip, Esc or
+   Settings > Gameplay > Skip summon animation jump to the grid. Code only moves, scales and shows the art. */
+const RANK={R:0,E:1,M:2},RORDER=['R','E','M'];
+let REV=null;   // the reveal in progress: {got, best, show (indexes that get a card), i, tok}
+const sealPos=(r,burst)=>`${RANK[r]*50}% ${burst?100:0}%`;
+const revSlow=()=>REDUCED?.45:1;
+function revAlive(tok){return REV&&REV.tok===tok&&view==='summon'&&$('#smRev')}
+function startReveal(got){
+  const best=got.reduce((b,g)=>RANK[HEROES[g.id].rar]>RANK[b]?HEROES[g.id].rar:b,'R');
+  const show=got.length===1?[0]:got.map((g,i)=>HEROES[g.id].rar!=='R'?i:-1).filter(i=>i>=0);
+  const tok={};REV={got,best,show,i:-1,tok};
+  $('#smStage').insertAdjacentHTML('beforeend',`<div class="sm-rev" id="smRev" role="dialog" aria-label="Summoning" tabindex="-1">
+    <div class="sm-rev-in"><div class="sm-seal" style="background-position:${sealPos('R')}"></div><div class="sm-word" aria-live="polite"></div><div class="sm-rcard"></div></div>
+    <div class="sm-flash"></div><button class="sm-skip">Skip</button><div class="sm-hint" aria-hidden="true"></div></div>`);
+  const rev=$('#smRev'),seal=rev.querySelector('.sm-seal');
+  rev.querySelector('.sm-skip').focus();
+  requestAnimationFrame(()=>rev.classList.add('dim','drop'));
+  playSfx('sealDrop');
+  // the colour climb: one shake per colour up to the best rarity; the last one is the hardest
+  const steps=RORDER.slice(0,RANK[best]+1),len=(best==='R'?750:600)*revSlow();
+  let t=450*revSlow();
+  steps.forEach((r,k)=>{
+    const last=k===steps.length-1;
+    setTimeout(()=>{if(!revAlive(tok))return;
+      seal.style.backgroundPosition=sealPos(r);
+      seal.className='sm-seal shake'+(last&&best!=='R'?' hard':'')+(k?' pop':'');
+      playSfx(k?'sealUp':'sealShake');
+    },t);
+    t+=last&&best!=='R'?len*1.5:len;
+  });
+  setTimeout(()=>{if(!revAlive(tok))return;   // the burst
+    seal.style.backgroundPosition=sealPos(best,true);seal.className='sm-seal burst';
+    flash(rev,best==='M'?'#fff6cf':'#ffffff');
+    if(SET.shake&&!REDUCED){rev.classList.remove('quake');void rev.offsetWidth;rev.classList.add('quake')}
+    const w=rev.querySelector('.sm-word');w.className='sm-word '+best;w.textContent=RN[best].toUpperCase()+'!';
+    playSfx(best==='M'?'burstMythic':'sealBurst');
+  },t);
+  setTimeout(()=>{if(revAlive(tok))nextCard()},t+(best==='M'?1300:1000)*revSlow());
+}
+function flash(rev,col,o=.95){const f=rev.querySelector('.sm-flash');f.style.background=col;f.style.setProperty('--fo',o);f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+function revNote(note){   // stars after this pull and the tag under the card, from the note pull() wrote
+  if(note==='NEW')return [1,'NEW!'];
+  if(note[0]==='★')return [+note.slice(1),'+1 STAR'];
+  return [5,'MAX STARS · +💎50'];
+}
+function nextCard(){
+  if(!REV)return;
+  REV.i++;
+  if(REV.i>=REV.show.length){showResults(REV.got);$('#smRes')?.classList.add('after-rev');return}
+  const rev=$('#smRev'),k=REV.show[REV.i],g=REV.got[k],d=HEROES[g.id],[s,tag]=revNote(g.note);
+  if(!rev.classList.contains('cards')){rev.classList.add('cards');rev.focus()}
+  rev.querySelector('.sm-seal').className='sm-seal gone';
+  const w=rev.querySelector('.sm-word');w.className='sm-word '+d.rar;w.textContent=RN[d.rar].toUpperCase();
+  const c=rev.querySelector('.sm-rcard');
+  c.className='sm-rcard';void c.offsetWidth;c.className='sm-rcard in '+d.rar;
+  c.innerHTML=`<span class="rframe crop rf ${d.rar}"><img src="${IMG[g.id]}" alt=""><span class="rname">${d.n}</span></span>
+    <span class="sm-rstars" aria-label="${s} of 5 stars"><b>${'★'.repeat(s)}</b>${'★'.repeat(5-s)}</span><span class="sm-tag ${g.note==='NEW'?'new':''}">${tag}</span>`;
+  w.setAttribute('aria-label',`${RN[d.rar]}: ${d.n}, ${tag}`);
+  const many=REV.got.length>1,lastCard=REV.i===REV.show.length-1;
+  rev.querySelector('.sm-hint').innerHTML=(many?`<span class="sm-count">${k+1} / ${REV.got.length}</span>`:'')+`<span>${lastCard?(many?'Tap to see all':'Tap to continue'):'Tap for next'}</span>`;
+  flash(rev,RCOL[d.rar],.5);
+  playSfx(d.rar==='M'?'revealMythic':'reveal');
 }
 $('#smStage').addEventListener('click',e=>{
+  if(REV&&e.target.closest('#smRev')){
+    if(e.target.closest('.sm-skip'))return showResults(REV.got);
+    if($('#smRev').classList.contains('cards'))nextCard();
+    return;
+  }
   const t=e.target.closest('.sm-tab'),b=e.target.closest('.sm-pull');
   if(t&&!t.disabled){sumW=+t.dataset.w;sumGot=null;renderSummon();return}
   if(b&&!b.disabled){pull(sumW,+b.dataset.n);return}
   if(e.target.closest('.sm-ok')){sumGot=null;renderSummon();$('#smStage .sm-pull')?.focus()}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view==='summon'&&sumGot){sumGot=null;renderSummon();e.stopImmediatePropagation()}},true);
+document.addEventListener('keydown',e=>{
+  if(view!=='summon')return;
+  if(REV){
+    if(e.key==='Escape'){showResults(REV.got);e.stopImmediatePropagation();e.preventDefault()}
+    else if((e.key==='Enter'||e.key===' ')&&$('#smRev')?.classList.contains('cards')&&document.activeElement?.closest('.sm-skip')==null){nextCard();e.preventDefault()}
+    return;
+  }
+  if(e.key==='Escape'&&sumGot){sumGot=null;renderSummon();e.stopImmediatePropagation()}
+},true);
 
 const TW=Object.values(TRAITS).reduce((a,t)=>a+t.w,0);
 function rollTrait(){let r=Math.random()*TW;for(const k in TRAITS){r-=TRAITS[k].w;if(r<=0)return k}return 'swift'}
