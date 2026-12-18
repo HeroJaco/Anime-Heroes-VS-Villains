@@ -400,7 +400,7 @@ The settings are saved on the device, in `ahvv-settings`, shared by dev mode and
 | Tab | Setting | What it does |
 |---|---|---|
 | **Codes** | Code box + Redeem | One use per save; not case-sensitive; shows success, not valid, or already used. The codes are in `CODES` at the top of `js/game.js`. |
-| **Audio** | Master, Music, Sound effects: ON/OFF + 0-100% | Sets the levels for `playMusic()` and `playSfx()`. **Placeholder:** the game has no sound files yet. |
+| **Audio** | Master, Music, Sound effects: ON/OFF + 0-100% | Sets the levels for `playMusic()` and `playSfx()`. Every sound is hooked in (list: docs/SOUNDS.md); each one plays once its file is added. |
 | **Graphics** | Look: Sharp / Classic | The same switch as the Look button and the V key. |
 | | Effects: Off / Low / Med / High | Off: only attacks and callout text. Low: + explosions. Med: + flashes, rings, gusts, sweeps. High: + dust. |
 | | Camera shake | Turns off screen shake (bosses, bombs, special moves). |

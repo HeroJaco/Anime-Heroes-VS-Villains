@@ -381,7 +381,7 @@ const boardImg=w=>{const c=BG_SHARP[w];return HIRES()&&c&&c.complete&&c.naturalW
 /* ---------------- views ---------------- */
 let view='menu';
 function show(v){
-  view=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  view=v;if(v!=='battle')playMusic('menu');document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   scrollTo(0,0);
   ({play:renderPlay,team:renderTeam,summon:renderSummon,traits:renderTraits}[v]||(()=>{}))();
   cur();
@@ -537,7 +537,7 @@ dressAll();
    off() returns a reason when the row can't be changed right now. A tab with no rows draws itself (Codes). */
 const SETTINGS_TABS=[
   {id:'codes',label:'Codes',html:()=>codesHTML()},
-  {id:'audio',label:'Audio',note:'The game has no music or sound effects yet. These settings are ready and saved for when they are added.',rows:[
+  {id:'audio',label:'Audio',note:'Music and sound effects are still being added, so some moments are silent for now.',rows:[
     {type:'volume',key:'master',label:'Master'},
     {type:'volume',key:'music',label:'Music'},
     {type:'volume',key:'sfx',label:'Sound effects'},
@@ -651,15 +651,75 @@ const autoPause=()=>{if(SET.autoPause&&B&&!B.over&&view==='battle')B.paused=true
 document.addEventListener('visibilitychange',()=>{if(document.hidden)autoPause()});
 window.addEventListener('blur',autoPause);
 
-/* Sound (2026-12-17): the game has no sound files yet; the Audio settings set these levels. When sounds are added,
-   play them with playSfx('assets/audio/hit.mp3') and playMusic('assets/audio/world1.mp3'). Plain <audio>, so they
-   also work when the game is opened from disk. */
+/* ---------------- sound (2026-12-17) ----------------
+   Every sound the game can play, by name. The files don't exist yet: the owner adds them one at a time as
+     assets/audio/sfx/<name>.mp3     (effects, list below)
+     assets/audio/music/<name>.mp3   (music: menu, world1, world1-boss; a new world adds world2, world2-boss)
+   A missing file is tried once, then skipped quietly, so the game simply stays silent where a sound is missing.
+   Plain <audio>, so it also works when the game is opened from disk. Volumes follow Settings > Audio.
+   gap = shortest time in seconds between two plays of the same sound (for busy sounds like shots),
+   vol = the sound's own loudness (1 = full). The full list with what each one is for: docs/SOUNDS.md */
+const SFX_DIR='assets/audio/sfx/',MUSIC_DIR='assets/audio/music/';
+const SFX={
+  click:{vol:.7},              // any button or menu click
+  place:{},                    // a hero lands on a tile
+  shovel:{},                   // a hero is removed for half its cost back
+  upgrade:{},                  // a placed hero levels up
+  nope:{vol:.7},               // not enough yen for that hero
+  coin:{gap:.05},              // collecting yen
+  shoot:{gap:.09,vol:.6},      // a shooter fires
+  beam:{gap:.12,vol:.7},       // a beam hero fires
+  punch:{gap:.08,vol:.7},      // a brawler hits
+  lob:{gap:.1,vol:.7},         // a lobber throws
+  hit:{gap:.06,vol:.5},        // a villain takes a hit
+  special:{},                  // a hero's special move (the banner slides across)
+  boom:{gap:.1},               // a blast hero goes off
+  counter:{},                  // a counter hero strikes
+  bite:{gap:.15,vol:.6},       // a villain attacks a hero
+  smash:{gap:.1},              // a heavy villain smashes a hero
+  heroDown:{gap:.1},           // a hero is defeated
+  defeat:{gap:.06,vol:.6},     // a villain is defeated
+  guard:{},                    // a lane guard drives across
+  wave:{},                     // a new wave starts
+  finalWave:{},                // the final wave starts
+  bossArrive:{},               // the boss appears
+  bossForm:{},                 // the boss changes form
+  bossBeam:{},                 // the boss's beam attack
+  bossDown:{},                 // the boss is defeated
+  win:{},                      // victory screen
+  lose:{},                     // defeat screen
+};
 const audioLevel=ch=>SET.masterOn&&SET[ch+'On']?SET.masterVol/100*SET[ch+'Vol']/100:0;
-let MUSIC=null;
-function applyAudio(){if(!MUSIC)return;MUSIC.volume=audioLevel('music');if(MUSIC.volume<=0)MUSIC.pause();else if(MUSIC.paused)MUSIC.play().catch(()=>{})}
-function playMusic(src){if(!MUSIC){MUSIC=new Audio();MUSIC.loop=true}if(!MUSIC.src.endsWith(src))MUSIC.src=src;applyAudio()}
-function stopMusic(){if(MUSIC)MUSIC.pause()}
-function playSfx(src){const v=audioLevel('sfx');if(v<=0)return;const a=new Audio(src);a.volume=v;a.play().catch(()=>{})}
+const AUD_MISS=new Set(),SFX_BASE={},SFX_LAST={};
+let MUSIC=null,SFX_ON=0;
+function applyAudio(){if(!MUSIC||AUD_MISS.has(MUSIC.src))return;MUSIC.volume=audioLevel('music');if(MUSIC.volume<=0||MUSIC.stopped)MUSIC.pause();else if(MUSIC.paused)MUSIC.play().catch(()=>{})}
+// name = a music file name without .mp3 ('menu', 'world1', 'world1-boss')
+function playMusic(name){
+  if(!MUSIC){MUSIC=new Audio();MUSIC.loop=true;MUSIC.addEventListener('error',()=>{AUD_MISS.add(MUSIC.src);MUSIC.pause()})}
+  const src=new URL(MUSIC_DIR+name+'.mp3',location.href).href;
+  MUSIC.stopped=false;
+  if(MUSIC.src!==src){MUSIC.pause();if(AUD_MISS.has(src)){MUSIC.removeAttribute('src');MUSIC.load();return}MUSIC.src=src}
+  applyAudio();
+}
+function stopMusic(){if(MUSIC){MUSIC.stopped=true;MUSIC.pause()}}
+// name = a key of SFX
+function playSfx(name){
+  const o=SFX[name],v=audioLevel('sfx');if(!o||v<=0||AUD_MISS.has(name)||SFX_ON>=10)return;
+  const now=performance.now()/1000;if(now-(SFX_LAST[name]||-9)<(o.gap||0))return;SFX_LAST[name]=now;
+  let b=SFX_BASE[name],a;
+  if(!b){a=b=SFX_BASE[name]=new Audio(SFX_DIR+name+'.mp3');b.preload='auto';b.addEventListener('error',()=>AUD_MISS.add(name))}   // the first play loads the file
+  else if(b.readyState<2)return;   // still loading (or missing): skip, so a missing file is asked for once
+  else a=b.cloneNode();            // loaded: copies can overlap
+  a.volume=Math.min(1,v*(o.vol??1));SFX_ON++;
+  const done=()=>{if(a.done)return;a.done=1;SFX_ON--};
+  a.addEventListener('ended',done);a.addEventListener('error',()=>{AUD_MISS.add(name);done()});
+  a.play().catch(done);
+}
+// browsers only allow sound after the first click or key press: start the music then
+['pointerdown','keydown'].forEach(t=>document.addEventListener(t,()=>applyAudio(),{capture:true}));
+// every page button clicks (canvas buttons click in the canvas handler)
+document.addEventListener('click',e=>{if(e.target.closest('button'))playSfx('click')},true);
+playMusic('menu');   // the game opens on the menu (it starts with the first click or key)
 
 /* ---------------- Legacy map (step 2.3) ----------------
    The owner's art: legacy-bg.png behind everything, each world's map, and level-nodes.png markers.
@@ -959,14 +1019,14 @@ function startLevel(w,L){
   B.guards=LANE_GUARD[w]?Array.from({length:ROWS},()=>({u:-.35,go:false,gone:false,hit:new Set()})):null;
   const ch=LEVEL(w,L).ch;
   if(ch){B.ch=ch;B.team=chTeam(w,L).slice(0,chSlots(w,L));if(ch.coins)B.coins=ch.coins;if(ch.noGuard)B.guards=null}
-  show('battle');ch?banner('CHALLENGE: '+ch.n.toUpperCase(),ch.d,3.2,'#ff8a3c'):banner('READY?','Place heroes before the first wave',1.8);info();
+  show('battle');playMusic('world'+w+(LEVEL(w,L).boss?'-boss':''));ch?banner('CHALLENGE: '+ch.n.toUpperCase(),ch.d,3.2,'#ff8a3c'):banner('READY?','Place heroes before the first wave',1.8);info();
 }
 /* Battle effects (step 2.7), all drawn by code; the art is only placed and scaled, never changed.
    A special move gets a banner that slides across in its element's colour (gold when it has none). */
 const MOVE_COL={ice:'#5fa8e8',fire:'#ff7a2a',lightning:'#ffc93c',curse:'#a65be8',wind:'#3fd0b6',none:'#e8b730'};
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;   // no screen shake for people who turn motion off
 const SHOUTS=['HYAH!','HAA!','ORA!'];
-function moveBanner(h){const d=HEROES[h.id];B.move={id:h.id,name:d.move||'Special Move',hero:d.n,tag:d.tag||'',col:MOVE_COL[d.element||'none'],t:2,max:2}}
+function moveBanner(h){playSfx('special');const d=HEROES[h.id];B.move={id:h.id,name:d.move||'Special Move',hero:d.n,tag:d.tag||'',col:MOVE_COL[d.element||'none'],t:2,max:2}}
 function shout(h,s,col){const x=tileCenterX(h.r,h.c);fx({type:'shout',x,y:unitTop(SPR[h.id],h.r,x)-14,s,col:col||'#ffffff',t:.9,max:.9})}   // just above the hero's head
 function quake(t,amp){if(!REDUCED&&SET.shake&&B){B.quake=Math.max(B.quake||0,t);B.qAmp=Math.max(B.quake>t?B.qAmp||0:0,amp)}}
 const fmtNum=n=>{n=Math.round(n);return n>=10000?Math.round(n/1000)+'K':n>=1000?(n/1000).toFixed(1).replace(/\.0$/,'')+'K':''+n};
@@ -987,12 +1047,12 @@ function fx(o){
 function pick(id){
   if(!B)return;
   if(id==='shovel'){B.shovel=!B.shovel;B.pick=null}
-  else{const d=HEROES[id];if(B.coins<d.cost&&!(B.cds[id]>0)){B.poor=.45;B.shake[id]=.35;return}if(B.coins<d.cost||(B.cds[id]||0)>0)return;B.pick=B.pick===id?null:id;B.shovel=false}
+  else{const d=HEROES[id];if(B.coins<d.cost&&!(B.cds[id]>0)){B.poor=.45;B.shake[id]=.35;playSfx('nope');return}if(B.coins<d.cost||(B.cds[id]||0)>0)return;B.pick=B.pick===id?null:id;B.shovel=false}
   B.selH=null;info();
 }
 function spawnWave(){
   const wv=B.waves[B.wi];B.wi++;B.last=B.t;B.next=B.t+32;
-  if(wv.fin)banner('FINAL WAVE','Hold the line!',2.2,'#e8453c');else banner('WAVE '+B.wi,'',1.4);
+  if(wv.fin)banner('FINAL WAVE','Hold the line!',2.2,'#e8453c');else banner('WAVE '+B.wi,'',1.4);playSfx(wv.fin?'finalWave':'wave');
   let at=B.t+(wv.fin?2:.5);
   for(const id of wv.list){const boss=FOES[id].boss;B.queue.push({id,at:boss?at+3:at,r:boss?2:Math.floor(Math.random()*ROWS)});at+=wv.fin?.7:1.3}
 }
@@ -1082,7 +1142,7 @@ function bossAttacks(f,dt){
   }
 }
 function deathBeam(f,bm){
-  const r=f.beamR;quake(.35,7);B.tint=1.2;
+  const r=f.beamR;quake(.35,7);B.tint=1.2;playSfx('bossBeam');
   fx({type:'dbeam',r,u:f.u,t:.35,max:.35});
   for(const h of B.heroes)if(h.r===r&&!h.gone&&h.c+.5<f.u&&HEROES[h.id].attack!=='oneshot'){
     h.hp-=bm.dmg;fx({type:'txt',x:tileCenterX(h.r,h.c),y:RG[h.r].top-10,s:'-'+bm.dmg,col:'#ff8ad8'});
@@ -1091,7 +1151,7 @@ function deathBeam(f,bm){
 }
 // Victory (step 2.15): the boss falls, every villain left is blown away, explosions, then the win screen.
 function bossDown(f){
-  const x=ux(f.r,f.u);B.queue.length=0;
+  const x=ux(f.r,f.u);B.queue.length=0;playSfx('bossDown');
   for(const o of B.foes)if(o!==f&&o.hp>0){o.hp=0;fx({type:'boom',x:ux(o.r,o.u),y:RG[o.r].yc,t:.5,max:.5,small:1})}
   banner(FOES[f.id].n.toUpperCase()+' DEFEATED!','The planet is saved!',2.6,'#ffc93c');
   B.tint=2;quake(1,12);B.victory={x,y:FOOT(f.r,x)-60,t:2.2,k:0};
@@ -1111,7 +1171,7 @@ function phaseCheck(f){
   f.trans=1.6;f.stun=0;f.slow=0;f.atk=1;f.charge=0;f.open=0;
   const x=ux(f.r,f.u);
   banner(nx.n.split('·').pop().trim().toUpperCase(),nx.say||'He transforms!',2.2,'#b36bff');
-  B.tint=1.5;quake(.6,9);
+  B.tint=1.5;quake(.6,9);playSfx('bossForm');
   fx({type:'flash',x,y:FOOT(f.r,x)-CHEST*unitScale(f.r,f.size),t:.5,max:.5,big:true});
   fx({type:'ring',x,y:RG[f.r].yc,col:'#d9a6ff',t:.6,max:.6});
 }
@@ -1123,7 +1183,7 @@ function spawnFoe(q){
   if(d.smash)f.atk=d.smash.wind;
   if(d.phases)setPhase(f,0);
   B.foes.push(f);
-  if(f.boss){banner(d.n.toUpperCase()+' DESCENDS','Defeat the boss to win',2.8,'#e8453c');B.tint=1.2;quake(.6,8)}
+  if(f.boss){playSfx('bossArrive');banner(d.n.toUpperCase()+' DESCENDS','Defeat the boss to win',2.8,'#e8453c');B.tint=1.2;quake(.6,8)}
 }
 // el: the element of the hit (by default the element of src, the hero that hit); chained: a lightning jump
 // open: the hit goes round shields (special moves)
@@ -1154,7 +1214,7 @@ function hurtRaw(f,dmg,src,col,el,chained,open){
     if(f.arm<=0){f.bare=1;breakOff(f,'ARMOR OFF!')}
   }else f.hp-=dmg;
   if(f.ph!=null)phaseCheck(f);
-  f.hit=.12;f.since=0;
+  f.hit=.12;f.since=0;if(src)playSfx('hit');
   const x=ux(f.r,f.u),big=crit||weak||dmg>=200;
   fx({type:'dmg',x,y:RG[f.r].top-(f.boss?60:10),s:fmtNum(dmg)+(crit||weak?'!':''),col:crit?'#ffc93c':weak?ELEMENTS[el].col:col||'#fff',
       sz:big?34:col?20:26,t:.9,max:.9});
@@ -1171,7 +1231,7 @@ function oneShot(h,d,hu,dt){
   if(d.os==='blast'){
     h.fuse-=dt;
     if(h.fuse<=0){
-      shout(h,'KABOOM!',MOVE_COL[d.element||'none']);quake(.35,7);
+      shout(h,'KABOOM!',MOVE_COL[d.element||'none']);playSfx('boom');quake(.35,7);
       fx({type:'boom',x:ux(h.r,hu),y:RG[h.r].yc,t:.6,max:.6});
       B.foes.forEach(f=>{if(Math.abs(laneOf(f,h.r)-h.r)<=1&&Math.abs(f.u-hu)<1.6)hurt(f,h.dmg,h)});
       strike();
@@ -1181,7 +1241,7 @@ function oneShot(h,d,hu,dt){
     const f=B.foes.filter(f=>onLane(f,h.r)&&!f.dig&&!f.fly&&Math.abs(f.u-hu)<1.15).sort((a,b)=>Math.abs(a.u-hu)-Math.abs(b.u-hu))[0];
     if(f){
       h.jump=f.u-hu;h.lunge=.28;
-      shout(h,'COUNTER!','#7ff0d6');quake(.2,4);
+      shout(h,'COUNTER!','#7ff0d6');playSfx('counter');quake(.2,4);
       hurt(f,h.dmg,h,null,null,false,true);
       strike();
     }
@@ -1199,12 +1259,12 @@ function place(r,c){
   const s=stats(id,1);B.heroes.push(Object.assign({id,r,c,lvl:1,cd:d.attack==='coin'?s.every*.5:.3,ult:d.ult||0,fuse:1,max:s.hp,ph:Math.random()*6,drop:.35,kick:0},s));
   fx({type:'dust',x:ux(r,c+.5),y:FOOT(r,ux(r,c+.5)),t:.6,max:.6,delay:.2});
   fx({type:'ring',x:ux(r,c+.5),y:RG[r].yc,col:'#ffc93c',t:.4,max:.4});
-  B.pick=null;info();
+  playSfx('place');B.pick=null;info();
 }
 function upgrade(h){
   const d=HEROES[h.id],cost=d.cost*h.lvl;if(h.lvl>=3||B.coins<cost)return;
   B.coins-=cost;const ratio=h.hp/h.max;h.lvl++;Object.assign(h,stats(h.id,h.lvl));h.max=h.hp;h.hp=Math.round(h.max*Math.max(ratio,.6));
-  fx({type:'txt',x:tileCenterX(h.r,h.c),y:RG[h.r].top,s:'LV '+h.lvl,col:'#3fd0b6'});info();
+  fx({type:'txt',x:tileCenterX(h.r,h.c),y:RG[h.r].top,s:'LV '+h.lvl,col:'#3fd0b6'});playSfx('upgrade');info();
 }
 function info() {
   const el=$('#info');
@@ -1310,7 +1370,7 @@ cv.addEventListener('click',e=>{
 
   for(const u of UI) {
     if(p.x>=u.x&&p.x<=u.x+u.w&&p.y>=u.y&&p.y<=u.y+u.h) {
-      u.act();
+      playSfx('click');u.act();
       return;
     }
   }
@@ -1321,7 +1381,7 @@ cv.addEventListener('click',e=>{
     const d=B.drops[i];
 
     if(Math.hypot(d.x+(d.sx||0)-p.x,d.y-p.y)<Math.max(30,cashSize(d.val)*.7)) {
-      B.flying.push({x:d.x+(d.sx||0),y:d.y,val:d.val,s:cashSize(d.val),t:0});
+      B.flying.push({x:d.x+(d.sx||0),y:d.y,val:d.val,s:cashSize(d.val),t:0});playSfx('coin');
       fx({
         type:'txt',x:d.x,y:d.y-14,
         s:'+'+d.val,col:'#ffc93c'
@@ -1338,7 +1398,7 @@ cv.addEventListener('click',e=>{
 
   if(B.shovel) {
     if(h) {
-      B.coins+=Math.floor(HEROES[h.id].cost/2);
+      B.coins+=Math.floor(HEROES[h.id].cost/2);playSfx('shovel');
       B.heroes.splice(B.heroes.indexOf(h),1);
     }
     B.shovel=false;
@@ -1442,7 +1502,7 @@ function update(dt) {
     }
 
     if(d.attack==='shoot'&&ahead.length&&h.cd<=0) {
-      h.cd=h.rate;h.kick=.18;
+      h.cd=h.rate;h.kick=.18;playSfx('shoot');
       B.shots.push({
         r:h.r,u:hu+.3,dmg:h.dmg,
         p:h.pierce,
@@ -1453,7 +1513,7 @@ function update(dt) {
     if(d.attack==='beam') {
       if(ahead.length&&h.cd<=0) {
         h.cd=h.rate;h.kick=.18;
-        ahead.forEach(f=>hurt(f,h.dmg,h));
+        ahead.forEach(f=>hurt(f,h.dmg,h));playSfx('beam');
         fx({type:'beam',r:h.r,u:hu+.2,t:.25,max:.25});
       }
 
@@ -1475,7 +1535,7 @@ function update(dt) {
       if(f) {
         h.cd=h.rate;h.lunge=.28;   // lunge half a tile at the target, then step back
         if(Math.random()<.15)shout(h,SHOUTS[Math.floor(Math.random()*SHOUTS.length)]);
-        hurt(f,h.dmg,h);
+        hurt(f,h.dmg,h);playSfx('punch');
         fx({
           type:'ring',
           x:ux(f.r,f.u),y:RG[f.r].yc,
@@ -1486,7 +1546,7 @@ function update(dt) {
 
     const ground=ahead.filter(f=>!f.fly);   // lobs land on the ground
     if(d.attack==='lob'&&ground.length&&h.cd<=0) {
-      h.cd=h.rate;h.kick=.18;
+      h.cd=h.rate;h.kick=.18;playSfx('lob');
       B.shots.push({
         lob:1,r:h.r,su:hu,tu:ground[0].u,
         k:0,dmg:h.dmg,src:h
@@ -1578,7 +1638,7 @@ function update(dt) {
       f.atk-=dt;f.wind=f.atk<=S.wind?1-f.atk/S.wind:0;
       if(f.atk<=0){
         f.atk=S.every;f.wind=0;f.slam=.25;
-        blk.hp-=S.hit;
+        blk.hp-=S.hit;playSfx('smash');
         const hx=tileCenterX(blk.r,blk.c);
         fx({type:'boom',x:hx,y:RG[blk.r].yc,t:.45,max:.45,small:1});
         fx({type:'txt',x:hx,y:RG[blk.r].top-10,s:'SMASH!',col:'#ff8a3c'});quake(.25,5);
@@ -1587,7 +1647,7 @@ function update(dt) {
       f.atk-=dt;
       if(f.atk<=0) {
         f.atk=1;
-        blk.hp-=f.dmg;
+        blk.hp-=f.dmg;playSfx('bite');
         if(HEROES[blk.id].element==='wind'&&Math.random()<ELEMENTS.wind.chance)
           knockBack(f);   // a wind wall shoves its biter back
       }
@@ -1630,7 +1690,7 @@ function update(dt) {
 
     if(f.u<-.05) {
       if(B.bells[f.r]&&!(B.ch&&B.ch.noGuard)) {
-        B.bells[f.r]=0;
+        B.bells[f.r]=0;playSfx('guard');
         if(B.guards)B.guards[f.r].go=true;   // the row's guard drives across (see update loop)
         else{
           fx({type:'sweep',r:f.r,t:.7,max:.7});
@@ -1664,12 +1724,12 @@ function update(dt) {
 
   const fallen=B.foes.find(f=>f.boss&&f.hp<=0);if(fallen&&!B.victory)bossDown(fallen);
   for(const f of B.foes)if(f.hp<=0){
-    const x=ux(f.r,f.u);B.dying.push({id:f.id,bare:f.bare,ph:f.ph,size:f.size,r:f.r,x,t:.75,max:.75});B.lastKill={x,y:FOOT(f.r,x)-50};
+    playSfx('defeat');const x=ux(f.r,f.u);B.dying.push({id:f.id,bare:f.bare,ph:f.ph,size:f.size,r:f.r,x,t:.75,max:.75});B.lastKill={x,y:FOOT(f.r,x)-50};
   }
   B.foes=B.foes.filter(f=>f.hp>0);
   for(const k of B.dying)k.t-=dt;
   B.dying=B.dying.filter(k=>k.t>0);
-  for(const h of B.heroes)if(h.hp<=0&&HEROES[h.id].attack!=='oneshot')B.lost=(B.lost||0)+1;   // a one-shot leaving isn't a lost hero   // for the 'no hero lost' star
+  for(const h of B.heroes)if(h.hp<=0&&HEROES[h.id].attack!=='oneshot'){B.lost=(B.lost||0)+1;playSfx('heroDown')}   // a one-shot leaving isn't a lost hero   // for the 'no hero lost' star
   B.heroes=B.heroes.filter(h=>h.hp>0);
 
   if(B.selH&&!B.heroes.includes(B.selH)) {
@@ -2487,6 +2547,7 @@ function end(win) {
   if(!B||B.over)return;
   B.over=true;
   draw();
+  stopMusic();playSfx(win?'win':'lose');
 
   const {w,L}=B;
   const first=win&&LG.prog[w]<L;
