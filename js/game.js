@@ -81,15 +81,15 @@ function sprite(look,k,flip){
 const HEROES={
   penny:{n:'Bulma',t:'Capsule Corp Genius',img:'heroes/Chibi Bulma Ready for Battle',w:1,rar:'R',cost:80,cd:7,hp:420,role:'money',element:null,attack:'coin',make:50,every:16,d:'Capsule Corp gadgets make yen: +50 every 16s',look:{hair:'#168bd0',style:'bob',outfit:'#f4f7ff',accent:'#e8453c',pants:'#168bd0',item:'coin'}},
   ren:{n:'Krillin',t:'Turtle School Fighter',img:'heroes/krillin',w:1,rar:'R',cost:80,cd:7,hp:900,role:'brawler',element:null,attack:'brawl',dmg:48,rate:1.0,range:2.4,d:'Rushes nearby villains with fast martial-arts punches',look:{hair:'#17121a',style:'spiky',outfit:'#c92d32',accent:'#f2c23b',pants:'#315fb0',item:'fists'}},
-  tetsu:{n:'Goku',t:'Saiyan Hero',img:'heroes/goku',w:1,rar:'R',cost:100,cd:15,hp:650,role:'area',element:null,attack:'beam',dmg:65,rate:3,ult:25,move:'Spirit Bomb',tag:'AOE',d:'Kamehameha hits the whole lane; a Spirit Bomb every 25s hits every villain',look:{hair:'#f4f1ff',style:'spiky',outfit:'#20172c',accent:'#7650a8',pants:'#20172c',item:'staff'}},
-  vegeta:{n:'Vegeta',t:'Saiyan Prince',w:1,rar:'R',cost:100,cd:7,hp:300,role:'shooter',element:null,attack:'shoot',dmg:20,rate:1.4,pc:'#8fd8ff',img:'heroes/vegeta',story:1,d:'Rapid ki blasts down his lane'},
-  gohan:{n:'Gohan',t:'Super Saiyan 2',w:1,rar:'E',cost:200,cd:7,hp:300,role:'shooter',element:'lightning',attack:'shoot',dmg:24,rate:1.4,pc:'#ffe066',img:'heroes/gohan-ss2',story:1,d:'Lightning ki shots that jump to nearby villains and can stun'},
+  tetsu:{n:'Goku',t:'Saiyan Hero',img:'heroes/goku',w:1,rar:'R',cost:100,cd:15,hp:650,role:'area',element:null,attack:'beam',dmg:55,rate:3,ult:28,ultX:2.5,move:'Spirit Bomb',tag:'AOE',d:'Kamehameha hits the whole lane; a Spirit Bomb every 28s hits every villain',look:{hair:'#f4f1ff',style:'spiky',outfit:'#20172c',accent:'#7650a8',pants:'#20172c',item:'staff'}},
+  vegeta:{n:'Vegeta',t:'Saiyan Prince',w:1,rar:'R',cost:100,cd:7,hp:300,role:'shooter',element:null,attack:'shoot',dmg:24,rate:1.4,pc:'#8fd8ff',img:'heroes/vegeta',story:1,d:'Rapid ki blasts down his lane'},
+  gohan:{n:'Gohan',t:'Super Saiyan 2',w:1,rar:'E',cost:150,cd:7,hp:300,role:'shooter',element:'lightning',attack:'shoot',dmg:28,rate:1.4,pc:'#ffe066',img:'heroes/gohan-ss2',story:1,d:'Lightning ki shots that jump to nearby villains and can stun'},
   yuki:{n:'Yuki',t:'Frost Maiden',w:1,rar:'E',cost:175,cd:7,hp:300,role:'slow',element:'ice',attack:'shoot',dmg:16,rate:1.4,pc:'#bfe9ff',slow:1,d:'Frost charms that slow foes by half',look:{hair:'#bfe9ff',style:'long',outfit:'#f4f7ff',accent:'#5fa8e8',pants:'#dfe9f8',item:'fan'}},
-  piccolo:{n:'Piccolo',t:'Namekian Warrior',w:1,rar:'E',cost:250,cd:8,hp:300,role:'lobber',element:null,attack:'lob',dmg:50,rate:2.6,img:'heroes/piccolo',story:1,d:'Hellzone Grenade: ki blasts arc over shields and splash nearby lanes'},
+  piccolo:{n:'Piccolo',t:'Namekian Warrior',w:1,rar:'E',cost:200,cd:8,hp:300,role:'lobber',element:null,attack:'lob',dmg:50,rate:2.6,img:'heroes/piccolo',story:1,d:'Hellzone Grenade: ki blasts arc over shields and splash nearby lanes'},
   chiaotzu:{n:'Chiaotzu',t:'Crane School Psychic',w:1,rar:'E',cost:150,cd:30,hp:9999,role:'oneshot',element:null,attack:'oneshot',os:'blast',dmg:1500,img:'heroes/chiaotzu',story:1,d:'Self-destruct: one-use blast hitting a 3×3 area'},
   // World 1 only uses mechanics that match the show: no element for
   // Tien (no ice powers), Android 16 (not wind) or Chiaotzu (a plain explosion, no burn); Gohan keeps SS2 lightning.
-  tien:{n:'Tien',t:'Triclops Fighter',w:1,rar:'E',cost:175,cd:7,hp:300,role:'shooter',element:null,attack:'shoot',dmg:45,rate:3,pc:'#ffe9a8',img:'heroes/tien',story:1,d:'Tri-Beam: a slow, heavy blast down his lane'},
+  tien:{n:'Tien',t:'Triclops Fighter',w:1,rar:'E',cost:175,cd:7,hp:300,role:'shooter',element:null,attack:'shoot',dmg:75,rate:3,pc:'#ffe9a8',img:'heroes/tien',story:1,d:'Tri-Beam: a slow, heavy blast down his lane'},
   a16:{n:'Android 16',t:'Gentle Giant',w:1,rar:'R',cost:125,cd:20,hp:3400,role:'wall',element:null,attack:'wall',img:'heroes/android-16',story:1,d:'The toughest wall: villains have to chew through him'},
   bakuha:{n:'Bakuha',t:'Blast Bomber',w:1,rar:'E',cost:150,cd:30,hp:9999,role:'oneshot',element:'fire',attack:'oneshot',os:'blast',dmg:900,d:'One-use blast hitting a 3×3 area',look:{hair:'#ff5a2a',style:'spiky',outfit:'#3d2b2b',accent:'#ffd54a',pants:'#2a1f1f',item:'bomb'}},
   jin:{n:'Jin',t:'Counter Monk',w:1,rar:'E',cost:75,cd:25,hp:9999,role:'oneshot',element:null,attack:'oneshot',os:'counter',dmg:3000,art:'ren',d:'Waits in a counter stance, then one-shots the first villain that comes close',look:{}},
@@ -156,8 +156,8 @@ const WORLDS=[
       {hp:1.3,unlock:'piccolo',waves:[
         {blob:3,crawler:3},{blob:4,crawler:3,hulk:1},{blob:4,crawler:2,trooper:1,hulk:3},{blob:4,crawler:3,trooper:1,hulk:4},{blob:4,crawler:3,trooper:1,hulk:6},{blob:6,crawler:4,trooper:2,hulk:12}]},
       // Challenge (PvZ 2-style special level): no lane guards, one villain through and the village falls.
-      {hp:1.3,ch:{n:'Protect the Village',d:'No lane guards: if one villain gets through, the village falls.',noGuard:1},waves:[
-        {blob:3,crawler:2},{blob:3,crawler:3,hulk:1},{blob:3,scout:1,crawler:2,hulk:2},{blob:4,crawler:3,trooper:1,hulk:3},{blob:4,scout:1,crawler:3,trooper:1,hulk:7}]},
+      {hp:1.3,ch:{n:'Protect the Village',d:'No lane guards: if one villain gets through, the village falls. Start with 250 yen.',noGuard:1,coins:250},waves:[
+        {blob:2,crawler:1},{blob:3,crawler:3,hulk:1},{blob:3,scout:1,crawler:2,hulk:2},{blob:4,crawler:3,trooper:1,hulk:3},{blob:4,scout:1,crawler:3,trooper:1,hulk:7}]},
       {hp:1.4,unlock:'tien',waves:[
         {blob:4,crawler:2},{blob:3,scout:1,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2},{blob:3,scout:1,crawler:3,trooper:1,hulk:4,drone:1},{blob:4,scout:1,crawler:3,trooper:1,hulk:5},{blob:6,scout:2,crawler:5,trooper:2,hulk:10,drone:2}]},
       {hp:1.45,unlock:'a16',waves:[
@@ -168,9 +168,9 @@ const WORLDS=[
       {hp:1.55,unlock:'chiaotzu',waves:[
         {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2},{blob:4,scout:1,crawler:3,shield:1,elite:1,hulk:3},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:5,drone:1,burrower:1,babidi:1},{blob:4,scout:1,crawler:3,trooper:1,elite:1,hulk:6,brute:1},{blob:4,scout:1,crawler:3,trooper:1,shield:1,elite:1,hulk:7,drone:1,burrower:1,babidi:1},{blob:6,scout:2,crawler:5,trooper:2,shield:2,elite:1,hulk:12,drone:2,burrower:2,brute:2,babidi:2}]},
       // Challenge: Ginyu Force raid. No Bulma; extra starting yen and faster sky cash instead.
-      {hp:1.7,ch:{n:'Ginyu Force Raid',d:'Bulma sits this one out: start with 350 yen, and cash falls from the sky a bit faster.',ban:['penny'],coins:350,sky:14},waves:[
+      {hp:1.45,ch:{n:'Ginyu Force Raid',d:'Bulma sits this one out: start with 350 yen, and cash falls from the sky a bit faster.',ban:['penny'],coins:350,sky:14},waves:[
         {blob:3,crawler:2,scout:1},{blob:3,scout:2,crawler:2,hulk:2},{blob:3,scout:2,crawler:2,trooper:1,hulk:3,captain:1},{blob:3,scout:2,crawler:3,elite:1,hulk:4,babidi:1},{blob:4,scout:2,crawler:3,trooper:1,elite:1,hulk:5,brute:1},{blob:5,scout:3,crawler:4,trooper:2,elite:1,hulk:9,captain:2,brute:1,babidi:1}]},
-      {hp:1.6,boss:1,waves:[
+      {hp:1.4,boss:1,waves:[
         {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2,drone:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:4,burrower:1,brute:1,babidi:1},{blob:4,scout:1,crawler:4,elite:1,shield:1,hulk:5,captain:1},{blob:4,scout:1,crawler:3,trooper:1,elite:1,hulk:6,drone:1,burrower:1,brute:1,glutton:1,babidi:1},{blob:4,scout:2,crawler:3,trooper:1,shield:1,elite:1,hulk:7,captain:1,brute:1},{blob:6,scout:2,crawler:6,trooper:2,shield:2,elite:1,hulk:12,drone:2,burrower:2,captain:2,brute:2,glutton:2,babidi:2}]},
     ]},
   // World 2 will be Marineford (One Piece). It has no levels or art yet, so it shows locked, then "coming soon".
@@ -1525,7 +1525,7 @@ function update(dt) {
         moveBanner(h);
         shout(h,(d.move||'Special').toUpperCase()+'!',MOVE_COL[d.element||'none']);
         quake(.25,4);
-        B.foes.forEach(f=>hurt(f,h.dmg*3,h,null,null,false,true));   // goes round shields
+        B.foes.forEach(f=>hurt(f,h.dmg*(d.ultX||3),h,null,null,false,true));   // goes round shields; ultX = the special's damage multiple (default 3)
       }
     }
 

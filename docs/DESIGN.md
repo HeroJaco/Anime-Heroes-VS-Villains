@@ -151,6 +151,13 @@ Checked with an auto-player that uses only the heroes unlocked so far, at base l
 - Every level is winnable with only the heroes earned so far (no summons), like PvZ 2's self-contained toolkit.
 - Tuning from the test: Death Beam 150 / 200 / 200 / 250 / 300 by form (a 300-health hero survives one beam until the final forms); Chiaotzu's blast 1500 (it lost its burn, which was about half its damage).
 
+**Balance pass 2 (2026-12-17, 10 levels):** an auto-player (good / average / weak play, 10 runs each, only the heroes unlocked so far) found Goku doing about 80% of all damage: his lane beam and screen-wide Spirit Bomb at 100 yen out-valued every hero unlocked later. Changes:
+- **Goku** stays 100 yen (he is how you cover lanes early; raising his cost made 1-6 and later unwinnable), but his beam is 55 (was 65) and Spirit Bomb hits for 2.5x (was 3x) every 28 s (was 25). `ultX` on a hero = its special's damage multiple (default 3).
+- **Vegeta** 24 damage (was 20). **Tien** Tri-Beam 75 (was 45; he cost 75 more than Vegeta for the same damage). **Gohan** 150 yen (was 200) and 28 damage (was 24). **Piccolo** 200 yen (was 250).
+- **1-4 Protect the Village:** starts with 250 yen and a smaller first wave (2 soldiers, 1 Appule), because weak play lost it at wave 2 every time.
+- **1-9** villain health x1.45 (was 1.7) and **1-10** x1.4 (was 1.6), since they were tuned around the old Goku.
+- Result (wins out of 10, good / average / weak): 1-1 to 1-7 all 8-10; 1-8 9 / 6 / 6; 1-9 5 / 5 / 6; 1-10 Frieza 10 / 2 / 0. Easy start, a hard finish, and the boss needs good play.
+
 ### Character roster (decided 2026-12-16: real characters)
 
 **Rule (owner, 2026-12-16):** every move, element and status effect must match what the character does in the show. If it doesn't, leave it out and save the mechanic for a later world; World 1 stays simple. So in World 1 only Gohan (SS2 lightning) has an element, villains have no weaknesses, and Frieza's hold on heroes is his telekinesis.
@@ -424,7 +431,7 @@ The settings are saved on the device, in `ahvv-settings`, shared by dev mode and
 ## 8. Suggested build order
 
 1. **Settings** (done).
-2. **Finish Legacy World 1:** the remaining art rehauls and their copyright-free twins (docs/COPYRIGHT-FREE.md), sound effects and music hooked into the Audio settings, and a balance pass.
+2. **Finish Legacy World 1:** the remaining art rehauls and their copyright-free twins (docs/COPYRIGHT-FREE.md), sound effects and music hooked into the Audio settings (done: docs/SOUNDS.md), and a balance pass (done 2026-12-17).
 3. **Summon screen rework** (roadmap 3.1).
    - Decide first whether Legacy heroes also unlock on the summon side.
 4. **Hero levels and XP** on summoned heroes: the data fields `lvl` and `xp`, XP after each Roblox-side battle, a level curve. Traits already exist, so this answers the levels-and-traits question in practice.
