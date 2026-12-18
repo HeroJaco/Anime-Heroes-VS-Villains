@@ -43,11 +43,9 @@
   <div class="grid" id="team"></div>
 </section>
 
-<section class="view" id="v-summon">
-  <button class="xbtn crop kit go-home" aria-label="Back to the menu" title="Back to the menu"></button>
-  <div class="intro"><h2 style="font-size:32px">Summon</h2><p>Each world has its own banner with its own heroes. Odds are fixed and shown; the pity counter guarantees a mythic by pull 40.</p><div class="home-row"><button class="go-home to-menu">Menu</button></div></div>
-  <div class="banners" id="banners"></div>
-  <div id="results"></div>
+<!-- SUMMON (step 3.1): built by renderSummon() in js/game.js from WORLDS, BANNERS and ODDS -->
+<section class="view" id="v-summon" aria-label="Summon">
+  <div class="sm-stage" id="smStage"></div>
 </section>
 
 <section class="view" id="v-traits">

@@ -487,7 +487,7 @@ const KIT={
 };
 const BUTTON_SKINS=[   // which buttons get which colour; the first match wins
   ['#mretry','green'],['.set-close','green'],['.set-redeem','gold'],['.set-reset','blue'],['.set-act','blue'],['.set-btn','gold'],['#mback','blue'],['#bquit','red'],['.fs-btn','blue'],['.look-btn','blue'],['.menu-bar button','blue'],['.to-menu','blue'],
-  ['.lg-play','green'],['.lg-back','blue'],['.pull button','gold'],
+  ['.lg-play','green'],['.lg-back','blue'],['.pull button','gold'],['.sm-pull','gold'],['.sm-ok','green'],
 ];
 const cropVars=([x,y,w,h])=>`--cx:${x};--cy:${y};--cw:${w};--ch:${h}`;
 function skinHTML(name){
@@ -512,7 +512,7 @@ function dressPanel(el){
   el.insertAdjacentHTML('afterbegin',`<div class="f9" aria-hidden="true">${cells}</div>`);
 }
 function dressAll(){
-  document.querySelectorAll('main > .view:not(#v-menu):not(#v-battle):not(#v-play), #mbody, #lgSide, #lgPick').forEach(dressPanel);
+  document.querySelectorAll('main > .view:not(#v-menu):not(#v-battle):not(#v-play):not(#v-summon), #mbody, #lgSide, #lgPick, #smSide, #smRes').forEach(dressPanel);
   document.querySelectorAll('.intro h2, #mbody h2').forEach(h=>{if(!h.classList.contains('plaque'))h.classList.add('plaque','crop','kit')});
   const done=new Set();
   for(const [sel,name] of BUTTON_SKINS)document.querySelectorAll(sel).forEach(b=>{if(!done.has(b)){done.add(b);dressButton(b,name)}});
@@ -923,19 +923,64 @@ $('#team').addEventListener('click',e=>{
   persist();renderTeam();
 });
 
+/* ---------------- Summon (step 3.1) ----------------
+   The owner's art: summon-bg.png (the shrine) behind everything and summon-pedestal.png under each Epic.
+   The Mythic stands on the glowing circle in the middle of the floor (x/y measured from the art), the Epics
+   on pedestals beside it, the Rares in the front corner. Each world's banner has its own heroes (BANNERS):
+   Legacy heroes are never added (owner's decision 2026-12-17). Odds, pity, stars and traits work as before. */
+const SUM_COST={1:100,10:1000};
+const SUM_SPOT={M:[50],E:[36,64,22],R:[5,11.5,18]};   // x in % of the stage, per rarity, in order
+let sumW=1,sumGot=null;   // the banner shown; the last pull's results (shown over the stage until closed)
+const bannerOpen=w=>w===1||LG.prog[w-1]>=LAST(w-1);
+const heroOdds=(w,id)=>{const r=HEROES[id].rar;return ODDS[r]/BANNERS[w][r].length};
+const oddsPct=p=>(Math.round(p*10)/10)+'%';
+function sumStars(id){const o=save.own[id];return o?`<span class="sm-own"><b>${'★'.repeat(o.s)}</b>${'★'.repeat(5-o.s)}</span>`:'<span class="sm-own none">Not owned</span>'}
+function sumHero(id,x){
+  const d=HEROES[id],r=d.rar;
+  const plate=`<span class="sm-plate ${r}"><b>${d.n}</b><span class="sm-r">${RN[r]} · ${oddsPct(heroOdds(sumW,id))}</span>${sumStars(id)}</span>`;
+  return `<div class="sm-hero ${r}" style="--x:${x}">${r==='E'?`<span class="sm-ped"><img class="sm-pedimg" src="assets/summon-pedestal.png" alt=""><img class="sm-spr" src="${IMG[id]}" alt="${d.n}"></span>`:`<img class="sm-spr" src="${IMG[id]}" alt="${d.n}">`}${plate}</div>`;
+}
 function renderSummon(){
-  $('#banners').innerHTML=WORLDS.filter(W=>BANNERS[W.id]).map(W=>{
-    const open=W.id===1||LG.prog[W.id-1]>=LAST(W.id-1),B=BANNERS[W.id],feat=[...B.E,...B.M];
-    return `<div class="banner ${W.id===2?'w2':''}"><h2 style="font-size:28px">${W.n} banner</h2>
-      <div class="feat">${feat.map(id=>`<img src="${IMG[id]}" alt="${HEROES[id].n}" class="${HEROES[id].rar==='M'?'big':''}">`).join('')}</div>
-      <div class="small">Featured: ${feat.map(id=>HEROES[id].n+' ('+RN[HEROES[id].rar]+')').join(', ')}</div>
-      <div class="odds">${Object.keys(ODDS).map(r=>`<div><span class="tag ${r}">${RN[r]}</span><i style="width:${ODDS[r]}%;background:${RCOL[r]}"></i><span>${ODDS[r]}%</span></div>`).join('')}</div>
-      <div class="small">Mythic pity: ${save.pity[W.id]} / ${PITY}</div>
-      ${open?`<div class="pull"><button data-w="${W.id}" data-n="1" ${save.gems<100?'disabled':''}>Summon ×1 · 💎100</button><button data-w="${W.id}" data-n="10" ${save.gems<1000?'disabled':''}>Summon ×10 · 💎1000</button></div>`:'<p class="lock">Clear World 1 to unlock.</p>'}
-    </div>`}).join('');
+  if(!BANNERS[sumW]||!bannerOpen(sumW))sumW=1;
+  const W=WORLDS[sumW-1],B=BANNERS[sumW];
+  const tabs=WORLDS.filter(V=>BANNERS[V.id]||V.soon).map(V=>{
+    const ok=BANNERS[V.id]&&bannerOpen(V.id),why=!BANNERS[V.id]?'Coming soon':'Clear World '+(V.id-1)+' to unlock';
+    return `<button class="sm-tab" data-w="${V.id}" ${ok?'':'disabled'} aria-pressed="${V.id===sumW}" title="${ok?V.n+' banner':why}">${ok?'':'🔒 '}${V.n}</button>`}).join('');
+  const heroes=['R','E','M'].flatMap(r=>B[r].map((id,i)=>sumHero(id,SUM_SPOT[r][i%SUM_SPOT[r].length]+(i>=SUM_SPOT[r].length?6:0))));
+  const odds=['R','E','M'].map(r=>`<div class="sm-odd ${r}"><span>${RN[r]}</span><i style="--p:${ODDS[r]}%"></i><span>${ODDS[r]}%</span></div>`).join('');
+  const p=save.pity[sumW]||0;
+  const btn=n=>`<button class="sm-pull" data-n="${n}" ${save.gems<SUM_COST[n]?'disabled':''} aria-label="Summon ${n}, costs ${SUM_COST[n]} gems">Summon ×${n}</button><div class="sm-cost" aria-hidden="true">💎 ${SUM_COST[n]}</div>`;
+  $('#smStage').innerHTML=`
+    <img class="sm-bg" src="assets/summon-bg.png" alt="">
+    <button class="go-home to-menu sm-menu">Menu</button>
+    <button class="xbtn crop kit go-home sm-x" aria-label="Back to the menu" title="Back to the menu"></button>
+    <h2 class="plaque crop kit sm-title">Summon</h2>
+    <div class="sm-tabs" role="group" aria-label="Banners">${tabs}</div>
+    <div class="sm-show" aria-label="${W.n} banner heroes">${heroes.join('')}</div>
+    <div class="sm-side" id="smSide">
+      <h3>${W.n}</h3>
+      <div class="sm-sub">World ${W.id} banner · stars and traits stay on the summon side</div>
+      <div class="sm-h">Odds</div>
+      <div class="sm-odds">${odds}</div>
+      <div class="sm-h">Mythic pity <span>${p} / ${PITY}</span></div>
+      <div class="sm-pity" role="progressbar" aria-valuemin="0" aria-valuemax="${PITY}" aria-valuenow="${p}" aria-label="Mythic pity"><i style="--p:${p/PITY*100}%"></i></div>
+      <div class="sm-note">A Mythic is guaranteed by pull ${PITY}. A hero you already own gains a star (up to 5★), then 💎50.</div>
+      <div class="sm-gems">💎 ${save.gems}</div>
+      <div class="sm-btns">${btn(1)}${btn(10)}</div>
+    </div>
+    ${sumGot?sumResults():''}`;
+  $('#smStage').querySelectorAll('.sm-tab').forEach(b=>dressButton(b,b.getAttribute('aria-pressed')==='true'?'tabOn':'tabOff'));
+  dressAll();
+}
+function sumResults(){
+  const one=sumGot.length===1;
+  return `<div class="sm-res ${one?'one':''}" id="smRes" role="dialog" aria-label="Summon results">
+    <h3>${one?'You got':'You got '+sumGot.length+' heroes'}</h3>
+    <div class="sm-cards">${sumGot.map(g=>{const d=HEROES[g.id];return `<div class="sm-card"><span class="rframe crop rf ${d.rar}"><img src="${IMG[g.id]}" alt=""><span class="rname">${d.n}</span></span><span class="sm-tag ${g.note==='NEW'?'new':''}">${g.note}</span></div>`}).join('')}</div>
+    <div class="sm-resbtns"><button class="sm-ok">OK</button></div></div>`;
 }
 function pull(w,n){
-  const cost=n===10?1000:100;if(save.gems<cost)return;save.gems-=cost;
+  const cost=SUM_COST[n];if(save.gems<cost)return;save.gems-=cost;
   const B=BANNERS[w],got=[];
   for(let i=0;i<n;i++){
     save.pity[w]++;const r=Math.random()*100;let rar=r<ODDS.M?'M':r<ODDS.M+ODDS.E?'E':'R';
@@ -944,10 +989,16 @@ function pull(w,n){
     if(!o)save.own[id]={s:1};else if(o.s<5){o.s++;note='★'+o.s}else{save.gems+=50;note='+💎50'}
     got.push({id,note});
   }
-  persist();renderSummon();cur();
-  $('#results').innerHTML=`<h3 style="font-size:24px;margin-bottom:10px">You got</h3><div class="grid">${got.map(g=>{const d=HEROES[g.id];return `<div class="card ${d.rar}"><img src="${IMG[g.id]}" alt=""><b>${d.n}</b><span><span class="tag ${d.rar}">${RN[d.rar]}</span> <span class="tag">${g.note}</span></span></div>`}).join('')}</div>`;
+  persist();sumGot=got;renderSummon();cur();
+  $('#smRes .sm-ok')?.focus();
 }
-$('#banners').addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(b&&!b.disabled)pull(+b.dataset.w,+b.dataset.n)});
+$('#smStage').addEventListener('click',e=>{
+  const t=e.target.closest('.sm-tab'),b=e.target.closest('.sm-pull');
+  if(t&&!t.disabled){sumW=+t.dataset.w;sumGot=null;renderSummon();return}
+  if(b&&!b.disabled){pull(sumW,+b.dataset.n);return}
+  if(e.target.closest('.sm-ok')){sumGot=null;renderSummon();$('#smStage .sm-pull')?.focus()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view==='summon'&&sumGot){sumGot=null;renderSummon();e.stopImmediatePropagation()}},true);
 
 const TW=Object.values(TRAITS).reduce((a,t)=>a+t.w,0);
 function rollTrait(){let r=Math.random()*TW;for(const k in TRAITS){r-=TRAITS[k].w;if(r<=0)return k}return 'swift'}

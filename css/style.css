@@ -93,17 +93,10 @@ main{padding-bottom:40px}
 
 /* ---------- */
 
-.banners{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
-.banner{background:linear-gradient(160deg,#3a2a7a,#1b1432);border:3px solid #000;border-radius:10px;padding:16px;display:grid;gap:10px}
-.banner.w2{background:linear-gradient(160deg,#17456b,#0f1d33)}
-.feat{display:flex;justify-content:center;gap:6px;align-items:flex-end;min-height:120px}
-.feat img{height:110px;image-rendering:pixelated}
-.feat img.big{height:140px}
 .odds{display:grid;gap:4px}
 .odds div{display:grid;grid-template-columns:80px 1fr 52px;gap:8px;align-items:center;font-size:14px}
 .odds i{display:block;height:10px;border-radius:3px}
 .pull{display:flex;gap:8px;flex-wrap:wrap}.pull button{flex:1;background:var(--gold);color:#2a1a00;font-weight:700}
-#results{margin-top:18px}
 
 /* ---------- */
 
@@ -417,4 +410,116 @@ body.fs:has(#v-battle.on){overflow:hidden}
   #modal .panel.settings{height:calc(100dvh - 20px)}
   .set-tabs .skinned.tab{padding-inline:14px;font-size:13px}
   .set-row{padding:10px}
+}
+
+/* ---------- Summon (step 3.1): a 16:9 stage like the Legacy map; 1cqw = 12.8px at 1280 wide ----------
+   The owner's shrine (summon-bg.png) behind everything; the Mythic on the glowing floor circle, Epics on
+   summon-pedestal.png, Rares in the front corner. Buttons never go below 44px. */
+#v-summon.on{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#090617}
+body:has(#v-summon.on){overflow:hidden}
+.sm-stage{position:relative;width:min(100vw,calc(100vh*16/9));width:min(100vw,calc(100dvh*16/9));aspect-ratio:16/9;overflow:hidden;container-type:inline-size;isolation:isolate}
+.sm-stage img{image-rendering:pixelated}
+.sm-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.sm-title.plaque{position:absolute;left:50%;top:.6%;transform:translateX(-50%);width:26cqw;margin:0;font-size:2.4cqw!important;color:#e2b6ff}
+.sm-x.xbtn{top:1.2cqw;right:1.2cqw;width:max(44px,4.4cqw);height:auto;aspect-ratio:188/194}
+.sm-menu.skinned{position:absolute;left:1.2cqw;top:1.4cqw;min-width:0;min-height:44px;height:4cqw;font-size:max(13px,1.4cqw);padding-inline:3.6cqw}
+.sm-tabs{position:absolute;left:39%;top:16.5%;transform:translateX(-50%);display:flex;gap:.8cqw}
+.sm-tab.skinned{min-width:0;min-height:44px;height:3.8cqw;font-size:max(13px,1.3cqw);padding-inline:2.6cqw}
+.sm-tab:disabled{opacity:.8;cursor:not-allowed}
+
+/* the heroes on the floor */
+.sm-hero{position:absolute;left:calc(var(--x)*1%);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.sm-hero.M{bottom:5%}.sm-hero.E{bottom:11%}.sm-hero.R{bottom:2.2%}
+.sm-spr{display:block;width:auto;filter:drop-shadow(0 .5cqw .4cqw rgba(0,0,0,.45))}
+.sm-hero.M .sm-spr{height:17cqw}
+.sm-hero.R .sm-spr{height:7.6cqw}
+.sm-ped{position:relative;display:block;width:13cqw;aspect-ratio:1}
+.sm-pedimg{position:absolute;inset:0;width:100%;height:100%}
+.sm-ped .sm-spr{position:absolute;left:50%;bottom:33%;transform:translateX(-50%);height:10.5cqw}
+.sm-hero.E .sm-plate{margin-top:-1.2cqw}
+.sm-plate{--c:#5fa8e8;display:grid;justify-items:center;gap:.1cqw;padding:.25cqw .7cqw .3cqw;background:rgba(20,10,30,.86);border:.18cqw solid var(--c);border-radius:.5cqw;white-space:nowrap;
+  font:.85cqw Silkscreen,monospace;color:#d6c8ee;text-shadow:.08cqw .08cqw 0 #000;box-shadow:0 .2cqw .5cqw rgba(0,0,0,.5)}
+.sm-plate.E{--c:#b36bff}.sm-plate.M{--c:#ffc93c}
+.sm-plate b{font:700 1.2cqw "Pixelify Sans",system-ui,sans-serif;color:#fff}
+.sm-plate.M b{font-size:1.5cqw;color:#ffe08a}
+.sm-plate .sm-r{color:var(--c)}
+.sm-hero.R .sm-plate{padding:.15cqw .45cqw;font-size:.72cqw}.sm-hero.R .sm-plate b{font-size:.95cqw}
+.sm-own{color:#5a4d70;letter-spacing:.05em}.sm-own b{color:#ffc93c;font-weight:400}.sm-own.none{letter-spacing:0;color:#8a7da3}
+
+/* side column: odds, pity and the summon buttons */
+.sm-side.skinned-panel{position:absolute;right:1.4cqw;top:15%;bottom:3%;width:22cqw;padding:3cqw 2.3cqw 2.2cqw;--pc:2.8cqw;display:flex;flex-direction:column;gap:.55cqw;color:#f3e9ff}
+.sm-side .f9{--pc:2.8cqw}
+.sm-side h3{margin:0;font:700 2.1cqw "Pixelify Sans",system-ui,sans-serif;color:#ffd76a;text-shadow:.15cqw .15cqw 0 #000}
+.sm-sub,.sm-note{font:.85cqw Silkscreen,monospace;color:#b9aedb;line-height:1.35}
+.sm-h{margin-top:.3cqw;font:700 1.15cqw "Pixelify Sans",system-ui,sans-serif;color:#7ff0d6;display:flex;justify-content:space-between}
+.sm-h span{color:#ffc93c}
+.sm-odds{display:grid;gap:.35cqw}
+.sm-odd{display:grid;grid-template-columns:5.4cqw 1fr 3cqw;gap:.5cqw;align-items:center;font:.95cqw Silkscreen,monospace}
+.sm-odd.R{--c:#5fa8e8}.sm-odd.E{--c:#b36bff}.sm-odd.M{--c:#ffc93c}
+.sm-odd span:first-child{color:var(--c);font-weight:700}
+.sm-odd span:last-child{text-align:right}
+.sm-odd i,.sm-pity{display:block;height:.9cqw;background:#120e1a;border:.12cqw solid #000;border-radius:.3cqw;overflow:hidden}
+.sm-odd i::after,.sm-pity i{content:"";display:block;height:100%;width:var(--p);background:var(--c)}
+.sm-pity{height:1.3cqw}.sm-pity i{--c:#ffc93c;box-shadow:inset 0 -.25cqw 0 rgba(0,0,0,.25)}
+.sm-gems{margin-top:auto;font:700 1.4cqw "Pixelify Sans",system-ui,sans-serif;color:#9fe6ff;text-align:center}
+.sm-btns{display:grid;gap:.4cqw}
+.sm-pull.skinned{min-width:0;min-height:44px;height:3.8cqw;padding:0 1.4cqw;width:100%;font-size:max(13px,1.3cqw)}
+.sm-cost{margin:-.2cqw 0 .3cqw;text-align:center;font:max(11px,.95cqw) Silkscreen,monospace;color:#9fe6ff;text-shadow:.08cqw .08cqw 0 #000}
+.sm-pull:disabled{opacity:.5;cursor:not-allowed}
+
+/* results over the stage (the animated reveal is step 3.2) */
+.sm-res.skinned-panel{position:absolute;left:2cqw;top:15%;bottom:3%;width:71cqw;padding:2.8cqw 2.6cqw 2.4cqw;--pc:2.8cqw;z-index:3;display:flex;flex-direction:column;align-items:center;gap:.8cqw;color:#f3e9ff}
+.sm-res .f9{--pc:2.8cqw}
+.sm-res h3{margin:0;font:700 2.2cqw "Pixelify Sans",system-ui,sans-serif;color:#ffd76a;text-shadow:.15cqw .15cqw 0 #000}
+.sm-cards{display:grid;grid-template-columns:repeat(5,7.4cqw);gap:.6cqw 1.4cqw;justify-content:center;align-content:center;flex:1;min-height:0}
+.sm-res.one .sm-cards{grid-template-columns:12cqw}
+.sm-card{display:grid;justify-items:center;gap:.2cqw;animation:smPop .35s both}
+.sm-card:nth-child(2){animation-delay:.05s}.sm-card:nth-child(3){animation-delay:.1s}.sm-card:nth-child(4){animation-delay:.15s}.sm-card:nth-child(5){animation-delay:.2s}
+.sm-card:nth-child(6){animation-delay:.25s}.sm-card:nth-child(7){animation-delay:.3s}.sm-card:nth-child(8){animation-delay:.35s}.sm-card:nth-child(9){animation-delay:.4s}.sm-card:nth-child(10){animation-delay:.45s}
+@keyframes smPop{from{opacity:0;transform:translateY(.8cqw) scale(.9)}}
+.sm-card .rframe{max-width:none}
+.sm-card .rframe .rname{font-size:.95cqw}
+.sm-res.one .sm-card .rframe .rname{font-size:1.4cqw}
+.sm-tag{font:1cqw Silkscreen,monospace;color:#ffd76a;text-shadow:.08cqw .08cqw 0 #000}
+.sm-tag.new{color:#7dff9a}
+.sm-res.one .sm-tag{font-size:1.4cqw}
+.sm-resbtns{display:flex;justify-content:center}
+.sm-ok.skinned{min-width:12cqw;min-height:44px;height:4.2cqw;font-size:max(13px,1.5cqw)}
+
+/* tall screens (phones held upright): the stage becomes a scrolling column */
+@media (max-aspect-ratio:1/1){
+  #v-summon.on{display:block;overflow-y:auto}
+  .sm-stage{width:100%;aspect-ratio:auto;min-height:100%;overflow:visible;container-type:normal;display:flex;flex-direction:column;align-items:center;gap:14px;padding:12px 12px 28px}
+  .sm-bg{position:fixed}
+  .sm-title.plaque{position:static;transform:none;width:min(300px,64vw);font-size:22px!important;margin-top:44px}
+  .sm-menu.skinned{left:10px;top:10px;height:44px;font-size:14px;padding-inline:26px}
+  .sm-x.xbtn{position:absolute;top:10px;right:10px;width:46px}
+  .sm-tabs{position:static;transform:none;flex-wrap:wrap;justify-content:center;gap:8px}
+  .sm-tab.skinned{height:46px;font-size:14px;padding-inline:22px}
+  .sm-show{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:10px 6px;width:100%}
+  .sm-hero{position:static;transform:none}
+  .sm-hero.M{order:0;flex-basis:100%}.sm-hero.E{order:1}.sm-hero.R{order:2}
+  .sm-hero.M .sm-spr{height:150px}.sm-hero.R .sm-spr{height:64px}
+  .sm-ped{width:112px}.sm-ped .sm-spr{height:88px}
+  .sm-hero.E .sm-plate{margin-top:-10px}
+  .sm-plate,.sm-hero.R .sm-plate{font-size:10px;padding:3px 8px;border-width:2px;border-radius:6px;gap:1px}
+  .sm-plate b,.sm-hero.R .sm-plate b{font-size:14px}.sm-plate.M b{font-size:17px}
+  .sm-side.skinned-panel{position:relative;inset:auto;width:min(420px,100%);padding:38px 26px 30px;gap:8px;--pc:34px}
+  .sm-side .f9{--pc:34px}
+  .sm-side h3{font-size:24px}
+  .sm-sub,.sm-note{font-size:11px}
+  .sm-h{font-size:15px}
+  .sm-odd{grid-template-columns:70px 1fr 40px;gap:8px;font-size:12px}
+  .sm-odd i{height:10px;border-width:2px}.sm-pity{height:14px;border-width:2px}
+  .sm-gems{margin-top:6px;font-size:18px}
+  .sm-btns{gap:8px}
+  .sm-pull.skinned{height:50px;font-size:16px}.sm-cost{font-size:12px;margin:-2px 0 4px}
+  .sm-res.skinned-panel{position:fixed;inset:10px;width:auto;padding:36px 18px 24px;--pc:34px;gap:12px;overflow:hidden;box-shadow:0 0 0 100vmax rgba(9,6,23,.88)}
+  .sm-res .f9{--pc:34px}
+  .sm-res h3{font-size:22px}
+  .sm-cards,.sm-res.one .sm-cards{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));width:100%;flex:1 1 auto;min-height:0;overflow-y:auto;align-content:start;gap:10px;padding:4px}
+  .sm-res.one .sm-cards{grid-template-columns:minmax(0,160px)}
+  .sm-card .rframe .rname,.sm-res.one .sm-card .rframe .rname{font-size:11px}
+  .sm-tag,.sm-res.one .sm-tag{font-size:12px}
+  .sm-ok.skinned{min-width:140px;height:50px;font-size:16px}
 }

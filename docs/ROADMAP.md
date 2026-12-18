@@ -70,7 +70,7 @@ What exists, so each step knows what it builds on:
 
 ## Phase 3: Roblox side
 
-- [ ] **3.1 Summon screen (🎨 art done: `summon-bg.png`, `summon-pedestal.png`; uses the UI kit and rarity frames).** Banners built from world data, World 1 heroes on the banner, posted odds and pity kept, and stars and traits apply only on this side. The look: banner tabs along the top (World 1, World 2, Standard); the featured heroes standing on your pedestals, each with a name plate, rarity and odds; a secret hero shown as a dark silhouette with "???"; a side column with the odds in rarity colours and a pity bar ("Mythic pity 12 / 40"); big Summon ×1 and ×10 buttons with their cost. *(Decided 2026-12-17: no, banners keep their own heroes; Legacy unlocks are never added.)*
+- [x] **3.1 Summon screen (🎨 art done: `summon-bg.png`, `summon-pedestal.png`; uses the UI kit and rarity frames).** Banners built from world data, World 1 heroes on the banner, posted odds and pity kept, and stars and traits apply only on this side. The look: banner tabs along the top (World 1, World 2, Standard); the featured heroes standing on your pedestals, each with a name plate, rarity and odds; a secret hero shown as a dark silhouette with "???"; a side column with the odds in rarity colours and a pity bar ("Mythic pity 12 / 40"); big Summon ×1 and ×10 buttons with their cost. *(Decided 2026-12-17: no, banners keep their own heroes; Legacy unlocks are never added.)* **Built 2026-12-17:** a 16:9 stage like the Legacy map (`renderSummon()`): the shrine behind, the Mythic on the floor circle, Epics on pedestals, Rares in the front corner, each with a name plate (rarity, own odds, your stars); banner tabs (World 2 locked until it exists); a side panel with odds, the pity bar and Summon ×1 / ×10; results over the stage until OK or Esc. Phones get a scrolling column. The secret "???" hero is left out: it would mean darkening art in code; the owner can make a silhouette image if wanted. Not yet used: `summon-seals.png` (step 3.2, needs a clean transparent background first).
 - [ ] **3.2 Summon reveal (🎨 art done: `summon-seals.png`, rarity frames).** The animation after pressing Summon: your seal appears and shakes, then bursts in the colour of the best rarity pulled (blue, purple or gold, with more shake and flash for Mythic). Then each hero is revealed one at a time on a card in its rarity frame, with name, stars and "NEW!" or "+1 STAR" for a duplicate, a "3 / 10" counter, "tap for next", and Skip, which jumps to a grid of everything pulled. Code moves, scales and flashes your art; it never redraws it.
 - [ ] **3.3 Your pick.** On a banner with more than one featured Mythic, tap one to make it "your pick": it gets the boosted Mythic rate. Odds stay posted and pity is unchanged. *(Decision: whether to add this at all.)*
 - [ ] **3.4 Infinite mode.** Endless waves that scale; best wave saved on this device.
@@ -102,9 +102,9 @@ Art you've made that a later step puts into the game. Files stay untracked in gi
 | `assets/legacy-bg.png` | 2.3 Legacy map screen | Used |
 | `assets/world1-map.png` | 2.3 Legacy map screen | Used (6 clearings and the arena measured) |
 | `assets/level-nodes.png` | 2.3 Legacy map screen | Used |
-| `assets/summon-bg.png` | 3.1 Summon screen | Ready |
-| `assets/summon-pedestal.png` | 3.1 Summon screen | Ready |
-| `assets/summon-seals.png` | 3.2 Summon reveal | Ready |
+| `assets/summon-bg.png` | 3.1 Summon screen | Used |
+| `assets/summon-pedestal.png` | 3.1 Summon screen | Used |
+| `assets/summon-seals.png` | 3.2 Summon reveal | **Redo:** grey see-through haze over the whole sheet, like ui-icons |
 
 Specs and prompts for all of these: [ART-SPECS.md](ART-SPECS.md), "Menus".
 
