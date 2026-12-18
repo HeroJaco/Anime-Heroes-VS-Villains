@@ -81,15 +81,15 @@ function sprite(look,k,flip){
 const HEROES={
   penny:{n:'Bulma',t:'Capsule Corp Genius',img:'heroes/Chibi Bulma Ready for Battle',w:1,rar:'R',cost:80,cd:7,hp:420,role:'money',element:null,attack:'coin',make:50,every:16,d:'Capsule Corp gadgets make yen: +50 every 16s',look:{hair:'#168bd0',style:'bob',outfit:'#f4f7ff',accent:'#e8453c',pants:'#168bd0',item:'coin'}},
   ren:{n:'Krillin',t:'Turtle School Fighter',img:'heroes/krillin',w:1,rar:'R',cost:80,cd:7,hp:900,role:'brawler',element:null,attack:'brawl',dmg:48,rate:1.0,range:2.4,d:'Rushes nearby villains with fast martial-arts punches',look:{hair:'#17121a',style:'spiky',outfit:'#c92d32',accent:'#f2c23b',pants:'#315fb0',item:'fists'}},
-  tetsu:{n:'Goku',t:'Saiyan Hero',img:'heroes/goku',w:1,rar:'R',cost:100,cd:15,hp:650,role:'area',element:null,attack:'beam',dmg:55,rate:3,ult:28,ultX:2.5,move:'Spirit Bomb',tag:'AOE',d:'Kamehameha hits the whole lane; a Spirit Bomb every 28s hits every villain',look:{hair:'#f4f1ff',style:'spiky',outfit:'#20172c',accent:'#7650a8',pants:'#20172c',item:'staff'}},
+  tetsu:{n:'Goku',t:'Saiyan Hero',img:'heroes/goku',w:1,rar:'R',cost:100,cd:15,hp:650,role:'area',element:null,attack:'beam',dmg:55,rate:3,ult:28,ultX:2.5,move:'Spirit Bomb',tag:'AOE',fxc:'#7cc8ff',d:'Kamehameha hits the whole lane; a Spirit Bomb every 28s hits every villain',look:{hair:'#f4f1ff',style:'spiky',outfit:'#20172c',accent:'#7650a8',pants:'#20172c',item:'staff'}},
   vegeta:{n:'Vegeta',t:'Saiyan Prince',w:1,rar:'R',cost:100,cd:7,hp:300,role:'shooter',element:null,attack:'shoot',dmg:24,rate:1.4,pc:'#8fd8ff',img:'heroes/vegeta',story:1,d:'Rapid ki blasts down his lane'},
   gohan:{n:'Gohan',t:'Super Saiyan 2',w:1,rar:'E',cost:150,cd:7,hp:300,role:'shooter',element:'lightning',attack:'shoot',dmg:28,rate:1.4,pc:'#ffe066',img:'heroes/gohan-ss2',story:1,d:'Lightning ki shots that jump to nearby villains and can stun'},
   yuki:{n:'Yuki',t:'Frost Maiden',w:1,rar:'E',cost:175,cd:7,hp:300,role:'slow',element:'ice',attack:'shoot',dmg:16,rate:1.4,pc:'#bfe9ff',slow:1,d:'Frost charms that slow foes by half',look:{hair:'#bfe9ff',style:'long',outfit:'#f4f7ff',accent:'#5fa8e8',pants:'#dfe9f8',item:'fan'}},
-  piccolo:{n:'Piccolo',t:'Namekian Warrior',w:1,rar:'E',cost:200,cd:8,hp:300,role:'lobber',element:null,attack:'lob',dmg:50,rate:2.6,img:'heroes/piccolo',story:1,d:'Hellzone Grenade: ki blasts arc over shields and splash nearby lanes'},
+  piccolo:{n:'Piccolo',t:'Namekian Warrior',w:1,rar:'E',cost:200,cd:8,hp:300,role:'lobber',element:null,attack:'lob',dmg:50,rate:2.6,fxc:'#c8f560',img:'heroes/piccolo',story:1,d:'Hellzone Grenade: ki blasts arc over shields and splash nearby lanes'},
   chiaotzu:{n:'Chiaotzu',t:'Crane School Psychic',w:1,rar:'E',cost:150,cd:30,hp:9999,role:'oneshot',element:null,attack:'oneshot',os:'blast',dmg:1500,img:'heroes/chiaotzu',story:1,d:'Self-destruct: one-use blast hitting a 3×3 area'},
   // World 1 only uses mechanics that match the show: no element for
   // Tien (no ice powers), Android 16 (not wind) or Chiaotzu (a plain explosion, no burn); Gohan keeps SS2 lightning.
-  tien:{n:'Tien',t:'Triclops Fighter',w:1,rar:'E',cost:175,cd:7,hp:300,role:'shooter',element:null,attack:'shoot',dmg:75,rate:3,pc:'#ffe9a8',img:'heroes/tien',story:1,d:'Tri-Beam: a slow, heavy blast down his lane'},
+  tien:{n:'Tien',t:'Triclops Fighter',w:1,rar:'E',cost:175,cd:7,hp:300,role:'shooter',element:null,attack:'shoot',dmg:75,rate:3,pc:'#ffe9a8',ps:1.5,muz:'tri',img:'heroes/tien',story:1,d:'Tri-Beam: a slow, heavy blast down his lane'},
   a16:{n:'Android 16',t:'Gentle Giant',w:1,rar:'R',cost:125,cd:20,hp:3400,role:'wall',element:null,attack:'wall',img:'heroes/android-16',story:1,d:'The toughest wall: villains have to chew through him'},
   bakuha:{n:'Bakuha',t:'Blast Bomber',w:1,rar:'E',cost:150,cd:30,hp:9999,role:'oneshot',element:'fire',attack:'oneshot',os:'blast',dmg:900,d:'One-use blast hitting a 3×3 area',look:{hair:'#ff5a2a',style:'spiky',outfit:'#3d2b2b',accent:'#ffd54a',pants:'#2a1f1f',item:'bomb'}},
   jin:{n:'Jin',t:'Counter Monk',w:1,rar:'E',cost:75,cd:25,hp:9999,role:'oneshot',element:null,attack:'oneshot',os:'counter',dmg:3000,art:'ren',d:'Waits in a counter stance, then one-shots the first villain that comes close',look:{}},
@@ -1182,12 +1182,69 @@ const chTeam=(w,L)=>{const ch=LEVEL(w,L).ch||{};return LG.load.filter(id=>!(ch.b
 const chSlots=(w,L)=>(LEVEL(w,L).ch||{}).slots||6;
 function banner(txt,sub,t,col){if(B)B.banner={txt,sub,t,max:t,col:col||'#ffc93c'}}
 // Effects setting: what each effect needs. 0 (or not listed) = always shown: attacks, beams, callout text.
-const FX_TIER={boom:1,ring:2,flash:2,gust:2,sweep:2,dust:3};
+const FX_TIER={boom:1,pop:1,sbomb:1,ring:2,flash:2,gust:2,sweep:2,muz:2,tri:2,dust:3};
 const fxLevel=()=>Math.min({off:0,low:1,med:2,high:3}[SET.effects]??3,SET.lowDetail?1:3);
 function fx(o){
   if(o.type==='dmg'&&!SET.dmgNums)return;   // Damage numbers setting
   if((FX_TIER[o.type]||0)>fxLevel())return;
   B.fx.push(Object.assign({t:.8,max:.8},o));
+}
+/* DBZ-style attack effects (code-made, owner's choice 2026-12-18). They belong to the hero or villain id, not
+   the picture, so a copyright-free twin shares every one of them. fxc = a hero's ki colour for beams, lobs
+   and aura (pc, the shot colour, is used when there is no fxc); ps = shot size; muz = muzzle flash shape. */
+const heroKi=d=>d.fxc||d.pc||(d.element&&ELEMENTS[d.element]?ELEMENTS[d.element].col:'#8fd8ff');
+const dk=(hex,k)=>{const n=parseInt(hex.slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(v*k)));
+  return '#'+((f(n>>16)<<16)|(f(n>>8&255)<<8)|f(n&255)).toString(16).padStart(6,'0')};
+const KI=new Map();
+// a pixel ki ball: white core, coloured body, darker rim; drawn once per size and colour, then reused
+function kiBall(x,y,R,col,P){
+  R=Math.max(3,Math.round(R));P=P||Math.max(2,Math.round(R/4));
+  const key=R+'|'+col+'|'+P;let c=KI.get(key);
+  if(!c){
+    const n=Math.ceil(R/P)+1,S=(n*2+1)*P;c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');
+    for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const d=Math.hypot(i,j)*P;if(d>R)continue;
+      g.fillStyle=d<R*.45?'#ffffff':d<R*.8?col:dk(col,.62);g.fillRect((i+n)*P,(j+n)*P,P,P)}
+    KI.set(key,c);
+  }
+  ctx.drawImage(c,Math.round(x-c.width/2),Math.round(y-c.height/2));
+}
+// a spiky pixel burst: white middle, rays in the attack's colour (hits, muzzle flashes)
+function burst(x,y,R,col,a,P){
+  P=P||Math.max(3,Math.round(R/7));ctx.globalAlpha=a;
+  for(let i=0;i<8;i++){const an=i*Math.PI/4+.39,len=i%2?R*.6:R;
+    for(let k=.25;k<=1;k+=.2){ctx.fillStyle=k<.5?'#ffffff':col;ctx.fillRect(Math.round(x+Math.cos(an)*len*k-P/2),Math.round(y+Math.sin(an)*len*k-P/2),P,P)}}
+  ctx.fillStyle='#ffffff';ctx.fillRect(Math.round(x-P),Math.round(y-P),P*2,P*2);
+  ctx.globalAlpha=1;
+}
+// a blocky round blob (three overlapping rectangles), used to build explosions cheaply
+function blob(x,y,rx,ry){
+  ctx.fillRect(Math.round(x-rx),Math.round(y-ry*.55),Math.round(rx*2),Math.round(ry*1.1));
+  ctx.fillRect(Math.round(x-rx*.8),Math.round(y-ry*.82),Math.round(rx*1.6),Math.round(ry*1.64));
+  ctx.fillRect(Math.round(x-rx*.5),Math.round(y-ry),Math.round(rx),Math.round(ry*2));
+}
+// a lane beam from x0 to x1: soft glow, coloured body with a ragged flickering edge, white core, and a ki
+// ball where it leaves the hands (dir 1: the hands are at x0, a hero; dir -1: at x1, a villain facing left)
+function kiBeam(x0,x1,y,half,col,glow,a,dir){
+  if(half<1||x1<=x0)return;
+  const P=4,w=x1-x0;
+  ctx.globalAlpha=a*.4;ctx.fillStyle=glow;ctx.fillRect(Math.round(x0),Math.round(y-half*1.35),Math.round(w),Math.round(half*2.7));
+  ctx.globalAlpha=a;ctx.fillStyle=col;ctx.fillRect(Math.round(x0),Math.round(y-half),Math.round(w),Math.round(half*2));
+  for(let bx=x0;bx<x1;bx+=P*3){const j=Math.sin(bx*.21+B.t*55)>0?P:0;if(j){ctx.fillRect(Math.round(bx),Math.round(y-half-j),P*2,j);ctx.fillRect(Math.round(bx+P),Math.round(y+half),P*2,j)}}
+  ctx.fillStyle='#ffffff';ctx.fillRect(Math.round(x0),Math.round(y-half*.42),Math.round(w),Math.max(2,Math.round(half*.84)));
+  kiBall(dir>0?x0:x1,y,half*1.45,col);
+  ctx.globalAlpha=1;
+}
+// power-up aura: flickering flame tongues around a sprite, drawn behind it
+function aura(spr,r,x,foe,col,k){
+  const b=bounds(spr),s=unitScale(r,foe),w=(b.x1+1-b.x0)*s,feet=FOOT(r,x),top=unitTop(spr,r,x,foe),hh=feet-top;
+  const P=Math.max(3,Math.round(3*s)),n=9;ctx.globalAlpha=.75*k;
+  for(let i=0;i<n;i++){
+    const q=i/(n-1),cx=x+(q-.5)*w*1.25,edge=1-Math.abs(q-.5)*2;
+    const h=hh*(.55+.5*edge)*(1+.12*Math.sin(B.t*19+i*2.3));
+    for(let y=feet;y>feet-h;y-=P){const up=(feet-y)/h,wd=Math.max(1,Math.round((1-up)*3));
+      ctx.fillStyle=up>.8?'#ffffff':col;ctx.fillRect(Math.round(cx-wd*P/2),Math.round(y-P),wd*P,P)}
+  }
+  ctx.globalAlpha=1;
 }
 function pick(id){
   if(!B)return;
@@ -1287,10 +1344,11 @@ function bossAttacks(f,dt){
   }
 }
 function deathBeam(f,bm){
-  const r=f.beamR;quake(.35,7);B.tint=1.2;playSfx('bossBeam');
+  const r=f.beamR;quake(.35,7);B.tint=1.2;B.tintC=null;playSfx('bossBeam');
   fx({type:'dbeam',r,u:f.u,t:.35,max:.35});
   for(const h of B.heroes)if(h.r===r&&!h.gone&&h.c+.5<f.u&&HEROES[h.id].attack!=='oneshot'){
     h.hp-=bm.dmg;fx({type:'txt',x:tileCenterX(h.r,h.c),y:RG[h.r].top-10,s:'-'+bm.dmg,col:'#ff8ad8'});
+    const hx=tileCenterX(h.r,h.c);fx({type:'pop',x:hx,y:FOOT(h.r,hx)-CHEST*unitScale(h.r),col:'#ff8ad8',R:26,t:.25,max:.25});
   }
   f.open=2.5;fx({type:'txt',x:ux(f.r,f.u),y:RG[f.r].top-90,s:'OPENING!',col:'#ffe066'});
 }
@@ -1299,7 +1357,7 @@ function bossDown(f){
   const x=ux(f.r,f.u);B.queue.length=0;playSfx('bossDown');
   for(const o of B.foes)if(o!==f&&o.hp>0){o.hp=0;fx({type:'boom',x:ux(o.r,o.u),y:RG[o.r].yc,t:.5,max:.5,small:1})}
   banner(FOES[f.id].n.toUpperCase()+' DEFEATED!','The planet is saved!',2.6,'#ffc93c');
-  B.tint=2;quake(1,12);B.victory={x,y:FOOT(f.r,x)-60,t:2.2,k:0};
+  B.tint=2;B.tintC=null;quake(1,12);B.victory={x,y:FOOT(f.r,x)-60,t:2.2,k:0};
 }
 // A wide villain (Frieza's hover pod) counts as being in every lane, so every hero can hit it.
 const laneOf=(f,r)=>f.wide?r:f.r,onLane=(f,r)=>laneOf(f,r)===r;
@@ -1316,7 +1374,7 @@ function phaseCheck(f){
   f.trans=1.6;f.stun=0;f.slow=0;f.atk=1;f.charge=0;f.open=0;
   const x=ux(f.r,f.u);
   banner(nx.n.split('·').pop().trim().toUpperCase(),nx.say||'He transforms!',2.2,'#b36bff');
-  B.tint=1.5;quake(.6,9);playSfx('bossForm');
+  B.tint=1.5;B.tintC=null;quake(.6,9);playSfx('bossForm');
   fx({type:'flash',x,y:FOOT(f.r,x)-CHEST*unitScale(f.r,f.size),t:.5,max:.5,big:true});
   fx({type:'ring',x,y:RG[f.r].yc,col:'#d9a6ff',t:.6,max:.6});
 }
@@ -1328,7 +1386,7 @@ function spawnFoe(q){
   if(d.smash)f.atk=d.smash.wind;
   if(d.phases)setPhase(f,0);
   B.foes.push(f);
-  if(f.boss){playSfx('bossArrive');banner(d.n.toUpperCase()+' DESCENDS','Defeat the boss to win',2.8,'#e8453c');B.tint=1.2;quake(.6,8)}
+  if(f.boss){playSfx('bossArrive');banner(d.n.toUpperCase()+' DESCENDS','Defeat the boss to win',2.8,'#e8453c');B.tint=1.2;B.tintC=null;quake(.6,8)}
 }
 // el: the element of the hit (by default the element of src, the hero that hit); chained: a lightning jump
 // open: the hit goes round shields (special moves)
@@ -1361,6 +1419,7 @@ function hurtRaw(f,dmg,src,col,el,chained,open){
   if(f.ph!=null)phaseCheck(f);
   f.hit=.12;f.since=0;if(src)playSfx('hit');
   const x=ux(f.r,f.u),big=crit||weak||dmg>=200;
+  if(big)f.big=.1;   // a big hit turns the villain bright white for a moment
   fx({type:'dmg',x,y:RG[f.r].top-(f.boss?60:10),s:fmtNum(dmg)+(crit||weak?'!':''),col:crit?'#ffc93c':weak?ELEMENTS[el].col:col||'#fff',
       sz:big?34:col?20:26,t:.9,max:.9});
   if(big||dmg>=150)fx({type:'flash',x,y:FOOT(f.r,x)-CHEST*unitScale(f.r,1),t:.18,max:.18,big:dmg>=400});
@@ -1629,7 +1688,7 @@ function update(dt) {
   for(const h of B.heroes) {
     const d=HEROES[h.id],hu=h.c+.5;
     if(h.frz>0){h.frz-=dt;continue}   // held by the boss's telekinesis: can't act
-    h.cd-=dt;h.kick=Math.max(0,(h.kick||0)-dt);h.lunge=Math.max(0,(h.lunge||0)-dt);h.drop=Math.max(0,(h.drop||0)-dt);
+    h.cd-=dt;h.kick=Math.max(0,(h.kick||0)-dt);h.lunge=Math.max(0,(h.lunge||0)-dt);h.drop=Math.max(0,(h.drop||0)-dt);h.aura=Math.max(0,(h.aura||0)-dt);
 
     const ahead=B.foes
       .filter(f=>onLane(f,h.r)&&!f.dig&&f.u>hu-.2&&ux(f.r,f.u)<CW-6)
@@ -1651,26 +1710,32 @@ function update(dt) {
       B.shots.push({
         r:h.r,u:hu+.3,dmg:h.dmg,
         p:h.pierce,
-        col:d.pc,src:h,hit:new Set()
+        col:d.pc,R:8*(d.ps||1),src:h,hit:new Set()
       });
+      const mx=ux(h.r,hu+.3),my=FOOT(h.r,mx)-CHEST*unitScale(h.r);
+      fx({type:d.muz==='tri'?'tri':'muz',x:mx,y:my,col:d.pc,t:d.muz==='tri'?.22:.12,max:d.muz==='tri'?.22:.12});   // flash at the hands
     }
 
     if(d.attack==='beam') {
+      h.aim=ahead.length>0;   // the beam charges at the hands just before it fires (drawn only)
       if(ahead.length&&h.cd<=0) {
         h.cd=h.rate;h.kick=.18;
-        ahead.forEach(f=>hurt(f,h.dmg,h));playSfx('beam');
-        fx({type:'beam',r:h.r,u:hu+.2,t:.25,max:.25});
+        ahead.forEach(f=>{hurt(f,h.dmg,h);const fx_=ux(f.r,f.u);fx({type:'pop',x:fx_,y:FOOT(f.r,fx_)-CHEST*unitScale(f.r,f.size),col:heroKi(d),R:22,t:.2,max:.2})});playSfx('beam');
+        fx({type:'beam',r:h.r,u:hu+.2,col:heroKi(d),t:.25,max:.25});
       }
 
       h.ult-=dt;
 
       if(h.ult<=0&&B.foes.length) {
         h.ult=d.ult;
-        B.tint=1.6;
+        B.tint=1.6;B.tintC=d.fxc?'30,90,200':null;   // a blue hush for the Spirit Bomb; other specials keep the red one
         moveBanner(h);
         shout(h,(d.move||'Special').toUpperCase()+'!',MOVE_COL[d.element||'none']);
-        quake(.25,4);
-        B.foes.forEach(f=>hurt(f,h.dmg*(d.ultX||3),h,null,null,false,true));   // goes round shields; ultX = the special's damage multiple (default 3)
+        quake(.25,4);h.aura=1.1;
+        const hx=tileCenterX(h.r,h.c);
+        fx({type:'sbomb',x:hx,y:unitTop(SPR[h.id],h.r,hx)-46,col:heroKi(d),t:1.1,max:1.1});
+        B.foes.forEach(f=>{hurt(f,h.dmg*(d.ultX||3),h,null,null,false,true);   // goes round shields; ultX = the special's damage multiple (default 3)
+          const fx_=ux(f.r,f.u);fx({type:'pop',x:fx_,y:FOOT(f.r,fx_)-CHEST*unitScale(f.r,f.size),col:heroKi(d),R:34,t:.45,max:.45,delay:.25})});
       }
     }
 
@@ -1686,6 +1751,7 @@ function update(dt) {
           x:ux(f.r,f.u),y:RG[f.r].yc,
           col:'#2fd0b0',t:.25,max:.25
         });
+        const px_=ux(f.r,f.u-.15);fx({type:'pop',x:px_,y:FOOT(f.r,px_)-CHEST*unitScale(f.r,f.size),col:'#ffe066',R:18,t:.16,max:.16,delay:.1});   // impact star as the fist lands
       }
     }
 
@@ -1694,7 +1760,7 @@ function update(dt) {
       h.cd=h.rate;h.kick=.18;playSfx('lob');
       B.shots.push({
         lob:1,r:h.r,su:hu,tu:ground[0].u,
-        k:0,dmg:h.dmg,src:h
+        k:0,dmg:h.dmg,src:h,col:d.fxc   // fxc: a ki blast (Piccolo's Hellzone Grenade); none: a shell
       });
     }
 
@@ -1710,7 +1776,8 @@ function update(dt) {
         s.dead=1;
         fx({
           type:'boom',x:ux(s.r,s.tu),y:RG[s.r].yc,
-          t:.4,max:.4,small:1
+          t:.4,max:.4,small:1,
+          ...(s.col?{c2:s.col,c3:dk(s.col,.6)}:{})   // a ki blast bursts in its own colour
         });
 
         B.foes.forEach(f=>{
@@ -1730,6 +1797,7 @@ function update(dt) {
 
     if(f) {
       hurt(f,s.dmg,s.src);   // ice shots slow through the hero's element
+      const hx=ux(s.r,s.u);fx({type:'pop',x:hx,y:FOOT(s.r,hx)-CHEST*unitScale(s.r),col:s.col||'#ffe066',R:(s.R||8)*2.2,t:.16,max:.16});
       s.hit.add(f);
       if(!(s.p-->0))s.dead=1;
     }
@@ -1739,7 +1807,7 @@ function update(dt) {
 
   for(const f of B.foes) {
     f.slow-=dt;
-    f.hit-=dt;
+    f.hit-=dt;f.big=(f.big||0)-dt;f.mv=0;
     f.frz-=dt;f.frzCd-=dt;f.stun-=dt;f.curse-=dt;
     if(f.burn>0){   // burning: a small fire tick every half second
       f.burn-=dt;f.btick-=dt;
@@ -1797,7 +1865,7 @@ function update(dt) {
           knockBack(f);   // a wind wall shoves its biter back
       }
     } else {
-      f.wind=0;   // walking: no wind-up
+      f.wind=0;f.mv=1;   // walking: no wind-up
       f.u+=f.dir*f.spd*(f.slow>0?ELEMENTS.ice.slowBy:1)*(f.rage>0?1.35:1)*dt;
       if(f.dir>0&&f.u>=COLS-.5)f.dir=-1;   // a digger that reaches the far end turns back
     }
@@ -2083,7 +2151,10 @@ function drawScene() {
       shadow(x,h.r);
 
       if(h.frz>0){ctx.fillStyle='rgba(179,107,255,.35)';fillPoly(tilePoly(h.r,h.c))}   // held by telekinesis: purple tile
+      const hd=HEROES[h.id],chg=hd.attack==='beam'&&h.aim&&h.cd<.45&&!(h.frz>0)?1-Math.max(0,h.cd)/.45:0;   // Kamehameha charging
+      if(fxLevel()>=2&&(h.aura>0||chg>0))aura(SPR[h.id],h.r,x,false,heroKi(hd),Math.max(Math.min(1,chg*1.8),Math.min(1,h.aura/.3)));   // power-up aura, behind the hero
       drawUnit(SPR[h.id],h.r,x,0,false,h.frz>0?null:heroMotion(h));
+      if(chg>0&&fxLevel()>=1){const bx=ux(h.r,h.c+.72);kiBall(bx,FOOT(h.r,bx)-CHEST*unitScale(h.r),3+11*chg+Math.sin(B.t*40),heroKi(hd))}   // the ki ball growing at the hands
       if(h.frz>0){   // held: the sprite glows
         ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.4;
         drawUnit(SPR[h.id],h.r,x,0,false,null);
@@ -2126,6 +2197,12 @@ function drawScene() {
       if(f.wind>0||f.slam>0){   // heavy: lean back while winding up, then slam forward
         jig=jig||{};jig.rot=(jig.rot||0)+.14*f.wind-.2*(f.slam/.25);jig.dx=(jig.dx||0)+6*f.wind-10*(f.slam/.25);
       }
+      const fast=f.mv&&fxLevel()>=2&&(FOES[f.id].spd>=40||f.enrage);
+      if(fast){   // speed afterimages: two faded copies of the same picture trail behind a fast villain
+        const gap=RG[f.r].w*.16;
+        for(let i=2;i>=1;i--){ctx.globalAlpha=.17*(3-i);drawUnit(spr,f.r,x-f.dir*gap*i,bob,f.size,jig)}
+        ctx.globalAlpha=1;
+      }
       drawUnit(spr,f.r,x,bob,f.size,jig);
 
       const s=unitScale(f.r,f.size),hh=spr.height/SK(spr)*s;
@@ -2135,8 +2212,19 @@ function drawScene() {
         ctx.globalCompositeOperation='lighter';
         ctx.globalAlpha=.5;
         drawUnit(spr,f.r,x,bob,f.size,jig);
+        if(f.big>0&&fxLevel()>=2){ctx.globalAlpha=1;drawUnit(spr,f.r,x,bob,f.size,jig);drawUnit(spr,f.r,x,bob,f.size,jig)}   // big hit: near-white flash
         ctx.globalAlpha=1;
         ctx.globalCompositeOperation='source-over';
+      }
+      if(f.slam>0&&fxLevel()>=2){   // a heavy's smash: speed lines streak out behind it
+        const q=f.slam/.25,P=Math.max(3,Math.round(2*s)),feet=FOOT(f.r,x)+bob;ctx.fillStyle='#ffffff';ctx.globalAlpha=.8*q;
+        for(let i=0;i<4;i++){const ly=yTop+(feet-yTop)*(.2+i*.2),lx=x+(18+i*7)*s+(1-q)*30*s;ctx.fillRect(Math.round(lx),Math.round(ly),Math.round((34-i*6)*s),P)}
+        ctx.globalAlpha=1;
+      }
+      if(f.charge>0&&fxLevel()>=1){   // Frieza's Death Beam: a pink ball grows at his fingertip before it fires
+        const q=1-f.charge/1.2,bx=x-14*s,by=FOOT(f.r,x)-CHEST*unitScale(f.r);   // at the height the beam fires from
+        kiBall(bx,by,4+12*q+Math.sin(B.t*45),"#ff8ad8");
+        if(Math.floor(B.t*10)%2)burst(bx,by,10+16*q,'#d9a6ff',.6);
       }
 
       drawStatus(f,x,spr,bob);
@@ -2155,7 +2243,11 @@ function drawScene() {
     const x=ux(s.r,s.u),sc=RG[s.r].s;
     let y=FOOT(s.r,x)-CHEST*unitScale(s.r);
 
-    if(s.lob) {
+    if(s.lob&&s.col) {   // a ki blast arcing over (Piccolo's Hellzone Grenade): glow and ki ball
+      y-=Math.sin(Math.min(1,s.k)*Math.PI)*130;
+      if(fxLevel()>=2){ctx.globalAlpha=.3;ctx.fillStyle=s.col;blob(x,y,14+Math.sin(B.t*30)*2,14);ctx.globalAlpha=1}
+      kiBall(x,y,9,s.col);
+    } else if(s.lob) {
       y-=Math.sin(Math.min(1,s.k)*Math.PI)*130;
       ctx.fillStyle='#120e1a';
       ctx.fillRect(x-10,y-10,20,20);
@@ -2163,13 +2255,20 @@ function drawScene() {
       ctx.fillRect(x-7,y-7,14,14);
       ctx.fillStyle='#8a8094';
       ctx.fillRect(x-5,y-5,4,4);
-    } else {
-      ctx.fillStyle='#120e1a';
-      ctx.fillRect(x-10*sc,y-8*sc,20*sc,16*sc);
-      ctx.fillStyle=s.col;
-      ctx.fillRect(x-7*sc,y-5*sc,14*sc,10*sc);
-      ctx.fillStyle='#fff';
-      ctx.fillRect(x-5*sc,y-3*sc,4*sc,3*sc);
+    } else {   // a ki shot: fading tail, soft pulsing glow, then the ball with its white core
+      const R=(s.R||8)*sc,col=s.col||'#ffe066',lvl=fxLevel();
+      if(lvl>=2){
+        ctx.fillStyle=col;
+        for(let i=3;i>=1;i--){const z=Math.round(R*1.2*(1-i*.22));ctx.globalAlpha=.58-i*.14;ctx.fillRect(Math.round(x-i*R*.95-z/2),Math.round(y-z/2),z,z)}
+        ctx.globalAlpha=.28;blob(x,y,R*1.55+Math.sin(B.t*30)*R*.15,R*1.4);ctx.globalAlpha=1;
+      }
+      kiBall(x,y,R,col);
+      const sd=s.src&&HEROES[s.src.id];
+      if(lvl>=2&&sd&&sd.element==='lightning'){   // lightning ki crackles: two tiny jagged sparks
+        const P=Math.max(2,Math.round(R/4));
+        for(let k=0;k<2;k++){const an=Math.random()*Math.PI*2;let px=x+Math.cos(an)*R*1.1,py=y+Math.sin(an)*R*1.1;
+          for(let j=0;j<3;j++){ctx.fillStyle=j?'#ffe066':'#ffffff';ctx.fillRect(Math.round(px),Math.round(py),P,P);px+=Math.cos(an)*P*1.6+(j%2?P:-P);py+=Math.sin(an)*P*1.6}}
+      }
     }
   }
 
@@ -2208,33 +2307,44 @@ function drawScene() {
       ctx.globalAlpha=1;
     }
 
-    if(e.type==='beam') {
+    if(e.type==='beam') {   // Kamehameha (or another lane beam): ki ball at the hands, white core, ragged glowing edge
       const x=ux(e.r,e.u),y=FOOT(e.r,x)-CHEST*unitScale(e.r);
-      ctx.globalAlpha=a;
-      ctx.fillStyle='#e8453c';
-      ctx.fillRect(x,y-11,CW-x,22);
-      ctx.fillStyle='#ffd1d1';
-      ctx.fillRect(x,y-4,CW-x,8);
-      ctx.globalAlpha=1;
+      kiBeam(x,CW,y,13*Math.min(1,a/.5),e.col||'#7cc8ff',e.col||'#7cc8ff',a,1);
     }
 
-    if(e.type==='dbeam') {   // the boss's Death Beam: from the boss to the left edge of its lane
+    if(e.type==='dbeam') {   // the boss's Death Beam: from the boss to the left edge of its lane, thin, pink on purple
       const x1=ux(e.r,e.u),y=FOOT(e.r,x1)-CHEST*unitScale(e.r);
-      ctx.globalAlpha=a;
-      ctx.fillStyle='#b36bff';ctx.fillRect(0,y-13,x1,26);
-      ctx.fillStyle='#ffe0ff';ctx.fillRect(0,y-5,x1,10);
+      kiBeam(0,x1,y,10*Math.min(1,a/.5),'#ff8ad8','#b36bff',a,-1);
+    }
+
+    if(e.type==='boom') {   // explosion: a white pop, then a fireball with spikes, then smoke drifting up
+      const q=1-a,R=(e.small?60:130)*(.5+.5*Math.min(1,q/.35)),c2=e.c2||'#ffd54a',c3=e.c3||'#ff5a2a',P=e.small?5:8;
+      if(q<.12){ctx.fillStyle="#ffffff";blob(e.x,e.y,R*.5,R*.35)}
+      else{
+        ctx.globalAlpha=Math.min(1,a*1.6);
+        if(q>.45){ctx.fillStyle='#4a4352';
+          for(let i=0;i<5;i++){const an=i*1.26+.3,d=R*(.5+q*.5),z=Math.round(R*.3*(1.25-q));ctx.fillRect(Math.round(e.x+Math.cos(an)*d-z/2),Math.round(e.y+Math.sin(an)*d*.55-z/2-q*24),z,z)}}
+        ctx.fillStyle=c3;blob(e.x,e.y,R,R*.6);
+        for(let i=0;i<8;i++){const an=i*Math.PI/4+.2;for(let k=1;k<1.36;k+=.12)ctx.fillRect(Math.round(e.x+Math.cos(an)*R*k-P/2),Math.round(e.y+Math.sin(an)*R*.6*k-P/2),P,P)}
+        ctx.fillStyle=c2;blob(e.x,e.y,R*.68*(1-q*.4),R*.42*(1-q*.4));
+        ctx.fillStyle='#ffffff';blob(e.x,e.y,R*.32*(1-q),R*.2*(1-q));
+      }
       ctx.globalAlpha=1;
     }
 
-    if(e.type==='boom') {
-      const R=(e.small?60:130)*(1-a*.6);
-      ctx.globalAlpha=a;
-      ctx.fillStyle='#ff5a2a';
-      ctx.fillRect(e.x-R,e.y-R*.55,R*2,R*1.1);
-      ctx.fillStyle='#ffd54a';
-      ctx.fillRect(e.x-R*.6,e.y-R*.3,R*1.2,R*.6);
+    if(e.type==='pop'||e.type==='muz') {   // impact star (or a muzzle flash) in the attack's colour
+      const age=e.max-e.t,dl=e.delay||0;
+      if(age>=dl){const q=(age-dl)/(e.max-dl);burst(e.x,e.y,(e.R||20)*(.55+.45*q),e.col||'#ffe066',Math.max(0,1-q))}
+    }
+
+    if(e.type==='tri') {   // Tien's Tri-Beam: a triangle of light flashes at his hands
+      const q=1-a,R=8+20*q;ctx.globalAlpha=a;
+      const pts=[[e.x,e.y-R],[e.x-R*.87,e.y+R*.5],[e.x+R*.87,e.y+R*.5]];
+      for(const [lw,c] of [[7,e.col||'#ffe9a8'],[3,'#ffffff']]){ctx.lineWidth=lw;ctx.strokeStyle=c;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.stroke()}
+      ctx.fillStyle='#ffffff';ctx.fillRect(Math.round(e.x-4),Math.round(e.y-4),8,8);
       ctx.globalAlpha=1;
     }
+
 
     if(e.type==='dmg') {   // damage number: pops in big, settles, floats up, fades
       const age=e.max-e.t,pop=age<.12?1.5-age/.12*.5:1;
@@ -2283,7 +2393,7 @@ function drawScene() {
   }
 
   if(B.tint>0) {
-    ctx.fillStyle=`rgba(200,20,40,${Math.min(.35,B.tint*.25)})`;
+    ctx.fillStyle=`rgba(${B.tintC||"200,20,40"},${Math.min(.35,B.tint*.25)})`;
     ctx.fillRect(0,0,CW,CH);
   }
 
@@ -2306,6 +2416,13 @@ function drawScene() {
   }
 
   if(B.move)drawMove(B.move);
+  for(const e of B.fx)if(e.type==='sbomb'){   // Spirit Bomb: a big ki ball swells over the hero (in front of the move banner), sparkles circling it, then fades
+    const a=e.t/e.max,q=1-a,R=Math.round(34*Math.min(1,q/.35)/2)*2,o=a<.3?a/.3:1;
+    ctx.globalAlpha=o*.35;ctx.fillStyle=e.col;blob(e.x,e.y,R*1.4,R*1.4);ctx.globalAlpha=o;
+    kiBall(e.x,e.y,R,e.col);
+    for(let i=0;i<6;i++){const an=B.t*3+i*1.05,d=R+8;ctx.fillStyle=i%2?'#ffffff':e.col;ctx.fillRect(Math.round(e.x+Math.cos(an)*d-2),Math.round(e.y+Math.sin(an)*d-2),4,4)}
+    ctx.globalAlpha=1;
+  }
   if(B.reward)drawReward(B.reward);   // level prize card, above banners
 
   if(B.paused) {
