@@ -5,6 +5,8 @@ sprite size for its size class (SIZES below: M = 100 px, like the old 96 x 110 h
 embedded as base64 so the game can read their pixels even when index.html is opened straight from disk.
 
 Rehauled sprites (drawn over a blank template) are listed in REHAUL and scaled by their template instead.
+A newer picture for a sprite that is not a rehaul is listed in REPLACE: the sprite keeps its name and is
+built from the newer file. Old files stay in assets/, so going back is a one-line change.
 
 Run it again whenever a sprite PNG is added or replaced:
     python tools/build_sprites.py
@@ -37,18 +39,25 @@ CLASS = {
 # the value is the owner's file it is built from. These get the TEMPLATE scale: the template's body is the
 # class height, so every rehauled body of a class comes out the same size and hair, horns or hats add height
 # on top instead of shrinking the body (owner's rule, 2026-12-16).
+# 2026-12-18: the owner's chunky pixel versions (8 px art pixels, same canvas and scale as the rehauls) replace
+# the rehauls. To go back to a rehaul, put its old file name back here: goku-rehual, vegeta-overhaul-2,
+# krillin-overhaul-2, bulma-rehual-2, tien-rehual, piccolo-rehaul-2, gohan-ss2-overhaul, chiaotzu-rehaul.
 REHAUL = {
-    'heroes/goku': 'heroes/goku-rehual',
-    'heroes/vegeta': 'heroes/vegeta-overhaul-2',
-    'heroes/krillin': 'heroes/krillin-overhaul-2',
-    'heroes/Chibi Bulma Ready for Battle': 'heroes/bulma-rehual-2',
-    'heroes/tien': 'heroes/tien-rehual',
-    'heroes/piccolo': 'heroes/piccolo-rehaul-2',
-    'heroes/gohan-ss2': 'heroes/gohan-ss2-overhaul',
-    'heroes/chiaotzu': 'heroes/chiaotzu-rehaul',
+    'heroes/goku': 'heroes/goku-pixel',
+    'heroes/vegeta': 'heroes/vegeta-pixel',
+    'heroes/krillin': 'heroes/krillin-pixel',
+    'heroes/Chibi Bulma Ready for Battle': 'heroes/bulma-pixel',
+    'heroes/tien': 'heroes/tien-pixel',
+    'heroes/piccolo': 'heroes/piccolo-pixel',
+    'heroes/gohan-ss2': 'heroes/gohan-ss2-pixel',
+    'heroes/chiaotzu': 'heroes/chiaotzu-pixel',
 }
-# Drafts the owner keeps next to the sprites; never built on their own.
-DRAFT_MARKS = ('-rehaul', '-rehual', '-overhaul')
+# Newer pictures for sprites that are not rehauls (built like any other sprite, from the newer file).
+REPLACE = {
+    'heroes/android-16': 'heroes/android-16-pixel',   # 2026-12-18 pixel version; was android-16
+}
+# Drafts and newer versions the owner keeps next to the sprites; never built on their own.
+DRAFT_MARKS = ('-rehaul', '-rehual', '-overhaul', '-pixel')
 # The template each size was drawn on, first one found wins. claude-made/ holds Claude's resized copies of the
 # owner's L and XL templates (feet on M's line, room above the head); Piccolo was drawn on that L copy.
 TEMPLATE_FILES = {
@@ -110,7 +119,9 @@ def main():
                 if not name.lower().endswith('.png'): continue
                 key = name[:-4]
                 if any(m in key for m in DRAFT_MARKS) or f'{kind}/{key}' in REHAUL: continue
-                add(f'{kind}/{key}', *build(os.path.join(folder, name), SIZES[CLASS.get(key, 'M')] * hd))
+                src = REPLACE.get(f'{kind}/{key}')
+                path = os.path.join(ROOT, 'assets', src + '.png') if src else os.path.join(folder, name)
+                add(f'{kind}/{key}', *build(path, SIZES[CLASS.get(key, 'M')] * hd))
         # rehauls: built from their own file even when the old one has been deleted
         for key, src in REHAUL.items():
             add(key, *build_rehaul(os.path.join(ROOT, 'assets', src + '.png'), CLASS.get(key.split('/')[1], 'M'), hd))
