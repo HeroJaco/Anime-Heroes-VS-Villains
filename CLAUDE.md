@@ -23,6 +23,13 @@ A Plants vs. Zombies-style lane-defense game with pixel-art anime heroes (the "p
   lightning, impact stars, explosions, wind and dust are drawn in code, and
   Claude may tune them or add new ones that fit a character. Characters, their
   poses and animation frames are still the owner's art.
+- Villain walks are recycled (owner's OK, 2026-12-18): the owner draws one walk
+  (4 frames) for each body template (XS, M, L), split into 5 layers (head and
+  body, front arm, back arm, front leg, back leg), and saves each villain in the
+  same 5 layers on the same canvas. Claude may write code that moves a villain's
+  own layers the way the template's layers move in the owner's walk. Layers only
+  shift in whole art pixels (8 px steps); they are never rotated, scaled,
+  recoloured or redrawn. Copyright-free twins use the same walk.
 - Before finishing any task, confirm: "No artwork was changed."
 
 ## Files
