@@ -12,27 +12,32 @@ A copyright-free model is a fallback in case the anime characters ever can't be 
 ## Rules for a copyright-free model
 
 - **Same slot:** same size class (and blank template), same role, same element, a similar ready pose, so the game plays the same.
-- **Truly original:** its own face, hair, outfit, colours and name. Not a recolor or a renamed copy of the anime character, and no logos or symbols from the show (no Capsule Corp, Red Ribbon, Turtle School kanji, scouters, Saiyan armor).
+- **A recognisable nod, not a copy (owner's rule, 2026-12-17):** a fan should be able to tell who it's based on "if they think about it", but it is not that character. Like the Tailed Brute (Raditz-inspired) and Bubble Glutton (Buu-inspired) villains.
+  - **Keep (updated 2026-12-17, after Tenzo):** role, personality and expression, body type and size, pose, and the original's **colour palette** (a slight hair-colour change is fine). For Goku: a cheerful martial artist in orange and blue with wild dark spiky hair.
+  - **Redesign:** the costume (a new garment, not the same one recoloured), the silhouette (hair *shape*, headwear, cape/coat, armour shapes), face details (eyes, marks, scars, bandages), and the name. Remove all symbols and logos (no Capsule Corp, Red Ribbon, Turtle School or Crane kanji, scouters, Saiyan armor).
+  - Keeping the palette sits closer to the original than changing it, so the redesign has to be big: every twin should still look like a new outfit and shape at a glance.
+  - **Never:** the same design with only the colours swapped; a recolor alone is still the same character.
+  - Not legal advice: have the set checked before a real release.
 - **Same file name** as the base model, so the game can swap folders later (for example `assets-free/heroes/goku-rehual.png`).
 - Same canvas, template and width rule as the base model (see ART-SPECS.md).
 
 ## Checklist
 
-Tick a row when the copyright-free file exists.
+Tick a row when the copyright-free file exists. All 9 hero twins were made through the ChatGPT art relay, checked by Claude and approved by the owner on 2026-12-17; earlier tries stay in `art-inbox/assets-free/` (not used).
 
 ### Heroes
 
 | Slot (base model) | Size | Base file | Free version |
 |---|---|---|---|
-| Goku | M | heroes/goku-rehual.png | [ ] |
-| Vegeta | M | heroes/vegeta-overhaul-2.png | [ ] |
-| Krillin | M | heroes/krillin-overhaul-2.png | [ ] |
-| Bulma | M | heroes/bulma-rehual-2.png | [ ] |
-| Tien | M | heroes/tien-rehual.png | [ ] |
-| Piccolo | L | heroes/piccolo-rehaul-2.png | [ ] |
-| Gohan | S | heroes/gohan-ss2-overhaul.png | [ ] |
-| Chiaotzu | S | heroes/chiaotzu-rehaul.png | [ ] |
-| Android 16 | L | heroes/android-16.png (not rehauled yet) | [ ] |
+| Goku | M | heroes/goku-rehual.png | [x] Kairo (placeholder name) |
+| Vegeta | M | heroes/vegeta-overhaul-2.png | [x] Vexen (placeholder name) |
+| Krillin | M | heroes/krillin-overhaul-2.png | [x] Tenzo (placeholder name) |
+| Bulma | M | heroes/bulma-rehual-2.png | [x] Nova (placeholder name) |
+| Tien | M | heroes/tien-rehual.png | [x] Kyren (placeholder name) |
+| Piccolo | L | heroes/piccolo-rehaul-2.png | [x] Varok (placeholder name) |
+| Gohan | S | heroes/gohan-ss2-overhaul.png | [x] Raiden (placeholder name) |
+| Chiaotzu | S | heroes/chiaotzu-rehaul.png | [x] Mochi (placeholder name) |
+| Android 16 | L | heroes/android-16.png | [x] Bastion (placeholder name) |
 
 ### Villains
 
