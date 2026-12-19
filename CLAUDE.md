@@ -28,6 +28,11 @@ A Plants vs. Zombies-style lane-defense game with pixel-art anime heroes (the "p
   Claude may make TEST pictures with the PixelLab tools (MCP), such as walk
   frames. Save them only in `art-inbox/pixellab/`. Same terms: trials for the
   owner to judge; nothing goes into the game without the owner's OK.
+- Pupils exception (owner's OK, 2026-12-19, "yeah"): models must stay faithful to the owner's
+  original pictures. On COPIES of an original, sized onto its template, Claude may replace each thin
+  pupil with one solid pupil big enough to see from afar (at least 2 x 3 art blocks, in the
+  character's researched eye colour) before pixelizing to 8 px blocks. Nothing else in the picture
+  changes. Work files go only in `art-inbox/pupils/`; nothing goes into the game without the owner's OK.
 - Attack effects stay code-made (owner's choice, 2026-12-18): ki shots, beams,
   lightning, impact stars, explosions, wind and dust are drawn in code, and
   Claude may tune them or add new ones that fit a character. Characters, their
@@ -57,7 +62,7 @@ A Plants vs. Zombies-style lane-defense game with pixel-art anime heroes (the "p
 - `js/hero-art.js`: custom hero portraits as base64 PNG. Keep them embedded: `game.js` reads their pixels to centre sprites, which browsers block for image files opened from disk.
 - `js/walk-rigs.js`: where each walking villain's legs split off its picture, built by `tools/build_walk_rigs.py` (rerun it after `tools/build_sprites.py` whenever a villain picture changes, and check its preview sheet). Never edit by hand.
 - `assets/villains/walk/<name>/` (and `walk/` next to any other picture, e.g. `assets/villains/templated/walk/<name>/`): frame-by-frame walks for the picture they sit next to (`<name>-walk-0.png` is the standing picture the frames were made from, used only for size and position; `-walk-1` onward play in order). `tools/build_sprites.py` embeds the walk of the picture the game uses; a villain with frames walks with them instead of its stand-in walk. Frieza Soldier's are PixelLab tests the owner OK'd for the game (2026-12-18).
-- `assets/villains/templated/`: every villain remade on its size template, a PixelLab test the owner OK'd to look at in the game (2026-12-18), listed in `REHAUL` in `tools/build_sprites.py`. Deleting those lines (and the two Frieza lines in `CLASS`) brings the old pictures back.
+- `assets/villains/templated/`: every villain remade on its size template by PixelLab (2026-12-18 test). Out of the game since 2026-12-19: the owner found them unfaithful, so the game uses the owner's own villain pictures again while faithful versions are made from those (see the pupils exception above).
 - `js/game.js`: all game logic, inside one `{ }` block
 - `assets/`: large images (loading screen, world boards)
 

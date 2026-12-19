@@ -33,11 +33,6 @@ CLASS = {
     'piccolo': 'L',        # 226 cm
     'fat-buu': 'L',        # ~200-213 cm, and wide
     'burter': 'L',         # the tallest of the Ginyu Force (sources say 224-282 cm)
-    # 2026-12-18, with the templated villain test: Frieza's forms get the size of the form itself (the game's boss
-    # boost on each phase was lowered to match, so he looks about as big as before). Going back to the old
-    # pictures? Remove these two lines too, or the old M-drawn pictures come out too big.
-    'frieza-3': 'L',       # tall, hunched, with the long skull
-    'frieza-2': 'XL',      # his tallest form
 }
 
 # Rehauled sprites, drawn over a blank body template (assets/templates). The key is the name the game uses,
@@ -56,12 +51,8 @@ REHAUL = {
     'heroes/piccolo': 'heroes/piccolo-pixel',
     'heroes/gohan-ss2': 'heroes/gohan-ss2-pixel',
     'heroes/chiaotzu': 'heroes/chiaotzu-pixel',
-    # 2026-12-18: every villain remade on its size template, a PixelLab TEST the owner OK'd for a look in the game
-    # (assets/villains/templated/, from art-inbox/pixellab/templated/). To go back, delete these lines.
-    **{f'villains/{n}': f'villains/templated/{n}' for n in (
-        'frieza-soldier', 'appule', 'cui', 'raditz', 'ginyu', 'zarbon', 'zarbon-bare', 'android-19',
-        'android-19-bare', 'frieza-4-chill', 'frieza-4-distraught', 'nappa', 'burter', 'fat-buu', 'frieza-3',
-        'frieza-2', 'saibaman', 'cell-jr', 'babidi')},
+    # 2026-12-19: the templated PixelLab villains (assets/villains/templated/) came out of the game at the owner's
+    # word; the owner's own villain pictures are used again while faithful versions are made from them.
 }
 # Newer pictures for sprites that are not rehauls (built like any other sprite, from the newer file).
 REPLACE = {
