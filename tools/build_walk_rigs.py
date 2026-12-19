@@ -31,8 +31,11 @@ STEP = 4           # rows are written every STEP picture pixels
 # the flyer and the hover pod (cell-jr, frieza-pod), the digger (saibaman), and pictures the split can't cut
 # cleanly: raditz (hair tips hang beside his back boot), frieza-4-distraught (the tail touches both feet),
 # ginyu (no separate feet), babidi (robe). Check the preview again whenever a villain's picture changes.
+# 2026-12-18: the templated test pictures (build_sprites.py REHAUL) of raditz, ginyu and frieza-4-distraught split
+# cleanly, so they walk too. Going back to the old pictures? Take those three out of the list again.
 WALK = ['android-19', 'android-19-bare', 'appule', 'burter', 'cui', 'fat-buu', 'frieza-2', 'frieza-3',
-        'frieza-4-chill', 'frieza-soldier', 'nappa', 'zarbon', 'zarbon-bare']
+        'frieza-4-chill', 'frieza-soldier', 'nappa', 'zarbon', 'zarbon-bare',
+        'raditz', 'ginyu', 'frieza-4-distraught']
 
 def runs_of(row):
     d = np.diff(np.concatenate([[0], row.astype(np.int8), [0]]))

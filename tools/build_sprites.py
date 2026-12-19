@@ -33,6 +33,11 @@ CLASS = {
     'piccolo': 'L',        # 226 cm
     'fat-buu': 'L',        # ~200-213 cm, and wide
     'burter': 'L',         # the tallest of the Ginyu Force (sources say 224-282 cm)
+    # 2026-12-18, with the templated villain test: Frieza's forms get the size of the form itself (the game's boss
+    # boost on each phase was lowered to match, so he looks about as big as before). Going back to the old
+    # pictures? Remove these two lines too, or the old M-drawn pictures come out too big.
+    'frieza-3': 'L',       # tall, hunched, with the long skull
+    'frieza-2': 'XL',      # his tallest form
 }
 
 # Rehauled sprites, drawn over a blank body template (assets/templates). The key is the name the game uses,
@@ -51,6 +56,12 @@ REHAUL = {
     'heroes/piccolo': 'heroes/piccolo-pixel',
     'heroes/gohan-ss2': 'heroes/gohan-ss2-pixel',
     'heroes/chiaotzu': 'heroes/chiaotzu-pixel',
+    # 2026-12-18: every villain remade on its size template, a PixelLab TEST the owner OK'd for a look in the game
+    # (assets/villains/templated/, from art-inbox/pixellab/templated/). To go back, delete these lines.
+    **{f'villains/{n}': f'villains/templated/{n}' for n in (
+        'frieza-soldier', 'appule', 'cui', 'raditz', 'ginyu', 'zarbon', 'zarbon-bare', 'android-19',
+        'android-19-bare', 'frieza-4-chill', 'frieza-4-distraught', 'nappa', 'burter', 'fat-buu', 'frieza-3',
+        'frieza-2', 'saibaman', 'cell-jr', 'babidi')},
 }
 # Newer pictures for sprites that are not rehauls (built like any other sprite, from the newer file).
 REPLACE = {
@@ -100,17 +111,21 @@ def build(path, h):
     out = io.BytesIO(); im.save(out, 'PNG', optimize=True)
     return base64.b64encode(out.getvalue()).decode('ascii'), im.size
 
-# Frame-by-frame walks (2026-12-18, owner's OK for the PixelLab test): assets/villains/walk/<name>/ holds
-# <name>-walk-0.png (the standing picture PixelLab started from, used only to size and place the others, never
-# played) and <name>-walk-1.png ... <name>-walk-N.png, the walk cycle in order. All frames share one canvas with
-# the feet on the same line. They are cut with one box (every frame's visible part, kept centred on frame 0)
-# and shrunk with one factor, so frame 0 comes out the size of the standing sprite and the walk never jumps.
-WALK_DIR = os.path.join(ROOT, 'assets', 'villains', 'walk')
+# Frame-by-frame walks (2026-12-18, owner's OK for the PixelLab test): a walk belongs to the picture it was made
+# from, in a walk/ folder next to it: assets/villains/walk/<name>/ for assets/villains/<name>.png, and
+# assets/villains/templated/walk/<name>/ for the templated picture. It holds <name>-walk-0.png (the standing
+# picture PixelLab started from, used only to size and place the others, never played) and <name>-walk-1.png ...
+# <name>-walk-N.png, the walk cycle in order. All frames share one canvas with the feet on the same line. They are
+# cut with one box (every frame's visible part, kept centred on frame 0) and shrunk with one factor, so frame 0
+# comes out the height of the sprite the game uses (h) and the walk never jumps.
+def walk_folder(src):
+    d, n = os.path.split(src)
+    return os.path.join(ROOT, 'assets', d, 'walk', n), n
 
-def build_walk(name, h):
-    folder = os.path.join(WALK_DIR, name)
+def build_walk(src, h):
+    folder, name = walk_folder(src)
     frames, i = [], 1
-    while os.path.exists(os.path.join(folder, f'{name}-walk-{i}.png')):
+    while os.path.isdir(folder) and os.path.exists(os.path.join(folder, f'{name}-walk-{i}.png')):
         frames.append(Image.open(os.path.join(folder, f'{name}-walk-{i}.png')).convert('RGBA')); i += 1
     if not frames: return None
     ref = Image.open(os.path.join(folder, f'{name}-walk-0.png')).convert('RGBA')
@@ -134,9 +149,9 @@ HD = 3
 
 def main():
     for hd, file, var in ((1, 'sprites-w1.js', 'SPRITE_PNG'), (HD, 'sprites-w1-hd.js', 'SPRITE_PNG_HD')):
-        lines = []
-        def add(key, b64, size):
-            lines.append(f'  "{key}":"{b64}",')
+        lines, built = [], {}   # built: key -> (picture it came from, sprite height)
+        def add(key, b64, size, src):
+            lines.append(f'  "{key}":"{b64}",'); built[key] = (src, size[1])
             print(f'{file} {key}: {size[0]} x {size[1]}', file=sys.stderr)
         # the owner's finished sprites, except drafts and any that a rehaul replaces
         for kind in ('heroes', 'villains'):
@@ -148,18 +163,18 @@ def main():
                 if any(m in key for m in DRAFT_MARKS) or f'{kind}/{key}' in REHAUL: continue
                 src = REPLACE.get(f'{kind}/{key}')
                 path = os.path.join(ROOT, 'assets', src + '.png') if src else os.path.join(folder, name)
-                add(f'{kind}/{key}', *build(path, SIZES[CLASS.get(key, 'M')] * hd))
+                add(f'{kind}/{key}', *build(path, SIZES[CLASS.get(key, 'M')] * hd), src or f'{kind}/{key}')
         # rehauls: built from their own file even when the old one has been deleted
         for key, src in REHAUL.items():
-            add(key, *build_rehaul(os.path.join(ROOT, 'assets', src + '.png'), CLASS.get(key.split('/')[1], 'M'), hd))
-        # frame-by-frame walks, by the picture's name
+            add(key, *build_rehaul(os.path.join(ROOT, 'assets', src + '.png'), CLASS.get(key.split('/')[1], 'M'), hd), src)
+        # frame-by-frame walks of the villain pictures the game uses
         walks = []
-        if os.path.isdir(WALK_DIR):
-            for name in sorted(os.listdir(WALK_DIR)):
-                got = build_walk(name, SIZES[CLASS.get(name, 'M')] * hd)
-                if not got: continue
-                walks.append(f'  "villains/{name}":[' + ','.join(f'"{b}"' for b in got[0]) + '],')
-                print(f'{file} walk villains/{name}: {len(got[0])} frames, {got[1][0]} x {got[1][1]}', file=sys.stderr)
+        for key, (src, h) in sorted(built.items()):
+            if not key.startswith('villains/'): continue
+            got = build_walk(src, h)
+            if not got: continue
+            walks.append(f'  "{key}":[' + ','.join(f'"{b}"' for b in got[0]) + '],')
+            print(f'{file} walk {key} (from {src}): {len(got[0])} frames, {got[1][0]} x {got[1][1]}', file=sys.stderr)
         note = '' if hd == 1 else f' {hd}x size, for the Sharp look.'
         js = (f'/* World sprites built from assets/heroes and assets/villains by tools/build_sprites.py.{note} Do not edit by hand. */\n'
               f'const {var}={{\n' + '\n'.join(lines) + '\n};\n'
