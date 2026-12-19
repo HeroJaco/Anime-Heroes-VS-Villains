@@ -19,6 +19,11 @@ A Plants vs. Zombies-style lane-defense game with pixel-art anime heroes (the "p
   TEST pictures with the Retro Diffusion tools. Save them only in
   `art-inbox/retrodiffusion/`, never in assets/, assets-free/ or js/. They are
   trials for the owner to judge; nothing goes into the game without the owner's OK.
+- Same exception for Codex (owner's OK, 2026-12-18): when the owner asks, Claude
+  may have Codex (`codex exec`) generate TEST pictures, such as walk frames. Save
+  them only in `art-inbox/codex/`, never in assets/, assets-free/ or js/. Same
+  terms: trials for the owner to judge; nothing goes into the game without the
+  owner's OK.
 - Attack effects stay code-made (owner's choice, 2026-12-18): ki shots, beams,
   lightning, impact stars, explosions, wind and dust are drawn in code, and
   Claude may tune them or add new ones that fit a character. Characters, their
