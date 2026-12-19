@@ -66,6 +66,10 @@ REHAUL = {
         'frieza-soldier', 'appule', 'cui', 'raditz', 'ginyu', 'zarbon', 'zarbon-bare', 'android-19',
         'android-19-bare', 'frieza-4-chill', 'frieza-4-distraught', 'nappa', 'burter', 'fat-buu', 'frieza-3',
         'frieza-2', 'saibaman', 'cell-jr', 'babidi')},
+    # 2026-12-19, owner's OK for a look ("sure let me see it first"): Nappa's new model test A, the owner's own upper
+    # body pixel for pixel on upright, shoulder-width PixelLab legs, with its own walk (art-inbox/pixellab/nappa-model/,
+    # art-inbox/pixellab/nappa-walk-v3/). To go back to his pupil picture and v2 walk, delete this line.
+    'villains/nappa': 'villains/remodel/nappa',
 }
 # A picture that walks with the frames of the picture it was copied from (its own walk/ folder has none).
 # (Frieza Soldier used his original picture's walk here until 2026-12-19; his pupil picture now has its own walk.)
