@@ -129,15 +129,18 @@ const FOES={
   // has a line at each one. Crossing a line: he stops, can't be hurt for a moment, and turns into the next form.
   // Big hits can't skip a form. wide = every lane's heroes can hit him; hover = floats; hold = stays in the
   // last column instead of walking; rage = moves faster.
+  // size = the boss boost on top of the form's own size class (2026-12-19, with the villain pupil pictures: second
+  // form XL, third L, final M, so one shared 1.4 keeps the third and final forms about as tall as before and makes
+  // the second the tallest).
   // Step 2.15 attacks, per form: beam = every `every` s a lane flashes red for 1.2 s (he stands still), then a
   // Death Beam hits every hero in that lane in front of him for `dmg`; afterwards he is open for 2.5 s and takes
   // double damage. freeze = every `every` s his telekinesis holds one hero for `t` s; it can't act.
   frieza:{n:'Frieza',img:'villains/frieza-pod',hp:12000,spd:5,dmg:300,tier:'boss',phases:[
     {at:1,img:'villains/frieza-pod',n:'Frieza · Hover Pod',size:1.5,wide:1,hover:1,hold:1,beam:{every:9,dmg:150}},
-    {at:.8,img:'villains/frieza-2',n:'Frieza · Second Form',size:1.7,say:'THIS ISN\'T EVEN MY FINAL FORM!',beam:{every:8,dmg:200}},
-    {at:.6,img:'villains/frieza-3',n:'Frieza · Third Form',size:1.7,say:'BEHOLD MY THIRD FORM!',beam:{every:8,dmg:200},freeze:{every:12,t:4}},
-    {at:.4,img:'villains/frieza-4-chill',n:'Frieza · Final Form',size:1.45,say:'MY FINAL FORM!',beam:{every:7,dmg:250},freeze:{every:10,t:4}},
-    {at:.15,img:'villains/frieza-4-distraught',n:'Frieza · Last Stand',size:1.45,rage:1,say:'I\'LL DESTROY YOU ALL!',beam:{every:5,dmg:300},freeze:{every:8,t:5}}]},
+    {at:.8,img:'villains/frieza-2',n:'Frieza · Second Form',size:1.4,say:'THIS ISN\'T EVEN MY FINAL FORM!',beam:{every:8,dmg:200}},
+    {at:.6,img:'villains/frieza-3',n:'Frieza · Third Form',size:1.4,say:'BEHOLD MY THIRD FORM!',beam:{every:8,dmg:200},freeze:{every:12,t:4}},
+    {at:.4,img:'villains/frieza-4-chill',n:'Frieza · Final Form',size:1.4,say:'MY FINAL FORM!',beam:{every:7,dmg:250},freeze:{every:10,t:4}},
+    {at:.15,img:'villains/frieza-4-distraught',n:'Frieza · Last Stand',size:1.4,rage:1,say:'I\'LL DESTROY YOU ALL!',beam:{every:5,dmg:300},freeze:{every:8,t:5}}]},
   zorvax:{n:'Overmind Zorvax',hp:9000,spd:5,dmg:300,tier:'boss',weak:'fire',look:{skin:'#7a5cff',hair:'#2a1f4a',style:'long',face:'four',eye:'#ffd54a',horns:1,hornC:'#e7d6ff',outfit:'#2a1f4a',accent:'#7dff9a',pants:'#1a1330',item:'staff'}},
 };
 /* Worlds and their levels, as data (step 2.4).

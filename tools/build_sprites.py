@@ -33,6 +33,11 @@ CLASS = {
     'piccolo': 'L',        # 226 cm
     'fat-buu': 'L',        # ~200-213 cm, and wide
     'burter': 'L',         # the tallest of the Ginyu Force (sources say 224-282 cm)
+    # 2026-12-19, with the villain pupil pictures (sized like the templated test): Frieza's forms get the size of
+    # the form itself (the game's boss boost on each phase was lowered to 1.4 to match). Going back to the owner's
+    # old pictures? Remove these two lines too, or the old M-drawn pictures come out too big.
+    'frieza-3': 'L',       # tall, hunched, with the long skull
+    'frieza-2': 'XL',      # his tallest form
 }
 
 # Rehauled sprites, drawn over a blank body template (assets/templates). The key is the name the game uses,
@@ -53,6 +58,19 @@ REHAUL = {
     'heroes/chiaotzu': 'heroes/chiaotzu-pixel',
     # 2026-12-19: the templated PixelLab villains (assets/villains/templated/) came out of the game at the owner's
     # word; the owner's own villain pictures are used again while faithful versions are made from them.
+    # 2026-12-19, owner's OK ("sure") for a look in the game: the owner's own villain pictures, only scaled onto
+    # their size template, with bigger solid pupils (CLAUDE.md pupils exception), pixelized to 8 px blocks
+    # (assets/villains/pupils/, from art-inbox/pupils/final/). To go back, delete these lines and the two Frieza
+    # lines in CLASS.
+    **{f'villains/{n}': f'villains/pupils/{n}' for n in (
+        'frieza-soldier', 'appule', 'cui', 'raditz', 'ginyu', 'zarbon', 'zarbon-bare', 'android-19',
+        'android-19-bare', 'frieza-4-chill', 'frieza-4-distraught', 'nappa', 'burter', 'fat-buu', 'frieza-3',
+        'frieza-2', 'saibaman', 'cell-jr', 'babidi')},
+}
+# A picture that walks with the frames of the picture it was copied from (its own walk/ folder has none).
+# Frieza Soldier's PixelLab walk was made from his original picture, so his pupil shows only when he stands.
+WALK_FROM = {
+    'villains/pupils/frieza-soldier': 'villains/frieza-soldier',
 }
 # Newer pictures for sprites that are not rehauls (built like any other sprite, from the newer file).
 REPLACE = {
@@ -162,7 +180,7 @@ def main():
         walks = []
         for key, (src, h) in sorted(built.items()):
             if not key.startswith('villains/'): continue
-            got = build_walk(src, h)
+            got = build_walk(WALK_FROM.get(src, src), h)
             if not got: continue
             walks.append(f'  "{key}":[' + ','.join(f'"{b}"' for b in got[0]) + '],')
             print(f'{file} walk {key} (from {src}): {len(got[0])} frames, {got[1][0]} x {got[1][1]}', file=sys.stderr)
