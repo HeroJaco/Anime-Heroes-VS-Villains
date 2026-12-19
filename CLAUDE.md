@@ -33,6 +33,15 @@ A Plants vs. Zombies-style lane-defense game with pixel-art anime heroes (the "p
   pupil with one solid pupil big enough to see from afar (at least 2 x 3 art blocks, in the
   character's researched eye colour) before pixelizing to 8 px blocks. Nothing else in the picture
   changes. Work files go only in `art-inbox/pupils/`; nothing goes into the game without the owner's OK.
+- Villain remakes on villain templates (owner's OK, 2026-12-19: "for now screw the change pupils rule ...
+  i need stuff remade most likely in full. so you're respoinsible for making the changes faithful to teh
+  character design from all of your research and faithful to the new model templates you will make"):
+  the pupils-only limit above is lifted for villains. Claude may make villain-only body templates (grey
+  mannequins: whole body turned 3/4 toward the heroes, toes facing them, same scale and feet line as the
+  class's current template; Appule and Frieza Soldier are the M stars) and remake villain models on them
+  in full with PixelLab, faithful to the researched character design and to the template. Hero templates
+  and hero art stay as they are. Still TEST pictures: saved only in `art-inbox/pixellab/`, one at a time,
+  each shown to the owner; nothing goes into the game without the owner's OK.
 - Attack effects stay code-made (owner's choice, 2026-12-18): ki shots, beams,
   lightning, impact stars, explosions, wind and dust are drawn in code, and
   Claude may tune them or add new ones that fit a character. Characters, their
