@@ -24,6 +24,10 @@ A Plants vs. Zombies-style lane-defense game with pixel-art anime heroes (the "p
   them only in `art-inbox/codex/`, never in assets/, assets-free/ or js/. Same
   terms: trials for the owner to judge; nothing goes into the game without the
   owner's OK.
+- Same exception for PixelLab (owner's OK, 2026-12-18, "2"): when the owner asks,
+  Claude may make TEST pictures with the PixelLab tools (MCP), such as walk
+  frames. Save them only in `art-inbox/pixellab/`. Same terms: trials for the
+  owner to judge; nothing goes into the game without the owner's OK.
 - Attack effects stay code-made (owner's choice, 2026-12-18): ki shots, beams,
   lightning, impact stars, explosions, wind and dust are drawn in code, and
   Claude may tune them or add new ones that fit a character. Characters, their
