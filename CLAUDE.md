@@ -56,6 +56,7 @@ A Plants vs. Zombies-style lane-defense game with pixel-art anime heroes (the "p
 - `js/sprites-w1.js` and `js/sprites-w1-hd.js`: the owner's World 1 sprites built by `tools/build_sprites.py` (1x for the Classic look, 3x for the Sharp look). Never edit by hand.
 - `js/hero-art.js`: custom hero portraits as base64 PNG. Keep them embedded: `game.js` reads their pixels to centre sprites, which browsers block for image files opened from disk.
 - `js/walk-rigs.js`: where each walking villain's legs split off its picture, built by `tools/build_walk_rigs.py` (rerun it after `tools/build_sprites.py` whenever a villain picture changes, and check its preview sheet). Never edit by hand.
+- `assets/villains/walk/<name>/`: frame-by-frame walks (`<name>-walk-0.png` is the standing picture the frames were made from, used only for size and position; `-walk-1` onward play in order). `tools/build_sprites.py` embeds them into the sprite files; a villain with frames walks with them instead of its stand-in walk. Frieza Soldier's are a PixelLab test the owner OK'd for the game (2026-12-18).
 - `js/game.js`: all game logic, inside one `{ }` block
 - `assets/`: large images (loading screen, world boards)
 

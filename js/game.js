@@ -206,14 +206,20 @@ for(const id in HEROES)if(HEROES[id].art){SPR[id]=SPR[HEROES[id].art];IMG[id]=IM
 // Stand-ins above keep the art they borrowed (Jin keeps the old Ren sprite).
 // a villain picture's leg split for the walk (js/walk-rigs.js), or null when it doesn't walk
 const walkRig=key=>typeof WALK_RIG!=='undefined'&&key&&WALK_RIG[key]||null;
-function pngSprite(b64,k=1,key){
+function pngSprite(b64,k=1,key,walk){
   // an XL character (128 px) gets a taller box; everyone else keeps 120 x 112. The PNG's height is read from its header.
   // k = how many real pixels per game pixel (3 for the Sharp look's sprites): the box grows k times, c.k remembers it.
   // key = the picture's name, for villains: c.wr is its leg split when it walks. A walking villain's box is 8 game pixels
   // wider on each side (empty), so a foot at full stride never runs off its edge; drawUnit places it by the picture, not the box.
+  // walk = its frame-by-frame walk (SPRITE_WALK), if it has one: c.wf holds the frames and the cut-up walk is not used.
   const head=atob(b64.slice(0,32)),ph=(head.charCodeAt(20)<<24|head.charCodeAt(21)<<16|head.charCodeAt(22)<<8|head.charCodeAt(23))>>>0;
-  const c=document.createElement('canvas');c.k=k;c.wr=walkRig(key);c.width=(120+(c.wr?16:0))*k;c.height=Math.max(112*k,ph||0);
+  const c=document.createElement('canvas');c.k=k;c.wr=walk?null:walkRig(key);c.width=(120+(c.wr?16:0))*k;c.height=Math.max(112*k,ph||0);
   const img=new Image();img.onload=()=>{const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(img,Math.round((c.width-img.width)/2),c.height-img.height)};img.src='data:image/png;base64,'+b64;
+  if(walk)c.wf=walk.map(b=>{   // each frame: same box as the standing picture, feet on its bottom edge, placed by it (.base)
+    const w=document.createElement('canvas');w.k=k;w.base=c;w.width=c.width;w.height=c.height;
+    const im=new Image();im.onload=()=>{const g=w.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,Math.round((w.width-im.width)/2),w.height-im.height)};im.src='data:image/png;base64,'+b;
+    return w;
+  });
   return c;
 }
 /* LOOK (2026-12-16): 'sharp' draws the battle at the screen's real pixel size from 3x sprites (js/sprites-w1-hd.js);
@@ -233,12 +239,13 @@ const HIRES=()=>SHARP&&!SET.lowDetail;   // Low detail mode draws the way the Cl
 const STANDIN=[];
 function loadSprites(){
   const P=HIRES()?SPRITE_PNG_HD:SPRITE_PNG,k=HIRES()?3:1;
+  const WK=(HIRES()?typeof SPRITE_WALK_HD!=='undefined'&&SPRITE_WALK_HD:typeof SPRITE_WALK!=='undefined'&&SPRITE_WALK)||{};   // frame-by-frame walks
   for(const id in HEROES){const p=HEROES[id].img&&P[HEROES[id].img];if(p){SPR[id]=pngSprite(p,k);IMG[id]='data:image/png;base64,'+SPRITE_PNG[HEROES[id].img]}}
-  for(const id in FOES){const p=FOES[id].img&&P[FOES[id].img];if(p)FSPR[id]=pngSprite(p,k,FOES[id].img)}
+  for(const id in FOES){const p=FOES[id].img&&P[FOES[id].img];if(p)FSPR[id]=pngSprite(p,k,FOES[id].img,WK[FOES[id].img])}
   // bare = the owner's picture once the armor or shield has broken (Zarbon's monster form, Android 19's broken palms)
-  for(const id in FOES){const p=FOES[id].bare&&P[FOES[id].bare];if(p)FSPR[id+':bare']=pngSprite(p,k,FOES[id].bare)}
+  for(const id in FOES){const p=FOES[id].bare&&P[FOES[id].bare];if(p)FSPR[id+':bare']=pngSprite(p,k,FOES[id].bare,WK[FOES[id].bare])}
   // a boss's forms (phases): FSPR['frieza#2'] = the third form
-  for(const id in FOES)(FOES[id].phases||[]).forEach((P2,i)=>{const p=P[P2.img];FSPR[id+'#'+i]=p?pngSprite(p,k,P2.img):FSPR[id]});
+  for(const id in FOES)(FOES[id].phases||[]).forEach((P2,i)=>{const p=P[P2.img];FSPR[id+'#'+i]=p?pngSprite(p,k,P2.img,WK[P2.img]):FSPR[id]});
   STANDIN.forEach(id=>FSPR[id]=FSPR[FOES[id].art]);
 }
 loadSprites();
@@ -2200,7 +2207,7 @@ function drawScene() {
       if(f.dig)continue;   // underground: only its dust trail shows
       // a walking villain is drawn in its walk pose (the same picture, its pieces shifted); hit flashes,
       // afterimages and the fall when it is defeated all use that pose
-      const spr=f.pic=walkFrame(f,pic),still=pic&&pic.wr?1-(f.wb||0):1;
+      const spr=f.pic=walkFrame(f,pic),still=pic&&(pic.wr||pic.wf)?1-(f.wb||0):1;
       // frozen villains stand still; flyers hover about half a tile up, their shadow stays on the ground.
       // The old gentle bob fades out as the walk's own body bob takes over.
       const bob=(f.frz>0?0:Math.round(Math.sin(B.t*6+f.u*3)*2*still))-(f.fly||f.hover?Math.round((RG[f.r].bot-RG[f.r].top)*.55):0);
@@ -2624,14 +2631,20 @@ function walkStride(f,spr,R){
   const v=f.spd*RG[f.r].w,planted=4*M.A*art;   // normal speed and the planted stride, game pixels
   return v/Math.max(WALK_CAD[0],Math.min(WALK_CAD[1],v/planted));
 }
+/* Frame-by-frame walk (2026-12-18, PixelLab test for Frieza Soldier): a villain with frames (spr.wf) plays them in
+   order while it walks, one cycle per FRAME_CAD of a second at its normal speed; the frame follows the distance it
+   really walks, so ice slows the walk, rage speeds it up and it holds its frame when it stops or freezes. When it
+   stops to attack it goes back to its standing picture. */
+const FRAME_CAD=1.1;   // walk cycles per second at the villain's normal speed
 function walkTick(f,walked,dt){
   const spr=foeSpr(f),R=spr&&spr.wr;
-  if(!R||f.frz>0)return;   // frozen: holds its pose
+  if(!(R||spr&&spr.wf)||f.frz>0)return;   // frozen: holds its pose
   f.wb=Math.max(0,Math.min(1,(f.wb||0)+(f.mv?dt:-dt)/WALK_EASE));
-  if(walked>0){const D=walkStride(f,spr,R);if(D>0)f.wp=((f.wp||0)+walked*RG[f.r].w/D)%1}
+  if(walked>0){const D=spr.wf?f.spd*RG[f.r].w/FRAME_CAD:walkStride(f,spr,R);if(D>0)f.wp=((f.wp||0)+walked*RG[f.r].w/D)%1}
 }
 const WO=[0,0,0,0,0];   // scratch pose: front x, y, back x, y, body dip
 function walkFrame(f,spr){
+  if(spr&&spr.wf){const n=spr.wf.length;return f.wb>.5?spr.wf[Math.floor((f.wp||0)*n)%n]:spr}   // frame-by-frame walk
   // lo: the pose drawn last frame, in steps; it carries over when the picture changes (armor off, next form, Look switch)
   let lo=f.wo;const R=spr&&spr.wr;
   const P=R&&(f.wb>0||lo&&(lo[0]|lo[1]|lo[2]|lo[3]|lo[4]))?walkPieces(spr):null;

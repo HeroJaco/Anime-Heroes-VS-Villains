@@ -100,6 +100,33 @@ def build(path, h):
     out = io.BytesIO(); im.save(out, 'PNG', optimize=True)
     return base64.b64encode(out.getvalue()).decode('ascii'), im.size
 
+# Frame-by-frame walks (2026-12-18, owner's OK for the PixelLab test): assets/villains/walk/<name>/ holds
+# <name>-walk-0.png (the standing picture PixelLab started from, used only to size and place the others, never
+# played) and <name>-walk-1.png ... <name>-walk-N.png, the walk cycle in order. All frames share one canvas with
+# the feet on the same line. They are cut with one box (every frame's visible part, kept centred on frame 0)
+# and shrunk with one factor, so frame 0 comes out the size of the standing sprite and the walk never jumps.
+WALK_DIR = os.path.join(ROOT, 'assets', 'villains', 'walk')
+
+def build_walk(name, h):
+    folder = os.path.join(WALK_DIR, name)
+    frames, i = [], 1
+    while os.path.exists(os.path.join(folder, f'{name}-walk-{i}.png')):
+        frames.append(Image.open(os.path.join(folder, f'{name}-walk-{i}.png')).convert('RGBA')); i += 1
+    if not frames: return None
+    ref = Image.open(os.path.join(folder, f'{name}-walk-0.png')).convert('RGBA')
+    r = visible_box(ref); boxes = [visible_box(f) for f in frames]
+    cx = (r[0] + r[2]) / 2                                  # frame 0's middle stays in the middle
+    half = max(max(cx - b[0] for b in boxes), max(b[2] - cx for b in boxes))
+    x0, x1 = int(cx - half), int(round(cx + half))
+    y0, y1 = min([r[1]] + [b[1] for b in boxes]), max([r[3]] + [b[3] for b in boxes])
+    k = h / (r[3] - r[1])                                   # frame 0 = the standing sprite's height
+    w, hh = max(1, round((x1 - x0) * k)), max(1, round((y1 - y0) * k))
+    out = []
+    for f in frames:
+        im = f.crop((x0, y0, x1, y1)).resize((w, hh), Image.BOX)
+        b = io.BytesIO(); im.save(b, 'PNG', optimize=True); out.append(base64.b64encode(b.getvalue()).decode('ascii'))
+    return out, (w, hh)
+
 # Sharp look (2026-12-16): a second copy at 3x the size, so full screen draws from real detail instead of
 # stretching the small sprites. The game uses js/sprites-w1-hd.js for the Sharp look and js/sprites-w1.js
 # (unchanged) for the Classic look.
@@ -125,9 +152,19 @@ def main():
         # rehauls: built from their own file even when the old one has been deleted
         for key, src in REHAUL.items():
             add(key, *build_rehaul(os.path.join(ROOT, 'assets', src + '.png'), CLASS.get(key.split('/')[1], 'M'), hd))
+        # frame-by-frame walks, by the picture's name
+        walks = []
+        if os.path.isdir(WALK_DIR):
+            for name in sorted(os.listdir(WALK_DIR)):
+                got = build_walk(name, SIZES[CLASS.get(name, 'M')] * hd)
+                if not got: continue
+                walks.append(f'  "villains/{name}":[' + ','.join(f'"{b}"' for b in got[0]) + '],')
+                print(f'{file} walk villains/{name}: {len(got[0])} frames, {got[1][0]} x {got[1][1]}', file=sys.stderr)
         note = '' if hd == 1 else f' {hd}x size, for the Sharp look.'
         js = (f'/* World sprites built from assets/heroes and assets/villains by tools/build_sprites.py.{note} Do not edit by hand. */\n'
-              f'const {var}={{\n' + '\n'.join(lines) + '\n};\n')
+              f'const {var}={{\n' + '\n'.join(lines) + '\n};\n'
+              f'/* Frame-by-frame walks from assets/villains/walk, in playing order. */\n'
+              f'const {var.replace("PNG", "WALK")}={{\n' + '\n'.join(walks) + '\n};\n')
         with open(os.path.join(ROOT, 'js', file), 'w', encoding='utf-8', newline='\n') as f:
             f.write(js)
 
