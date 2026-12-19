@@ -11,7 +11,7 @@ built from the newer file. Old files stay in assets/, so going back is a one-lin
 Run it again whenever a sprite PNG is added or replaced:
     python tools/build_sprites.py
 """
-import base64, io, os, sys
+import base64, io, json, os, sys
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -68,9 +68,8 @@ REHAUL = {
         'frieza-2', 'saibaman', 'cell-jr', 'babidi')},
 }
 # A picture that walks with the frames of the picture it was copied from (its own walk/ folder has none).
-# Frieza Soldier's PixelLab walk was made from his original picture, so his pupil shows only when he stands.
+# (Frieza Soldier used his original picture's walk here until 2026-12-19; his pupil picture now has its own walk.)
 WALK_FROM = {
-    'villains/pupils/frieza-soldier': 'villains/frieza-soldier',
 }
 # Newer pictures for sprites that are not rehauls (built like any other sprite, from the newer file).
 REPLACE = {
@@ -145,11 +144,15 @@ def build_walk(src, h):
     y0, y1 = min([r[1]] + [b[1] for b in boxes]), max([r[3]] + [b[3] for b in boxes])
     k = h / (r[3] - r[1])                                   # frame 0 = the standing sprite's height
     w, hh = max(1, round((x1 - x0) * k)), max(1, round((y1 - y0) * k))
+    # <name>-walk.json (optional): {"stride": s} = how far one cycle of the frames carries the villain, as a share of
+    # its standing height (the planted foot's travel, measured on the frames), so the game can step without sliding
+    meta = os.path.join(folder, f'{name}-walk.json')
+    stride = json.load(open(meta)).get('stride') if os.path.exists(meta) else None
     out = []
     for f in frames:
         im = f.crop((x0, y0, x1, y1)).resize((w, hh), Image.BOX)
         b = io.BytesIO(); im.save(b, 'PNG', optimize=True); out.append(base64.b64encode(b.getvalue()).decode('ascii'))
-    return out, (w, hh)
+    return out, (w, hh), stride
 
 # Sharp look (2026-12-16): a second copy at 3x the size, so full screen draws from real detail instead of
 # stretching the small sprites. The game uses js/sprites-w1-hd.js for the Sharp look and js/sprites-w1.js
@@ -177,18 +180,21 @@ def main():
         for key, src in REHAUL.items():
             add(key, *build_rehaul(os.path.join(ROOT, 'assets', src + '.png'), CLASS.get(key.split('/')[1], 'M'), hd), src)
         # frame-by-frame walks of the villain pictures the game uses
-        walks = []
+        walks, strides = [], []
         for key, (src, h) in sorted(built.items()):
             if not key.startswith('villains/'): continue
             got = build_walk(WALK_FROM.get(src, src), h)
             if not got: continue
             walks.append(f'  "{key}":[' + ','.join(f'"{b}"' for b in got[0]) + '],')
+            if got[2]: strides.append(f'  "{key}":{got[2]},')
             print(f'{file} walk {key} (from {src}): {len(got[0])} frames, {got[1][0]} x {got[1][1]}', file=sys.stderr)
         note = '' if hd == 1 else f' {hd}x size, for the Sharp look.'
         js = (f'/* World sprites built from assets/heroes and assets/villains by tools/build_sprites.py.{note} Do not edit by hand. */\n'
               f'const {var}={{\n' + '\n'.join(lines) + '\n};\n'
               f'/* Frame-by-frame walks from assets/villains/walk, in playing order. */\n'
-              f'const {var.replace("PNG", "WALK")}={{\n' + '\n'.join(walks) + '\n};\n')
+              f'const {var.replace("PNG", "WALK")}={{\n' + '\n'.join(walks) + '\n};\n'
+              f'/* How far one cycle of a frame walk carries the villain, as a share of its standing height. */\n'
+              f'const {var.replace("PNG", "STRIDE")}={{\n' + '\n'.join(strides) + '\n};\n')
         with open(os.path.join(ROOT, 'js', file), 'w', encoding='utf-8', newline='\n') as f:
             f.write(js)
 
