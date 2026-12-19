@@ -30,6 +30,12 @@ A Plants vs. Zombies-style lane-defense game with pixel-art anime heroes (the "p
   own layers the way the template's layers move in the owner's walk. Layers only
   shift in whole art pixels (8 px steps); they are never rotated, scaled,
   recoloured or redrawn. Copyright-free twins use the same walk.
+- Stand-in walks (owner's OK, 2026-12-18, "A"): until a villain's own layers
+  exist, the game may cut the villain's existing picture into body (with arms),
+  front leg and back leg along the split in `js/walk-rigs.js`, and move those
+  pieces the same way. Nothing is drawn, so the cut edge at the hips shows a
+  small gap with no outline; the owner accepted that. Villains whose split is
+  not clean stay still. The owner's layers replace the stand-ins as they arrive.
 - Before finishing any task, confirm: "No artwork was changed."
 
 ## Files
@@ -40,6 +46,7 @@ A Plants vs. Zombies-style lane-defense game with pixel-art anime heroes (the "p
 - `js/loader.js`: loading screen
 - `js/sprites-w1.js` and `js/sprites-w1-hd.js`: the owner's World 1 sprites built by `tools/build_sprites.py` (1x for the Classic look, 3x for the Sharp look). Never edit by hand.
 - `js/hero-art.js`: custom hero portraits as base64 PNG. Keep them embedded: `game.js` reads their pixels to centre sprites, which browsers block for image files opened from disk.
+- `js/walk-rigs.js`: where each walking villain's legs split off its picture, built by `tools/build_walk_rigs.py` (rerun it after `tools/build_sprites.py` whenever a villain picture changes, and check its preview sheet). Never edit by hand.
 - `js/game.js`: all game logic, inside one `{ }` block
 - `assets/`: large images (loading screen, world boards)
 

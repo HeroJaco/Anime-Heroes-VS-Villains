@@ -204,11 +204,15 @@ for(const id in CUSTOM_HERO_PNG){
 for(const id in HEROES)if(HEROES[id].art){SPR[id]=SPR[HEROES[id].art];IMG[id]=IMG[HEROES[id].art]}   // stand-ins share the art, untouched
 // The owner's sprites (js/sprites-w1.js): drawn unchanged, feet on the bottom edge of a 120 x 112 box.
 // Stand-ins above keep the art they borrowed (Jin keeps the old Ren sprite).
-function pngSprite(b64,k=1){
+// a villain picture's leg split for the walk (js/walk-rigs.js), or null when it doesn't walk
+const walkRig=key=>typeof WALK_RIG!=='undefined'&&key&&WALK_RIG[key]||null;
+function pngSprite(b64,k=1,key){
   // an XL character (128 px) gets a taller box; everyone else keeps 120 x 112. The PNG's height is read from its header.
   // k = how many real pixels per game pixel (3 for the Sharp look's sprites): the box grows k times, c.k remembers it.
+  // key = the picture's name, for villains: c.wr is its leg split when it walks. A walking villain's box is 8 game pixels
+  // wider on each side (empty), so a foot at full stride never runs off its edge; drawUnit places it by the picture, not the box.
   const head=atob(b64.slice(0,32)),ph=(head.charCodeAt(20)<<24|head.charCodeAt(21)<<16|head.charCodeAt(22)<<8|head.charCodeAt(23))>>>0;
-  const c=document.createElement('canvas');c.k=k;c.width=120*k;c.height=Math.max(112*k,ph||0);
+  const c=document.createElement('canvas');c.k=k;c.wr=walkRig(key);c.width=(120+(c.wr?16:0))*k;c.height=Math.max(112*k,ph||0);
   const img=new Image();img.onload=()=>{const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(img,Math.round((c.width-img.width)/2),c.height-img.height)};img.src='data:image/png;base64,'+b64;
   return c;
 }
@@ -230,11 +234,11 @@ const STANDIN=[];
 function loadSprites(){
   const P=HIRES()?SPRITE_PNG_HD:SPRITE_PNG,k=HIRES()?3:1;
   for(const id in HEROES){const p=HEROES[id].img&&P[HEROES[id].img];if(p){SPR[id]=pngSprite(p,k);IMG[id]='data:image/png;base64,'+SPRITE_PNG[HEROES[id].img]}}
-  for(const id in FOES){const p=FOES[id].img&&P[FOES[id].img];if(p)FSPR[id]=pngSprite(p,k)}
+  for(const id in FOES){const p=FOES[id].img&&P[FOES[id].img];if(p)FSPR[id]=pngSprite(p,k,FOES[id].img)}
   // bare = the owner's picture once the armor or shield has broken (Zarbon's monster form, Android 19's broken palms)
-  for(const id in FOES){const p=FOES[id].bare&&P[FOES[id].bare];if(p)FSPR[id+':bare']=pngSprite(p,k)}
+  for(const id in FOES){const p=FOES[id].bare&&P[FOES[id].bare];if(p)FSPR[id+':bare']=pngSprite(p,k,FOES[id].bare)}
   // a boss's forms (phases): FSPR['frieza#2'] = the third form
-  for(const id in FOES)(FOES[id].phases||[]).forEach((P2,i)=>{const p=P[P2.img];FSPR[id+'#'+i]=p?pngSprite(p,k):FSPR[id]});
+  for(const id in FOES)(FOES[id].phases||[]).forEach((P2,i)=>{const p=P[P2.img];FSPR[id+'#'+i]=p?pngSprite(p,k,P2.img):FSPR[id]});
   STANDIN.forEach(id=>FSPR[id]=FSPR[FOES[id].art]);
 }
 loadSprites();
@@ -1842,6 +1846,7 @@ function update(dt) {
       return f.dir>0?d>-.47&&d<.2:d<.47&&d>-.2;   // a popped-up digger bites from behind
     });
 
+    let walked=0;   // how far it walks this frame, in columns
     if(f.frz>0||f.stun>0||f.trans>0||f.charge>0) {
       // frozen, stunned or changing form: no moving, no biting
     } else if(f.hold) {   // hover pod: glides in fast, then hangs over the last column
@@ -1866,9 +1871,11 @@ function update(dt) {
       }
     } else {
       f.wind=0;f.mv=1;   // walking: no wind-up
-      f.u+=f.dir*f.spd*(f.slow>0?ELEMENTS.ice.slowBy:1)*(f.rage>0?1.35:1)*dt;
+      walked=f.spd*(f.slow>0?ELEMENTS.ice.slowBy:1)*(f.rage>0?1.35:1)*dt;
+      f.u+=f.dir*walked;
       if(f.dir>0&&f.u>=COLS-.5)f.dir=-1;   // a digger that reaches the far end turns back
     }
+    walkTick(f,walked,dt);   // the walk's step rhythm follows the distance walked (knockback doesn't count)
 
     if(f.boss) {
       bossAttacks(f,dt);
@@ -1937,7 +1944,7 @@ function update(dt) {
 
   const fallen=B.foes.find(f=>f.boss&&f.hp<=0);if(fallen&&!B.victory)bossDown(fallen);
   for(const f of B.foes)if(f.hp<=0){
-    playSfx('defeat');const x=ux(f.r,f.u);B.dying.push({id:f.id,bare:f.bare,ph:f.ph,size:f.size,r:f.r,x,t:.75,max:.75});B.lastKill={x,y:FOOT(f.r,x)-50};
+    playSfx('defeat');const x=ux(f.r,f.u);B.dying.push({id:f.id,bare:f.bare,ph:f.ph,size:f.size,r:f.r,x,pic:f.pic,t:.75,max:.75});B.lastKill={x,y:FOOT(f.r,x)-50};
   }
   B.foes=B.foes.filter(f=>f.hp>0);
   for(const k of B.dying)k.t-=dt;
@@ -2143,7 +2150,8 @@ function drawScene() {
     if(e.k){                                     // defeated villain tips over backwards, slides and fades
       const k=e.k,p=1-k.t/k.max,q=Math.min(1,p/.55),ease=1-(1-q)*(1-q);
       ctx.globalAlpha=p<.5?1:Math.max(0,1-(p-.5)/.5);
-      drawUnit(foeSpr(k),k.r,k.x,0,k.size||1,{rot:1.45*ease,dx:12*ease,dy:-2*Math.sin(q*Math.PI)});
+      const kp=foeSpr(k);   // falls in the pose it was in (its walk frame), unless the look changed since
+      drawUnit(k.pic&&(k.pic===kp||k.pic.base===kp)?k.pic:kp,k.r,k.x,0,k.size||1,{rot:1.45*ease,dx:12*ease,dy:-2*Math.sin(q*Math.PI)});
       ctx.globalAlpha=1;continue;
     }
     if(e.h) {
@@ -2188,10 +2196,14 @@ function drawScene() {
       }
 
     } else {
-      const f=e.f,x=ux(f.r,f.u),spr=foeSpr(f);
+      const f=e.f,x=ux(f.r,f.u),pic=foeSpr(f);
       if(f.dig)continue;   // underground: only its dust trail shows
-      // frozen villains stand still; flyers hover about half a tile up, their shadow stays on the ground
-      const bob=(f.frz>0?0:Math.round(Math.sin(B.t*6+f.u*3)*2))-(f.fly||f.hover?Math.round((RG[f.r].bot-RG[f.r].top)*.55):0);
+      // a walking villain is drawn in its walk pose (the same picture, its pieces shifted); hit flashes,
+      // afterimages and the fall when it is defeated all use that pose
+      const spr=f.pic=walkFrame(f,pic),still=pic&&pic.wr?1-(f.wb||0):1;
+      // frozen villains stand still; flyers hover about half a tile up, their shadow stays on the ground.
+      // The old gentle bob fades out as the walk's own body bob takes over.
+      const bob=(f.frz>0?0:Math.round(Math.sin(B.t*6+f.u*3)*2*still))-(f.fly||f.hover?Math.round((RG[f.r].bot-RG[f.r].top)*.55):0);
       shadow(x,f.r,1);
       let jig=f.hit>0?{dx:Math.round(3*f.hit/.12+Math.sin(f.hit*90)*2),rot:.04*f.hit/.12}:null;
       if(f.wind>0||f.slam>0){   // heavy: lean back while winding up, then slam forward
@@ -2514,20 +2526,22 @@ function shadow(x,r,foe){
   ctx.fillRect(x-22*s,FOOT(r,x)-4*s,44*s,7*s);
 }
 /* Finds the visible (non-transparent) part of a sprite so it can be centered on its tile */
-const BOX=new WeakMap();
+const BOX=new WeakMap(),PIX=new WeakMap();   // PIX: a walking villain's pixels, read once (see walkPieces)
 // the sprite's visible box in GAME pixels (a Sharp-look sprite has k real pixels per game pixel)
 const SK=spr=>spr.k||1;
 function bounds(spr){
+  if(spr.base)return bounds(spr.base);   // a walk frame is placed by its standing picture, so it never jitters
   const k=SK(spr),full={x0:0,y0:0,x1:spr.width/k-1,y1:spr.height/k-1};
   if(!spr.width||!spr.height)return full;
   if(BOX.has(spr))return BOX.get(spr);
-  let d;
-  try{d=spr.getContext('2d').getImageData(0,0,spr.width,spr.height).data}catch(e){return full}
+  let d,img;
+  try{img=spr.getContext('2d').getImageData(0,0,spr.width,spr.height);d=img.data}catch(e){return full}
   let x0=spr.width,y0=spr.height,x1=-1,y1=-1;
   for(let y=0;y<spr.height;y++)for(let x=0;x<spr.width;x++)if(d[(y*spr.width+x)*4+3]>20){
     if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
   }
   if(x1<0)return full;
+  if(spr.wr)PIX.set(spr,img);   // a walking villain's pixels, kept for cutting its pieces so they're read only once
   const b={x0:x0/k,y0:y0/k,x1:(x1+1)/k-1,y1:(y1+1)/k-1};BOX.set(spr,b);return b;
 }
 function unitTop(spr,r,x,foe){
@@ -2546,6 +2560,100 @@ function drawUnit(spr,r,x,bob,foe,m){
   ctx.scale(m.sx||1,m.sy||1);
   ctx.drawImage(spr,Math.round(-cx),Math.round(-foot),Math.round(w),Math.round(h));
   ctx.restore();
+}
+/* Villain walk (2026-12-18). The recycled walk (CLAUDE.md): the villain's own picture is cut into pieces and
+   the pieces shift in whole art pixels; nothing is redrawn, rotated, scaled or recoloured. Until the owner's
+   hand-cut 5-layer pieces exist, the pieces are stand-ins cut along the leg split in js/walk-rigs.js
+   (tools/build_walk_rigs.py): the body with its arms, the front leg and the back leg. A thin strip above each
+   leg is tucked behind the body, so a lifted or swung leg doesn't leave a hole under the hips.
+   One walk per size class (WALK_MOVES), shared by every villain of that size and by its copyright-free twin.
+   Smooth by design: a piece moves one art pixel at a time (one fixed whole number of sprite pixels per step,
+   so every step is the same size) and at most one step per drawn frame, so no step is ever skipped, at any
+   game speed or frame rate (if the game runs faster than that, the stride gets a little shorter); the step rhythm follows the
+   distance the villain really walks, so ice slows it, rage speeds it up and it stops when the villain stops;
+   a pose is put together only when a piece moves, into one canvas per villain, so drawing never waits. */
+// With WALK_CAD these need at most about one step per frame at 60 fps, even with rage, so the full stride shows.
+const WALK_MOVES={   // in art pixels: A = how far each foot swings forward and back, L = foot lift, B = body dip
+  XS:{A:3,L:2,B:1},S:{A:3,L:3,B:1},M:{A:4,L:3,B:1},L:{A:4,L:4,B:1},XL:{A:4,L:4,B:1}};
+const WALK_CAD=[.5,1.5];   // walk cycles (two steps each) per second, at the villain's normal speed
+const WALK_EASE=.2;        // seconds to fall into step, or to settle back into the standing pose
+const WALKP=new WeakMap(); // picture -> its pieces
+function walkPieces(spr){
+  if(WALKP.has(spr))return WALKP.get(spr);
+  const R=spr.wr;if(!R||!BOX.has(spr))return null;   // picture still loading: the normal drawing measures it first
+  const b=BOX.get(spr),k=SK(spr),W=spr.width,H=spr.height;
+  const X0=b.x0*k,Y0=b.y0*k,BW=(b.x1+1)*k-X0,BH=(b.y1+1)*k-Y0,m=k;   // m: one game pixel of slack round each leg
+  let src=PIX.get(spr);PIX.delete(spr);
+  if(!src)try{src=spr.getContext('2d').getImageData(0,0,W,H)}catch(e){return null}
+  const body=new ImageData(new Uint8ClampedArray(src.data),W,H),front=new ImageData(W,H),back=new ImageData(W,H);
+  const S=src.data,n=R.r.length,step=R.b/2;   // the split is written every 4 picture pixels = half an art pixel
+  const cy=Math.ceil(Y0+R.c*BH-.5),band=Math.max(1,Math.round(3*R.b*BH));   // cy: first row whose centre is below the crotch
+  const legs=(i0,i1)=>{   // the legs' columns over written rows i0..i1 (widest of them, so slanted edges aren't missed)
+    i0=Math.max(0,Math.min(n-1,i0));i1=Math.max(i0,Math.min(n-1,i1));
+    let f0=1,f1=0,b0=1,b1=0;
+    for(let i=i0;i<=i1;i++){const r=R.r[i];if(r[0]<f0)f0=r[0];if(r[1]>f1)f1=r[1];if(r[2]<b0)b0=r[2];if(r[3]>b1)b1=r[3]}
+    f0=X0+f0*BW;f1=X0+f1*BW;b0=X0+b0*BW;b1=X0+b1*BW;
+    const mid=(f1+b0)/2;return [f0-m,Math.min(f1+m,mid),Math.max(b0-m,mid),b1+m];   // only each leg's own columns
+  };
+  const put=(D,y,x0,x1,cut)=>{   // copy row y's pixels x0..x1 into a leg; cut = take them out of the body
+    x0=Math.max(0,Math.round(x0));x1=Math.min(W,Math.round(x1));
+    for(let x=x0,i=(y*W+x0)*4;x<x1;x++,i+=4){D.data[i]=S[i];D.data[i+1]=S[i+1];D.data[i+2]=S[i+2];D.data[i+3]=S[i+3];if(cut)body.data[i+3]=0}
+  };
+  const top=legs(0,1);
+  for(let y=Math.max(0,cy-band),end=Math.min(H,Math.ceil(Y0+BH)+1);y<end;y++){
+    // a sprite row covers several picture rows: take every written row it touches, plus one either side
+    const L=y<cy?top:legs(Math.floor(((y-Y0)/BH-R.c)/step)-1,Math.floor(((y+1-Y0)/BH-R.c)/step)+1),cut=y>=cy;
+    put(front,y,L[0],L[1],cut);put(back,y,L[2],L[3],cut);   // above the crotch: a copy tucked behind the body
+  }
+  const cv=d=>{const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(d,0,0);return c};
+  // u: one step, in whole sprite pixels (one art pixel, rounded), so every step is the same size; q: art pixels per step
+  const px=R.b*BH,u=Math.max(1,Math.round(px));
+  const P={body:cv(body),front:cv(front),back:cv(back),u,q:px/u};
+  WALKP.set(spr,P);return P;
+}
+function walkLeg(p,A,L,o,j){   // writes x, y into o[j], o[j+1]. First half: foot planted, sliding back under the body;
+  p-=Math.floor(p);            // second half: lifts and swings forward
+  if(p<.5){o[j]=-A+4*A*p;o[j+1]=0;return}
+  const q=(p-.5)*2;o[j]=A*Math.cos(Math.PI*q);o[j+1]=-L*Math.sin(Math.PI*q);
+}
+// cycles per second come from the distance walked: one cycle covers the stride where the planted foot stays put,
+// unless that makes the steps too slow or too fast, then the stride stretches and the feet glide a little
+function walkStride(f,spr,R){
+  const b=BOX.get(spr);if(!b)return 0;   // not measured yet (still loading)
+  const M=WALK_MOVES[R.cls]||WALK_MOVES.M,art=R.b*(b.y1+1-b.y0)*unitScale(f.r,f.size);   // one art pixel on the board
+  const v=f.spd*RG[f.r].w,planted=4*M.A*art;   // normal speed and the planted stride, game pixels
+  return v/Math.max(WALK_CAD[0],Math.min(WALK_CAD[1],v/planted));
+}
+function walkTick(f,walked,dt){
+  const spr=foeSpr(f),R=spr&&spr.wr;
+  if(!R||f.frz>0)return;   // frozen: holds its pose
+  f.wb=Math.max(0,Math.min(1,(f.wb||0)+(f.mv?dt:-dt)/WALK_EASE));
+  if(walked>0){const D=walkStride(f,spr,R);if(D>0)f.wp=((f.wp||0)+walked*RG[f.r].w/D)%1}
+}
+const WO=[0,0,0,0,0];   // scratch pose: front x, y, back x, y, body dip
+function walkFrame(f,spr){
+  // lo: the pose drawn last frame, in steps; it carries over when the picture changes (armor off, next form, Look switch)
+  let lo=f.wo;const R=spr&&spr.wr;
+  const P=R&&(f.wb>0||lo&&(lo[0]|lo[1]|lo[2]|lo[3]|lo[4]))?walkPieces(spr):null;
+  if(!P){if(lo)lo.fill(0);return spr}   // standing still, no walk, or the picture is still loading: drawn standing
+  if(!lo)lo=f.wo=[0,0,0,0,0];
+  if(!(f.frz>0||B.paused||B.over)){   // frozen or paused: holds the pose it has
+    const M=WALK_MOVES[R.cls]||WALK_MOVES.M,ph=f.wp||0,e=Math.max(0,f.wb||0)*P.q;
+    walkLeg(ph,M.A,M.L,WO,0);walkLeg(ph+.5,M.A,M.L,WO,2);WO[4]=M.B*(1+Math.cos(4*Math.PI*ph))/2;   // lowest with both feet down
+    for(let i=0;i<5;i++){const t=Math.round(WO[i]*e);lo[i]+=Math.max(-1,Math.min(1,t-lo[i]))}   // whole steps, at most one per frame
+  }
+  let key=0,any=0;
+  for(let i=0;i<5;i++){any|=lo[i];key=key*32+lo[i]+16}
+  if(!any)return spr;
+  let c=f.wc;
+  if(!c||c.base!==spr){c=f.wc=document.createElement('canvas');c.width=spr.width;c.height=spr.height;c.k=spr.k;c.base=spr;c.key=-1}
+  if(c.key!==key){
+    const g=c.getContext('2d'),u=P.u;
+    g.clearRect(0,0,c.width,c.height);
+    g.drawImage(P.back,lo[2]*u,lo[3]*u);g.drawImage(P.front,lo[0]*u,lo[1]*u);g.drawImage(P.body,0,lo[4]*u);
+    c.key=key;
+  }
+  return c;
 }
 /* Hero motion: idle breathing (out of sync per hero), attack recoil, and the drop-in bounce when placed. */
 function drawMove(m){
