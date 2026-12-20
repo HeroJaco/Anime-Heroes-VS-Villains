@@ -78,7 +78,7 @@ The owner paused the animation work (villain walks, Nappa's ChatGPT walk) to mov
 
 **Order:** team view and index first, because summon, login and the pass hand out heroes and currency and need a good place to show what you own. One step at a time, each with the owner's OK first (see "How we work").
 
-- [ ] **U.1 Art prompts (🎨 you make them in ChatGPT).** Claude writes the prompts in [ART-SPECS.md](ART-SPECS.md), "Menu screens". You can make them in any order and at any time: no step below waits for them. Claude checks each picture when it lands, especially that the background is truly see-through (`ui-icons.png` and `summon-seals.png` came back with a grey haze last time). Results go in `art-inbox/chatgpt/ui/`. **Prompts 1-3 written 2026-12-20; 4-7 rewritten the same day from the design ideas.** Waiting for the pictures.
+- [ ] **U.1 Art prompts (🎨 you make them in ChatGPT).** Claude writes the prompts in [ART-SPECS.md](ART-SPECS.md), "Menu screens". You can make them in any order and at any time: no step below waits for them. Claude checks each picture when it lands, especially that the background is truly see-through (`ui-icons.png` and `summon-seals.png` came back with a grey haze last time). Results go in `art-inbox/chatgpt/ui/`. **Prompts 1-3 written 2026-12-20; 4-7 rewritten the same day from the design ideas.** **All 7 pictures arrived the same day** (`art-inbox/chatgpt/ui/`): checked, truly see-through with clean edges, on the 8 px art-pixel grid, no text, every piece separate. Waiting for the owner's OK to put them in `assets/`.
 
   | File | Pieces | Used in |
   |---|---|---|
