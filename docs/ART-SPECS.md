@@ -282,6 +282,8 @@ Put the files in `assets/` (you can send them a few at a time) and say which one
 
 Art for the five new screens in [ROADMAP.md](ROADMAP.md) "Phase UI": team view, index, summon rework, daily login and battle pass. It uses the same approach as "Menus" above: **art pieces only**, and the code builds the screens and writes every name, number and label. **No piece shows a character:** the code places the hero and villain sprites already in the game. Every screen works without these pictures (it uses the UI kit and emoji meanwhile), and each picture takes the place of its stand-in when it arrives, so make them in any order and at any time.
 
+The pieces follow the ten design ideas in [DESIGN.md](DESIGN.md) Part 3: each card or tile comes in the states it needs (coming, ready, claimed, locked) so state reads at a glance, and the one thing to press is the brightest. Nothing is copied from the owner's reference screenshots, and there are no event pieces for now.
+
 ### How to make them
 
 1. **One ChatGPT message per file.** Attach these three every time as style references: `assets/menu-bg.png`, `assets/menu-signs.png` and `assets/ui-kit.png`. A prompt that needs one more reference says so.
@@ -304,9 +306,10 @@ Art for the five new screens in [ROADMAP.md](ROADMAP.md) "Phase UI": team view, 
 | 1 | `ui-icons.png` | 15 icons: gem, reroll token, summon ticket, pass XP, gift box, star filled and empty, padlock, check mark, "!" badge, hourglass, boss emblem, hanko stamp, cherry blossom, treasure chest | every screen (replaces the emoji) |
 | 2 | `ui-stat-icons.png` | 18 icons: 9 roles, 5 elements, 4 stats | U.2 Team view, U.3 Index |
 | 3 | `villain-frames.png` | card frames for grunt, heavy, boss | U.3 Index |
-| 4 | `banner-frames.png` | 3 wide banner-card frames + a "featured" corner ribbon | U.4 Summon |
-| 5 | `login-cards.png` | day cards: normal, today, claimed, locked, big day 7 | U.5 Daily login |
-| 6 | `pass-kit.png` | header banner, free tile, premium tile, level tag, progress bar track and fill | U.6 Battle pass |
+| 4 | `banner-frames.png` | banner list card (normal and selected), big featured showcase frame, 3 blank corner ribbons | U.4 Summon |
+| 5 | `login-cards.png` | small day cards (coming, claimed, coming big-prize, claimed big-prize), big "today" card (normal and big-prize) | U.5 Daily login |
+| 6 | `pass-track.png` | free and premium reward tiles (not reached, ready, claimed), the road (empty and lit), tier markers (not reached, reached, current) | U.6 Battle pass |
+| 7 | `pass-showcase.png` | the alcove where the advertised hero stands, season emblem, XP bar (track and fill) | U.6 Battle pass |
 
 ### 1. Icons: `ui-icons.png`
 
@@ -383,49 +386,75 @@ No characters.
 
 ### 4. Summon banner cards: `banner-frames.png`
 
-The code puts a slice of `summon-bg.png` and the banner's featured heroes inside each window, so the windows stay empty.
+For the summon flow: pick a banner (list cards on the left, the chosen one glowing), see who's in it (the big featured showcase, the biggest thing on screen). The code puts a slice of `summon-bg.png` and the heroes' own sprites inside every window, and writes the tags on the ribbons.
 
 ```
 Style: match the attached images exactly; they are from the same game. Chibi anime pixel art UI, crisp square pixels (no blur, no anti-aliasing, no smooth gradients), thick dark purple-black outlines, warm dusk palette (pink, orange, purple), dark lacquered wood with gold trim and small cherry-blossom details, Japanese shrine theme. NO TEXT, NO LETTERS, NO NUMBERS anywhere. Background: FULLY TRANSPARENT (a real alpha channel): no grey, no checkerboard pattern, no colour behind or between the pieces, and no soft glow or shadow outside them; any light or glow is drawn as solid pixel shapes.
 
-Make a pixel-art sprite sheet, 1536 x 1024, with 4 separate pieces and empty space between them:
-On the left, three wide empty banner-card frames, the same size and shape, stacked one above the other (each about 1000 x 260 px, roughly 4:1). Each has a big EMPTY see-through window (heroes will be placed inside it) and a short empty name plate along its bottom-left edge. The windows are transparent, not dark or tinted.
-1. World banner: dark lacquered wood with gold trim and cherry blossoms, like the attached panel.
-2. Standard banner: calmer, steel blue with silver trim.
-3. Limited banner: the fanciest, deep purple and gold with small paper lanterns and sparkles.
-4. On the right: a "featured" corner ribbon: a short red-and-gold sash, folded so it can sit across a card's top-right corner, with a small gold star on it.
+Make a pixel-art sprite sheet, 1536 x 1024, with 6 separate pieces and empty space between them. Every window is EMPTY and see-through (transparent), not dark or tinted: the game puts a background and characters inside.
+1. A banner list card, normal: wide (about 3:1), dark lacquered wood with gold trim, a big empty window, and a short empty name plate along the bottom edge.
+2. The same card, selected: the same size and shape, with a brighter gold border, cherry blossoms in two corners and short light rays around the edge drawn as solid pixel rays (not a soft glow). It must clearly stand out from card 1.
+3. A large featured showcase frame, the biggest piece on the sheet (about 16:9): ornate lacquered wood and gold, cherry blossoms, small paper lanterns hanging at the top corners, a big empty window, and an empty plate across the top edge.
+4. A small slanted corner ribbon, blank: red with gold edges, folded so it can sit across a card's top-right corner.
+5. The same ribbon in blue (#5fa8e8) with gold edges.
+6. The same ribbon in gold (#ffc93c) with dark edges.
 No characters.
 ```
 
 ### 5. Daily login cards: `login-cards.png`
 
+Today's card is the one thing to look at: the biggest and brightest. Claimed days get a stamp, coming days stay visible with a padlock, and day 7 (the best prize) has its own ornate look. The code puts the reward icon, the day and the amount in each card, and the green Claim button (from the UI kit) under today's card.
+
 ```
 Style: match the attached images exactly; they are from the same game. Chibi anime pixel art UI, crisp square pixels (no blur, no anti-aliasing, no smooth gradients), thick dark purple-black outlines, warm dusk palette (pink, orange, purple), dark lacquered wood with gold trim and small cherry-blossom details, Japanese shrine theme. NO TEXT, NO LETTERS, NO NUMBERS anywhere. Background: FULLY TRANSPARENT (a real alpha channel): no grey, no checkerboard pattern, no colour behind or between the pieces, and no soft glow or shadow outside them; any light or glow is drawn as solid pixel shapes.
 
-Make a pixel-art sprite sheet, 1536 x 1024, with 5 separate reward card frames and empty space between them. The middle of every card is PLAIN and EMPTY (one flat colour, no pattern): the game puts the reward icon, the day number and the amount there.
-Top row, four cards the same size (portrait, about 3:4):
-1. Normal day: dark lacquered wood with gold trim.
-2. Today: bright gold with cherry blossoms in the corners and short light rays around it, drawn as solid pixel rays (not a soft glow).
-3. Claimed: the normal card, a little darker, with a big round red hanko stamp across it containing a check mark shape.
-4. Locked: dull dark grey wood, with a small gold padlock at the top edge.
-Bottom row:
-5. Day 7, the big prize: the same height as the others but twice as wide, ornate gold and red lacquer, cherry blossoms, a ribbon bow on top and small sparkles.
+Make a pixel-art sprite sheet, 1536 x 1024, with 6 separate reward card frames and empty space between them. The middle of every card is PLAIN and EMPTY (one flat colour, no pattern): the game puts the reward icon, the day number and the amount there.
+Top row, four small cards, all the same size (portrait, about 3:4):
+1. A coming day: dark lacquered wood with gold trim, a small gold padlock in the top-right corner.
+2. A claimed day: the same card, a little darker, with a big round red hanko stamp across it containing a check mark shape.
+3. The coming big-prize day: the same size, but ornate gold and red lacquer with cherry blossoms and a small ribbon bow on top, and a small gold padlock in the top-right corner.
+4. The claimed big-prize day: card 3, a little darker, with the red hanko stamp across it.
+Bottom row, two big cards, a little taller than the small ones and about twice as wide:
+5. Today: bright gold and lacquered wood, cherry blossoms in the corners, short light rays all around it drawn as solid pixel rays (not a soft glow). The brightest, most eye-catching piece on the sheet.
+6. Today when it is the big-prize day: the same size as card 5, even richer: gold and red lacquer, a ribbon bow, sparkles and solid pixel rays.
 No items or icons inside the cards.
 ```
 
-### 6. Battle pass kit: `pass-kit.png`
+### 6. Battle pass track: `pass-track.png`
+
+The pass runs left to right over 50 tiers: free rewards in a row on top, premium rewards in a row below, and a road between them with a marker for each tier. Valuable looks valuable (premium is gold), and every tile and marker has a clear state. The code repeats the road, writes the tier numbers on the markers, and puts the reward icons and amounts in the tiles (and a padlock icon on premium rewards you can't take yet).
 
 ```
 Style: match the attached images exactly; they are from the same game. Chibi anime pixel art UI, crisp square pixels (no blur, no anti-aliasing, no smooth gradients), thick dark purple-black outlines, warm dusk palette (pink, orange, purple), dark lacquered wood with gold trim and small cherry-blossom details, Japanese shrine theme. NO TEXT, NO LETTERS, NO NUMBERS anywhere. Background: FULLY TRANSPARENT (a real alpha channel): no grey, no checkerboard pattern, no colour behind or between the pieces, and no soft glow or shadow outside them; any light or glow is drawn as solid pixel shapes.
 
-Make a pixel-art sprite sheet, 1536 x 1024, with 6 separate pieces and empty space between them:
-1. A wide header banner (about 5:1): lacquered wood and gold with rope tassels and cherry blossoms, with a PLAIN EMPTY middle (the game writes the season's name there).
-2. A free reward tile: square, dark wood with a blue (#5fa8e8) trim, plain empty middle.
-3. A premium reward tile: square, the same size, gold with ornate corners and a small crown on top, plain empty middle.
-4. A small level tag: a short wooden plate with gold trim that sits above each column of rewards, plain empty middle.
-5. A long empty progress bar: a dark sunken track with a gold rim and rounded pixel ends, plain in the middle so it can stretch.
-6. The bar's fill: the same length and height as the track's inside, a bright pink-and-gold energy fill with a 1-pixel light highlight along the top, plain in the middle so it can stretch.
-No items or icons inside the tiles.
+Make a pixel-art sprite sheet, 1536 x 1024, for a battle-pass reward track that runs from left to right. 11 separate pieces in three rows, with empty space between them. The middle of every tile and marker is PLAIN and EMPTY (one flat colour, no pattern): the game puts the reward icon, the amount or the tier number there.
+Row 1, free reward tiles: square, all the same size, dark lacquered wood with a blue (#5fa8e8) trim, in three states:
+1. Not reached yet: plain.
+2. Ready to claim: the same tile, brighter, with short light rays around it drawn as solid pixel rays.
+3. Claimed: the same tile, darker, with a small round red hanko stamp containing a check mark in the bottom-right corner.
+Row 2, premium reward tiles: the same size and the same three states, but rich gold with ornate corners and a small crown on top, so they clearly look more valuable than the free ones:
+4. Not reached yet. 5. Ready to claim (brighter, solid pixel rays). 6. Claimed (darker, small red stamp with a check mark in the bottom-right corner).
+Row 3, the road that runs between the two rows:
+7. A straight road segment that repeats seamlessly from left to right: a dark sunken track with gold rims along both edges, plain in the middle.
+8. The same segment, lit (the part already travelled): a bright pink-and-gold energy fill inside the track.
+9. A round tier marker that sits on the road, not reached yet: a dark stone disc with a gold rim.
+10. The same marker, reached: gold with a pink centre.
+11. The same marker for the current tier: the brightest one, with short solid pixel rays.
+```
+
+### 7. Battle pass showcase: `pass-showcase.png`
+
+The prize is on show: the hero the pass is advertising stands big in the alcove on the left, beside the start of the track (the code places the hero's own sprite on the platform). The season emblem gives the pass its identity; the XP bar shows how close the next tier is.
+
+```
+Style: match the attached images exactly; they are from the same game. Chibi anime pixel art UI, crisp square pixels (no blur, no anti-aliasing, no smooth gradients), thick dark purple-black outlines, warm dusk palette (pink, orange, purple), dark lacquered wood with gold trim and small cherry-blossom details, Japanese shrine theme. NO TEXT, NO LETTERS, NO NUMBERS anywhere. Background: FULLY TRANSPARENT (a real alpha channel): no grey, no checkerboard pattern, no colour behind or between the pieces, and no soft glow or shadow outside them; any light or glow is drawn as solid pixel shapes.
+
+Make a pixel-art sprite sheet, 1536 x 1024, with 4 separate pieces and empty space between them:
+1. A tall showcase alcove, the biggest piece (portrait, about 1:2), where a prize character will stand: an arched shrine frame of lacquered wood and gold with cherry blossoms; inside it, a calm dusk sky with light rays falling from above (drawn as solid pixel rays) and a round lit stone platform at the bottom. Nobody standing on it.
+2. A season emblem: a round crest in gold and pink with a cherry blossom and a star in the middle, and a short empty plate below it.
+3. A long XP bar, empty: a dark sunken track with a gold rim and rounded pixel ends, plain in the middle so it can stretch.
+4. The XP bar's fill, the same length and height as the inside of the track: bright pink and gold with a 1-pixel light highlight along the top, plain in the middle so it can stretch.
+No characters.
 ```
 
 ### When they're back

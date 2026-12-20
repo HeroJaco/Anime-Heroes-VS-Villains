@@ -464,3 +464,29 @@ The settings are saved on the device, in `ahvv-settings`, shared by dev mode and
 9. **Variants vs Legacy unlocks:** if a variant (like Twin Sunflower) is unlocked in Legacy, does it also appear on summon banners? Settled by the 2026-12-17 decision: no, the sides stay separate, so a banner only gets a variant if it is put on that banner's own list.
 10. **Copyright on Roblox:** real anime characters on a public Roblox game risk takedowns. The copyright-free twin of every model (docs/COPYRIGHT-FREE.md) is the fallback, so the game should be able to swap the whole art set with one setting before launch.
 11. **Menu art:** Story (and a Game Modes tab, if the menu gets crowded) needs new sign art from the owner. Code can't draw it (art is locked).
+
+---
+---
+
+# Part 3: How our screens are designed (2026-12-20)
+
+The owner's rules for every menu screen, starting with the Phase UI screens in [ROADMAP.md](ROADMAP.md) (team view, index, summon, daily login, battle pass).
+
+- **Our look stays ours.** Every screen uses our own UI art: the UI kit, rarity frames, cherry blossoms, lacquered wood and gold, the pixel font.
+- **Learn from other games, never copy them.** The owner's reference screenshots (in `art-inbox/ui-refs/`, not tracked) are studied for *why* they work. Their parts, layouts, events, titles and names are never copied.
+- **No special events for now.** Build the basic, normal version of each screen: one always-on battle pass, the world banners, a daily login. Event passes, limited banners, event tabs and countdown timers wait until the game has events.
+
+## The ten ideas that make a screen work
+
+1. **One thing to look at, one thing to press.** Each screen has a single biggest, brightest spot, and it's what you should do now (Claim, Summon, Fight). Everything else is smaller or darker.
+2. **Show what's coming, clearly locked.** Future rewards and locked heroes stay visible, dimmed and with a padlock, so you want them.
+3. **Progress everywhere.** Bars and counters ("3 / 7 claimed", "Tier 12 · 40 / 100 XP", "Mythic pity 12 / 40", "Found 9 / 13", stars) always say how close you are.
+4. **State reads at a glance.** Ready, claimed, locked and new each look different, and small markers always sit in the same corner (element top-left, tick top-right, stars along the bottom).
+5. **Pictures over words.** Rewards are icons with big, bold amounts. Heroes are shown by their faces when small. Tags are one-word pills.
+6. **Colour always means the same thing.** Rare blue, Epic purple, Mythic gold; green = go or claim, red = remove or alert, gold = valuable or premium.
+7. **Show off the prize.** The best reward is big on screen: the battle pass's advertised hero, a banner's featured heroes.
+8. **The same zones everywhere.** Lists and choices on the left, the main thing in the middle, details or the prize to the side, buttons along the bottom. Learned once, used everywhere.
+9. **One short line of help where it's needed.** "Earn XP from every battle", "Drag a hero to a slot", "Tap for details and odds".
+10. **A clear identity.** A season or banner has its own emblem and mood, so it feels like a place, not a list.
+
+**Battle pass shape:** a row of about 50 tiers that runs left to right, with the hero the pass is advertising standing big on the left, beside the start of the track. Free rewards and premium rewards are two rows, with the tier markers on a road between them.
