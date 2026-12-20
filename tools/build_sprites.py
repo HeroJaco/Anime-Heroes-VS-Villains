@@ -70,6 +70,11 @@ REHAUL = {
     # body pixel for pixel on upright, shoulder-width PixelLab legs, with its own walk (art-inbox/pixellab/nappa-model/,
     # art-inbox/pixellab/nappa-walk-v3/). To go back to his pupil picture and v2 walk, delete this line.
     'villains/nappa': 'villains/remodel/nappa',
+    # 2026-12-19, owner's OK ("ok looks good now", then "sure lets see" for the game): Zarbon remade on the villain M
+    # template, whole body 3/4 like Appule (Appule's approved body repainted in his show outfit by PixelLab, the
+    # owner's own head and braid pasted back), with its own walk (art-inbox/pixellab/zarbon-model/,
+    # art-inbox/pixellab/zarbon-walk-v3/). To go back to his pupil picture and its walk, delete this line.
+    'villains/zarbon': 'villains/remodel/zarbon',
 }
 # A picture that walks with the frames of the picture it was copied from (its own walk/ folder has none).
 # (Frieza Soldier used his original picture's walk here until 2026-12-19; his pupil picture now has its own walk.)
