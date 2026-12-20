@@ -6,7 +6,8 @@ embedded as base64 so the game can read their pixels even when index.html is ope
 
 Rehauled sprites (drawn over a blank template) are listed in REHAUL and scaled by their template instead.
 A newer picture for a sprite that is not a rehaul is listed in REPLACE: the sprite keeps its name and is
-built from the newer file. Old files stay in assets/, so going back is a one-line change.
+built from the newer file. Old files that are no longer used are in the archive (see CLAUDE.md), at the same path: move one back,
+then going back is a one-line change.
 
 Run it again whenever a sprite PNG is added or replaced:
     python tools/build_sprites.py
@@ -45,7 +46,7 @@ CLASS = {
 # class height, so every rehauled body of a class comes out the same size and hair, horns or hats add height
 # on top instead of shrinking the body (owner's rule, 2026-12-16).
 # 2026-12-18: the owner's chunky pixel versions (8 px art pixels, same canvas and scale as the rehauls) replace
-# the rehauls. To go back to a rehaul, put its old file name back here: goku-rehual, vegeta-overhaul-2,
+# the rehauls (now in the archive). To go back to a rehaul, move it back and put its old file name here: goku-rehual, vegeta-overhaul-2,
 # krillin-overhaul-2, bulma-rehual-2, tien-rehual, piccolo-rehaul-2, gohan-ss2-overhaul, chiaotzu-rehaul.
 REHAUL = {
     'heroes/goku': 'heroes/goku-pixel',
@@ -68,12 +69,12 @@ REHAUL = {
         'frieza-2', 'saibaman', 'cell-jr', 'babidi')},
     # 2026-12-19, owner's OK for a look ("sure let me see it first"): Nappa's new model test A, the owner's own upper
     # body pixel for pixel on upright, shoulder-width PixelLab legs, with its own walk (art-inbox/pixellab/nappa-model/,
-    # art-inbox/pixellab/nappa-walk-v3/). To go back to his pupil picture and v2 walk, delete this line.
+    # art-inbox/pixellab/nappa-walk-v3/). To go back to his pupil picture and v2 walk, move them back from the archive and delete this line.
     'villains/nappa': 'villains/remodel/nappa',
     # 2026-12-19, owner's OK ("ok looks good now", then "sure lets see" for the game): Zarbon remade on the villain M
     # template, whole body 3/4 like Appule (Appule's approved body repainted in his show outfit by PixelLab, the
     # owner's own head and braid pasted back), with its own walk (art-inbox/pixellab/zarbon-model/,
-    # art-inbox/pixellab/zarbon-walk-v3/). To go back to his pupil picture and its walk, delete this line.
+    # art-inbox/pixellab/zarbon-walk-v3/). To go back to his pupil picture and its walk, move them back from the archive and delete this line.
     'villains/zarbon': 'villains/remodel/zarbon',
 }
 # A picture that walks with the frames of the picture it was copied from (its own walk/ folder has none).
