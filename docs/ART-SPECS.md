@@ -181,6 +181,8 @@ Make a pixel-art UI sprite sheet on a TRANSPARENT background, 1536 x 1024. Every
 
 ### 2. Icons: `assets/ui-icons.png`
 
+*Replaced (2026-12-20): use prompt 1 in "Menu screens" below, a bigger sheet with the new reward icons.*
+
 ```
 [style block]
 
@@ -273,6 +275,162 @@ No characters, no text.
 ### When you send them
 
 Put the files in `assets/` (you can send them a few at a time) and say which ones. Claude checks each is transparent where it should be, measures every piece, and builds the screens in code. If a prompt comes back with text in it, ask ChatGPT for the same image "with no text at all". Claude won't paint over text.
+
+---
+
+## Menu screens: roadmap Phase UI (prompt list, 2026-12-20)
+
+Art for the five new screens in [ROADMAP.md](ROADMAP.md) "Phase UI": team view, index, summon rework, daily login and battle pass. It uses the same approach as "Menus" above: **art pieces only**, and the code builds the screens and writes every name, number and label. **No piece shows a character:** the code places the hero and villain sprites already in the game. Every screen works without these pictures (it uses the UI kit and emoji meanwhile), and each picture takes the place of its stand-in when it arrives, so make them in any order and at any time.
+
+### How to make them
+
+1. **One ChatGPT message per file.** Attach these three every time as style references: `assets/menu-bg.png`, `assets/menu-signs.png` and `assets/ui-kit.png`. A prompt that needs one more reference says so.
+2. **Paste the whole prompt.** The style lines are already inside each one.
+3. **Save the result** in `art-inbox/chatgpt/ui/` under the file name given (.png or .webp). Claude checks it: a truly see-through background, no text, pieces separate, the pixel look. Once you OK it, Claude copies it into `assets/` under that name and puts it in the game.
+
+**If something comes back wrong,** ask ChatGPT in the same chat:
+
+| Problem | Ask for |
+|---|---|
+| Grey haze, a checkerboard or a colour behind the pieces | "The same image, but the background must be fully transparent (a real alpha channel): no grey, no checkerboard pattern, and no soft glow outside the pieces." |
+| Text, letters or numbers | "The same image with no text, letters or numbers at all." |
+| Pieces touching or overlapping | "The same image with more empty space between the pieces; nothing may touch." |
+| Too smooth or blurry | "The same image in crisper pixel art: square pixels, no blur, no soft gradients." |
+
+### The files, in the order the screens need them
+
+| # | File | Pieces | Used in |
+|---|---|---|---|
+| 1 | `ui-icons.png` | 15 icons: gem, reroll token, summon ticket, pass XP, gift box, star filled and empty, padlock, check mark, "!" badge, hourglass, boss emblem, hanko stamp, cherry blossom, treasure chest | every screen (replaces the emoji) |
+| 2 | `ui-stat-icons.png` | 18 icons: 9 roles, 5 elements, 4 stats | U.2 Team view, U.3 Index |
+| 3 | `villain-frames.png` | card frames for grunt, heavy, boss | U.3 Index |
+| 4 | `banner-frames.png` | 3 wide banner-card frames + a "featured" corner ribbon | U.4 Summon |
+| 5 | `login-cards.png` | day cards: normal, today, claimed, locked, big day 7 | U.5 Daily login |
+| 6 | `pass-kit.png` | header banner, free tile, premium tile, level tag, progress bar track and fill | U.6 Battle pass |
+
+### 1. Icons: `ui-icons.png`
+
+This replaces the "2. Icons" prompt above (that file came back with a grey haze and was never used).
+
+```
+Style: match the attached images exactly; they are from the same game. Chibi anime pixel art UI, crisp square pixels (no blur, no anti-aliasing, no smooth gradients), thick dark purple-black outlines, warm dusk palette (pink, orange, purple), dark lacquered wood with gold trim and small cherry-blossom details, Japanese shrine theme. NO TEXT, NO LETTERS, NO NUMBERS anywhere. Background: FULLY TRANSPARENT (a real alpha channel): no grey, no checkerboard pattern, no colour behind or between the pieces, and no soft glow or shadow outside them; any light or glow is drawn as solid pixel shapes.
+
+Make a pixel-art icon sheet, 1536 x 1024. 15 single icons, all about the same size (about 200 x 200 px), each separate with plenty of transparent space around it, in a neat grid of 5 columns and 3 rows, in this order (left to right, top to bottom). Single icons only: no frames, tiles or circles behind them.
+Row 1:
+1. A blue cut diamond gem (the game's main currency).
+2. A reroll token: a round gold coin with a die face on it (dots, not numbers).
+3. A summon ticket: a small paper ticket in purple and gold with notched edges and a cherry blossom printed on it.
+4. Pass XP: a bright gold star inside a small pink-and-gold ring.
+5. A gift box: red box with a gold ribbon and bow.
+Row 2:
+6. A gold star, filled.
+7. The same star, empty: same shape and outline, dark grey inside.
+8. A closed padlock, gold and dark iron.
+9. A green check mark.
+10. A round red badge with a white exclamation-mark shape in it (a symbol, like a notification dot).
+Row 3:
+11. An hourglass, wood and gold, with pink sand.
+12. A red skull-and-crown boss emblem.
+13. A round red ink stamp like a Japanese hanko seal, with an empty middle.
+14. A pink cherry blossom flower.
+15. A small closed treasure chest, wood with gold bands.
+```
+
+### 2. Role, element and stat icons: `ui-stat-icons.png`
+
+The element colours are the ones the game already uses for each element's effects.
+
+```
+Style: match the attached images exactly; they are from the same game. Chibi anime pixel art UI, crisp square pixels (no blur, no anti-aliasing, no smooth gradients), thick dark purple-black outlines, warm dusk palette (pink, orange, purple), dark lacquered wood with gold trim and small cherry-blossom details, Japanese shrine theme. NO TEXT, NO LETTERS, NO NUMBERS anywhere. Background: FULLY TRANSPARENT (a real alpha channel): no grey, no checkerboard pattern, no colour behind or between the pieces, and no soft glow or shadow outside them; any light or glow is drawn as solid pixel shapes.
+
+Make a pixel-art icon sheet, 1536 x 1024. 18 single icons, all about the same size (about 180 x 180 px), each separate with plenty of transparent space around it, in a neat grid of 6 columns and 3 rows, in this order (left to right, top to bottom). Single icons only: no frames, tiles or circles behind them. Every icon must read clearly when shown small.
+Row 1 (fighter roles):
+1. Money maker: a small cloth money bag tied at the top, a gold coin peeking out.
+2. Shooter: a round blue energy ball flying to the right with a short streak behind it.
+3. Brawler: a clenched fist, wrapped in white fighting tape.
+4. Wall: a tall grey stone shield with an iron rim.
+5. Slow: a small snail with a pale blue shell.
+6. Lobber: a small orange ball at the top of a dotted arc (a shot thrown up and over).
+Row 2:
+7. Area damage: a bright starburst with two round shockwave rings around it.
+8. Ground trap: three sharp iron spikes poking up from a small patch of dirt.
+9. One-shot: a round black bomb with a lit fuse and a spark.
+10. Ice: a snowflake, light blue (#9fe0ff) and white.
+11. Fire: a flame, orange (#ff8a3c) with yellow inside.
+12. Lightning: a zig-zag lightning bolt, yellow (#ffe066).
+Row 3:
+13. Curse: a purple (#c77dff) ghostly wisp of smoke with a small skull shape in it.
+14. Wind: three curling gust lines, pale mint (#dff7ef) with a teal edge.
+15. Health: a red heart.
+16. Damage: a short sword pointing up and to the right.
+17. Attack speed: two forward-pointing chevron arrows with speed lines (shapes, not letters).
+18. Recharge: a circular arrow going around a small clock face with no numbers.
+```
+
+### 3. Villain card frames: `villain-frames.png`
+
+Also attach `assets/rarity-frames 1.png`, so the villain frames match the hero frames' shape and size.
+
+```
+Style: match the attached images exactly; they are from the same game. Chibi anime pixel art UI, crisp square pixels (no blur, no anti-aliasing, no smooth gradients), thick dark purple-black outlines, warm dusk palette (pink, orange, purple), dark lacquered wood with gold trim and small cherry-blossom details, Japanese shrine theme. NO TEXT, NO LETTERS, NO NUMBERS anywhere. Background: FULLY TRANSPARENT (a real alpha channel): no grey, no checkerboard pattern, no colour behind or between the pieces, and no soft glow or shadow outside them; any light or glow is drawn as solid pixel shapes.
+
+Make a pixel-art sprite sheet, 1536 x 1024: three tall empty character card frames side by side, the same size and shape as the attached hero card frames (portrait, about 2:3). Each has a big EMPTY window in the middle where a villain will be placed, and an empty name strip at the bottom. The windows are see-through (transparent), not dark or tinted. These are the villains' frames, so they look tougher and darker than the hero frames:
+1. Grunt: a dull grey iron frame with a few rivets, simple.
+2. Heavy: a thick dark red-brown iron frame with rivets and a few cracks, chunkier.
+3. Boss: a black and deep purple frame with gold trim, small horns and a skull-and-crown emblem at the top, the most ornate.
+No characters.
+```
+
+### 4. Summon banner cards: `banner-frames.png`
+
+The code puts a slice of `summon-bg.png` and the banner's featured heroes inside each window, so the windows stay empty.
+
+```
+Style: match the attached images exactly; they are from the same game. Chibi anime pixel art UI, crisp square pixels (no blur, no anti-aliasing, no smooth gradients), thick dark purple-black outlines, warm dusk palette (pink, orange, purple), dark lacquered wood with gold trim and small cherry-blossom details, Japanese shrine theme. NO TEXT, NO LETTERS, NO NUMBERS anywhere. Background: FULLY TRANSPARENT (a real alpha channel): no grey, no checkerboard pattern, no colour behind or between the pieces, and no soft glow or shadow outside them; any light or glow is drawn as solid pixel shapes.
+
+Make a pixel-art sprite sheet, 1536 x 1024, with 4 separate pieces and empty space between them:
+On the left, three wide empty banner-card frames, the same size and shape, stacked one above the other (each about 1000 x 260 px, roughly 4:1). Each has a big EMPTY see-through window (heroes will be placed inside it) and a short empty name plate along its bottom-left edge. The windows are transparent, not dark or tinted.
+1. World banner: dark lacquered wood with gold trim and cherry blossoms, like the attached panel.
+2. Standard banner: calmer, steel blue with silver trim.
+3. Limited banner: the fanciest, deep purple and gold with small paper lanterns and sparkles.
+4. On the right: a "featured" corner ribbon: a short red-and-gold sash, folded so it can sit across a card's top-right corner, with a small gold star on it.
+No characters.
+```
+
+### 5. Daily login cards: `login-cards.png`
+
+```
+Style: match the attached images exactly; they are from the same game. Chibi anime pixel art UI, crisp square pixels (no blur, no anti-aliasing, no smooth gradients), thick dark purple-black outlines, warm dusk palette (pink, orange, purple), dark lacquered wood with gold trim and small cherry-blossom details, Japanese shrine theme. NO TEXT, NO LETTERS, NO NUMBERS anywhere. Background: FULLY TRANSPARENT (a real alpha channel): no grey, no checkerboard pattern, no colour behind or between the pieces, and no soft glow or shadow outside them; any light or glow is drawn as solid pixel shapes.
+
+Make a pixel-art sprite sheet, 1536 x 1024, with 5 separate reward card frames and empty space between them. The middle of every card is PLAIN and EMPTY (one flat colour, no pattern): the game puts the reward icon, the day number and the amount there.
+Top row, four cards the same size (portrait, about 3:4):
+1. Normal day: dark lacquered wood with gold trim.
+2. Today: bright gold with cherry blossoms in the corners and short light rays around it, drawn as solid pixel rays (not a soft glow).
+3. Claimed: the normal card, a little darker, with a big round red hanko stamp across it containing a check mark shape.
+4. Locked: dull dark grey wood, with a small gold padlock at the top edge.
+Bottom row:
+5. Day 7, the big prize: the same height as the others but twice as wide, ornate gold and red lacquer, cherry blossoms, a ribbon bow on top and small sparkles.
+No items or icons inside the cards.
+```
+
+### 6. Battle pass kit: `pass-kit.png`
+
+```
+Style: match the attached images exactly; they are from the same game. Chibi anime pixel art UI, crisp square pixels (no blur, no anti-aliasing, no smooth gradients), thick dark purple-black outlines, warm dusk palette (pink, orange, purple), dark lacquered wood with gold trim and small cherry-blossom details, Japanese shrine theme. NO TEXT, NO LETTERS, NO NUMBERS anywhere. Background: FULLY TRANSPARENT (a real alpha channel): no grey, no checkerboard pattern, no colour behind or between the pieces, and no soft glow or shadow outside them; any light or glow is drawn as solid pixel shapes.
+
+Make a pixel-art sprite sheet, 1536 x 1024, with 6 separate pieces and empty space between them:
+1. A wide header banner (about 5:1): lacquered wood and gold with rope tassels and cherry blossoms, with a PLAIN EMPTY middle (the game writes the season's name there).
+2. A free reward tile: square, dark wood with a blue (#5fa8e8) trim, plain empty middle.
+3. A premium reward tile: square, the same size, gold with ornate corners and a small crown on top, plain empty middle.
+4. A small level tag: a short wooden plate with gold trim that sits above each column of rewards, plain empty middle.
+5. A long empty progress bar: a dark sunken track with a gold rim and rounded pixel ends, plain in the middle so it can stretch.
+6. The bar's fill: the same length and height as the track's inside, a bright pink-and-gold energy fill with a 1-pixel light highlight along the top, plain in the middle so it can stretch.
+No items or icons inside the tiles.
+```
+
+### When they're back
+
+Say which files you saved. For each one, Claude checks it and tells you what it found (and any redo to ask ChatGPT for). Once you OK it, Claude copies it into `assets/`, measures every piece, swaps it in for the stand-in in each screen that uses it, and tests from disk and served. Claude never paints over a piece or fixes it by hand: a problem means asking ChatGPT again.
 
 ---
 

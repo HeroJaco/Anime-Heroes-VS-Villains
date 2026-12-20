@@ -76,11 +76,11 @@ The owner paused the animation work (villain walks, Nappa's ChatGPT walk) to mov
 
 **Order:** team view and index first, because summon, login and the pass hand out heroes and currency and need a good place to show what you own. One step at a time, each with the owner's OK first (see "How we work").
 
-- [ ] **U.1 Art prompts (🎨 you make them in ChatGPT).** Claude writes the prompts in [ART-SPECS.md](ART-SPECS.md), in a "Menu screens" section like the "Menus" one, with the same style block and "no text". You can make them in any order and at any time: no step below waits for them. Claude checks each picture when it lands, especially that the background is truly see-through (`ui-icons.png` and `summon-seals.png` came back with a grey haze last time).
+- [ ] **U.1 Art prompts (🎨 you make them in ChatGPT).** Claude writes the prompts in [ART-SPECS.md](ART-SPECS.md), in a "Menu screens" section like the "Menus" one, with the same style block and "no text". You can make them in any order and at any time: no step below waits for them. Claude checks each picture when it lands, especially that the background is truly see-through (`ui-icons.png` and `summon-seals.png` came back with a grey haze last time). **Prompts written 2026-12-20** (ART-SPECS.md, "Menu screens"); results go in `art-inbox/chatgpt/ui/`. Waiting for the pictures.
 
   | File | Pieces | Used in |
   |---|---|---|
-  | `assets/ui-icons.png` (the redo, now bigger) | gem, reroll token, summon ticket, pass XP, gold star filled and empty, padlock, checkmark, red "!" badge, gift box, hourglass | every screen; replaces the emoji |
+  | `assets/ui-icons.png` (the redo, now bigger) | gem, reroll token, summon ticket, pass XP, gift box, gold star filled and empty, padlock, check mark, red "!" badge, hourglass, boss emblem, hanko stamp, cherry blossom, treasure chest | every screen; replaces the emoji |
   | `assets/ui-stat-icons.png` | role icons (money, shooter, brawler, wall, slow, lobber, area, trap, one-shot), element icons (ice, fire, lightning, curse, wind), stat icons (health, damage, attack speed, recharge) | U.2, U.3 |
   | `assets/villain-frames.png` | card frames for grunt, heavy and boss, like the hero rarity frames | U.3 |
   | `assets/banner-frames.png` | wide banner-card frames (world, standard, limited) with an empty window for heroes, and a "featured" ribbon | U.4 |
