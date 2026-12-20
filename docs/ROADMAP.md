@@ -68,6 +68,79 @@ What exists, so each step knows what it builds on:
 - [x] **2.16 Rewards and upgrades.** Gems for each level (more on first clear), "new hero unlocked" card, one simple upgrade per hero in Legacy. A results screen: the stars earned, loot popping in, and each hero's damage as coloured bars (like the after-battle stats in Anime Pixel Legends). **Part a done (2026-12-16):** the results screen after every fight: the three stars pop in one by one (earned ones gold) with each star's rule ticked or crossed, "New best!", gems and tokens counting up with a "First clear!" tag, a "NEW HERO!" card (sprite, role, cost, element) when a level unlocks one, a challenge line on challenge wins, and "Damage dealt" bars per hero placed (element colour; lightning jumps and burns count for the hero that caused them) plus "Money made" for Bulma. Losses show the bars too. **Part b done (2026-12-16):** one upgrade per Legacy hero, bought on the Team screen (Legacy tab) for 1000 gems with a two-tap buy (the first tap asks, the second spends). Money makers drop cash 25% sooner, walls get +25% health, every other hero +25% damage. Upgraded heroes show "▲ Upgraded" on their card and a ▲ on the team-pick screen. Levels stay balanced without it, so it's a bonus. Saved as `legacy.up`.
 - [ ] **2.17 World 1 balance pass.** Play all 6 levels start to finish and tune costs, health and waves.
 
+## Phase UI: Menu screens (started 2026-12-20)
+
+The owner paused the animation work (villain walks, Nappa's ChatGPT walk) to move the rest of the game forward. They asked for five screens: a **team view**, an **index** of every character, a **reworked summon banner**, a **daily login** and a **battle pass**. Their reference screenshots from other games are in `art-inbox/ui-refs/` (looks only, never game art). The pixel Heroes screen there is the closest to our look.
+
+**How the art works:** ChatGPT makes the art *pieces* (icons, frames, banners) from Claude's prompts, the same way it made the UI kit, rarity frames and summon art. No piece has text or show characters in it. The code builds each screen and writes every name, number and label in the pixel font. Heroes and villains are the sprites already in the game. Each screen is built first with the current UI kit and emoji icons, so it can be played and judged straight away. When a piece arrives, it takes the place of its stand-in with no change to the layout.
+
+**Order:** team view and index first, because summon, login and the pass hand out heroes and currency and need a good place to show what you own. One step at a time, each with the owner's OK first (see "How we work").
+
+- [ ] **U.1 Art prompts (🎨 you make them in ChatGPT).** Claude writes the prompts in [ART-SPECS.md](ART-SPECS.md), in a "Menu screens" section like the "Menus" one, with the same style block and "no text". You can make them in any order and at any time: no step below waits for them. Claude checks each picture when it lands, especially that the background is truly see-through (`ui-icons.png` and `summon-seals.png` came back with a grey haze last time).
+
+  | File | Pieces | Used in |
+  |---|---|---|
+  | `assets/ui-icons.png` (the redo, now bigger) | gem, reroll token, summon ticket, pass XP, gold star filled and empty, padlock, checkmark, red "!" badge, gift box, hourglass | every screen; replaces the emoji |
+  | `assets/ui-stat-icons.png` | role icons (money, shooter, brawler, wall, slow, lobber, area, trap, one-shot), element icons (ice, fire, lightning, curse, wind), stat icons (health, damage, attack speed, recharge) | U.2, U.3 |
+  | `assets/villain-frames.png` | card frames for grunt, heavy and boss, like the hero rarity frames | U.3 |
+  | `assets/banner-frames.png` | wide banner-card frames (world, standard, limited) with an empty window for heroes, and a "featured" ribbon | U.4 |
+  | `assets/login-cards.png` | day-card frames: normal, today (glowing), claimed (with a red stamp), locked, and a bigger day-7 card | U.5 |
+  | `assets/pass-kit.png` | a header banner with an empty middle, free reward tile (wood), premium reward tile (gold), progress bar (empty track and fill) | U.6 |
+
+  Backgrounds reuse `legacy-bg.png` and `summon-bg.png` unless you want new ones. Optional later: menu signs for Index, Daily and Pass (until then they are plain buttons on the menu bar).
+
+- [ ] **U.2 Team view ("Heroes").** Replaces the long scrolling Team page with one screen, laid out like the pixel Heroes reference.
+  - Tabs: Legacy team / Summon team (kept apart, as now).
+  - Your 6 team slots in a row on top (the UI kit's square slot frame); click a slot to take the hero out.
+  - A filter row: search by name, role, element; sort by rarity, cost or name.
+  - A grid of only the heroes you own on that side: a tick when in the team, ▲ when upgraded, stars on the summon side.
+  - A detail panel for the hero you click: big picture, name, title, rarity, role, element, cost, recharge, health, damage, attack speed, special move. Summon side: stars and trait (a button opens Traits). Legacy side: the one gem upgrade (same price, still two taps). Add / Remove buttons.
+  - Side: both. Rewards: none. No balance change. The "Choose your team" panel on the Legacy map stays as it is.
+
+- [ ] **U.3 Index ("Collection").** Every character in the game, like the Collection reference. A new Index button on the menu bar.
+  - Tabs: Heroes and Villains, with a counter ("Heroes found 6 / 13 · Villains seen 9 / 14"). For now: the 13 heroes you can get (9 Legacy, 4 summon-only) and the 14 World 1 villains, Frieza included. World 2 characters join when Marineford does.
+  - Filters: world, rarity, side.
+  - Found characters show in full; the rest show as the dark silhouette the Team screen already uses (or a padlock card, if you prefer).
+  - A detail panel: picture, stats, what it does, and how to get it ("Legacy: clear 1-3", "Summon: World 1 banner, Epic, 8.3%"). For villains: type (armor, flying...), health, speed, damage. Buttons to jump to Team or Summon.
+  - A villain counts as seen once it appears in one of your battles (a new save field). Villains in levels you've already cleared count from the start.
+  - Side: both, look-only. Rewards: none (a small gem bonus for each first find can come later if you want one).
+
+- [ ] **U.4 Summon rework.** Keeps your shrine, pedestals, seals and reveal; changes the layout to match the summon reference.
+  - A list of banner cards down the left (World 1, later Standard, Marineford, events), each showing its featured hero's own sprite; locked banners say why.
+  - A "featured" card for the banner's Mythic: name, rarity, what they do.
+  - A tidier side panel: odds, the Mythic pity bar, gems.
+  - A "Details & odds" pop-up listing every hero on the banner with its exact chance (posted odds).
+  - Bigger Summon ×1 / ×10 buttons with their cost.
+  - **Summon tickets** (new): a free ×1 pull on any open banner, shown next to the gems. You get them from the daily login and the pass.
+  - Side: Roblox side. Rewards: heroes, as now. Odds and the pity of 40 stay the same.
+
+- [ ] **U.5 Daily login.** A 7-day reward window like the login reference.
+  - Seven day cards: today's is big and glowing with a green Claim button, past days say "Claimed", later days are locked. A "3 / 7 claimed" bar.
+  - One claim per calendar day (the device's clock). A missed day doesn't reset you: you carry on from the next day. After day 7 it starts again at day 1.
+  - It opens once a day after the loading screen when a reward is waiting; a Daily button on the menu bar shows a red "!" until you claim.
+  - Draft rewards (written as data, easy to change): day 1 💎100, day 2 🎲3, day 3 💎150, day 4 🎲5, day 5 💎200, day 6 💎150 + 🎲5, day 7 💎600 + 1 summon ticket. About one free ×10 summon a week.
+  - Side: the whole account; it pays only summon-side things (gems, tokens, tickets).
+
+- [ ] **U.6 Battle pass.** "Season 1", like the two pass references.
+  - 30 pass levels: the pass level, an XP bar and "XP to next level".
+  - A sideways-scrolling row of level columns, each with a Free reward on top and a Premium reward below. Ready rewards glow, claimed ones get a tick, out-of-reach ones a padlock. Claim and Claim all.
+  - XP from battles (more for a win, a little for a loss) and from the daily login claim; quests (3.9) add more later.
+  - Rewards: gems, tokens and summon tickets; never anything that enters Legacy. The season, its levels and rewards are data, so Season 2 is mostly new data.
+  - A Pass button on the menu bar with a red "!" when a reward is ready.
+  - **Decide before building** (see the decisions table below): the premium row, and whether Legacy battles give pass XP.
+
+When a picture from U.1 arrives, Claude puts it in place of its stand-in in every screen that uses it, checks it from disk and served, and commits it; that is part of whichever step is current, not a step of its own.
+
+### Phase UI decisions
+
+| Decision | Options | Needed by |
+|---|---|---|
+| Premium row of the pass | (a) unlock it with gems; (b) show it locked: "comes with the Roblox version"; (c) no premium row. The browser game never takes real money. | U.6 |
+| Pass XP from Legacy battles | Recommended yes: Legacy is the only mode you can play now, so without it the pass can't be earned until Infinite (3.4). Rewards still stay on the summon side. | U.6 |
+| Free gems and the Legacy upgrade | Gems from the login and pass can also buy the one Legacy upgrade per hero (DESIGN.md Part 2, section 9, problem 4). Recommended: leave it for now, fix it with Legacy-only currency later. | U.5 |
+| Epic pity | Optional: a guaranteed Epic every 10 pulls, like many summon screens show. It is a balance change, so only with your OK. | U.4 |
+| Not-found characters in the Index | Dark silhouette (as the Team screen does now) or a padlock card with "???". | U.3 |
+
 ## Phase 3: Roblox side
 
 - [x] **3.1 Summon screen (🎨 art done: `summon-bg.png`, `summon-pedestal.png`; uses the UI kit and rarity frames).** Banners built from world data, World 1 heroes on the banner, posted odds and pity kept, and stars and traits apply only on this side. The look: banner tabs along the top (World 1, World 2, Standard); the featured heroes standing on your pedestals, each with a name plate, rarity and odds; a secret hero shown as a dark silhouette with "???"; a side column with the odds in rarity colours and a pity bar ("Mythic pity 12 / 40"); big Summon ×1 and ×10 buttons with their cost. *(Decided 2026-12-17: no, banners keep their own heroes; Legacy unlocks are never added.)* **Built 2026-12-17:** a 16:9 stage like the Legacy map (`renderSummon()`): the shrine behind, the Mythic on the floor circle, Epics on pedestals, Rares in the front corner, each with a name plate (rarity, own odds, your stars); banner tabs (World 2 locked until it exists); a side panel with odds, the pity bar and Summon ×1 / ×10; results over the stage until OK or Esc. Phones get a scrolling column. The secret "???" hero is left out: it would mean darkening art in code; the owner can make a silhouette image if wanted. Not yet used: `summon-seals.png` (step 3.2, needs a clean transparent background first).
@@ -127,3 +200,4 @@ Record each decision here when it's made.
 | 2026-12-16 | **Changed:** worlds use real anime characters, not inspired-by originals (owner's call, knowing Roblox may remove copyrighted characters). Roster and slot mapping in DESIGN.md "Character roster". The earlier original names (Kaito, Borr..., Jin, Visor Trooper...) are replaced; art prompts get rewritten. |
 | 2026-12-17 | Legacy and summon stay separate: Legacy-unlocked heroes never unlock on the summon side, and each banner keeps its own hero list. |
 | 2026-12-18 | Villains walk (owner chose "A"): one walk per size class, recycled onto every villain and its twin. Until the owner's 5-layer pieces exist, the game cuts each villain's own picture into body, front leg and back leg (`js/walk-rigs.js`, built by `tools/build_walk_rigs.py`) and shifts the pieces one art pixel at a time, timed to the distance walked. Walking now: Frieza Soldier, Appule, Nappa, Cui, Zarbon (both forms), Burter, Android 19 (both forms), Majin Buu, and Frieza's second, third and final forms. Still: Raditz, Ginyu, Babidi, Cell Jr. (flies), Saibaman (digs), the hover pod and Frieza's last stand, until their layers arrive. |
+| 2026-12-20 | Animation work paused for the menu screens (Phase UI): team view, index, summon rework, daily login, battle pass, in that order. ChatGPT makes the art pieces from Claude's prompts (no text, no show characters in them); the code builds the screens and writes all text; each screen is built first with the UI kit and emoji stand-ins. |
