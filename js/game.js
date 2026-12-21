@@ -2601,7 +2601,8 @@ function update(dt) {
 }
 
 /* Drawing */
-const F=(sz,w=700)=>`${w} ${sz}px ArcadeClassic,"Pixelify Sans",monospace`;
+// Press Start 2P is the game font (owner, 2026-12-20; set up at the end of css/style.css), drawn in capitals (UP) like the menus.
+const F=(sz,w=700)=>`${w} ${sz}px "Press Start 2P","Pixelify Sans",monospace`,UP=s=>String(s).toUpperCase();
 
 function pill(x,y,w,h) {
   ctx.fillStyle='#120e1a';
@@ -2619,14 +2620,14 @@ function pill(x,y,w,h) {
 
 // bold pixel text with a dark outline all round (damage numbers, callouts, loot)
 function outlined(s,x,y,sz,col){
-  ctx.font=F(sz);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#120e1a';
+  s=UP(s);ctx.font=F(sz);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#120e1a';
   const o=Math.max(2,Math.round(sz/12));
   for(const [dx,dy] of [[-o,0],[o,0],[0,-o],[0,o],[-o,-o],[o,-o],[-o,o],[o,o+1]])ctx.fillText(s,Math.round(x+dx),Math.round(y+dy));
   ctx.fillStyle=col;ctx.fillText(s,Math.round(x),Math.round(y));
   ctx.textAlign='left';ctx.textBaseline='alphabetic';
 }
 function text(s,x,y,sz,col,align='left') {
-  ctx.font=F(sz);
+  s=UP(s);ctx.font=F(sz);
   ctx.textAlign=align;
   ctx.textBaseline='middle';
   ctx.fillStyle='#120e1a';
@@ -3286,8 +3287,8 @@ function drawMove(m){
   if(spr&&spr.width){const hh=h+30,ww=Math.round(hh*spr.width/spr.height);ctx.drawImage(spr,170-Math.round(ww/2),y+h-hh+4,ww,hh)}
   outlined(m.name.toUpperCase(),CW/2+40,y+46,58,m.col);
   text(m.hero,CW/2+40,y+92,24,'#f3eefe','center');
-  if(m.tag){ctx.font=F(20);const tw=ctx.measureText(m.tag).width+20,tx=CW-260;
-    ctx.fillStyle=m.col;ctx.fillRect(tx,y+78,Math.round(tw),28);ctx.fillStyle='#120e1a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(m.tag,tx+tw/2,y+93);ctx.textAlign='left';ctx.textBaseline='alphabetic'}
+  if(m.tag){ctx.font=F(20);const tw=ctx.measureText(UP(m.tag)).width+20,tx=CW-260;
+    ctx.fillStyle=m.col;ctx.fillRect(tx,y+78,Math.round(tw),28);ctx.fillStyle='#120e1a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(UP(m.tag),tx+tw/2,y+93);ctx.textAlign='left';ctx.textBaseline='alphabetic'}
   ctx.restore();
 }
 function drawReward(R){
@@ -3410,7 +3411,7 @@ function hud() {
     drawCash(46,37,54);
     const title=`${WORLDS[B.w-1].n} - ${B.L}`;
     ctx.font=F(30);
-    const tw=Math.max(300,ctx.measureText(title).width+60);
+    const tw=Math.max(300,ctx.measureText(UP(title)).width+60);
     pill(CW/2-tw/2,8,tw,58);
     text(title,CW/2,37,30,'#fff','center');
     pill(975,8,215,58);
