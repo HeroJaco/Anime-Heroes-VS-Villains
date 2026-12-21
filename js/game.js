@@ -151,7 +151,7 @@ const FOES={
    Levels 1-1 to 1-3 match the average size and mix of the old random waves; 2.17 tunes the rest.
    diff = the difficulty shown on the world select (1-5 skulls). island = the owner's island picture for the world
    select, once there is one (until then it shows a stand-in, see renderWorlds); World 1's is the owner's ChatGPT Namek
-   island (2026-12-20, copied unchanged). */
+   island (2026-12-20, the second one they made, copied unchanged). */
 const WORLDS=[
   {id:1,n:'Alien Planet',sub:'Planet Namek. Frieza\'s army has landed to hunt the Dragon Balls.',foes:['blob','crawler','hulk'],boss:'frieza',hpm:1,diff:1,island:'assets/worlds/island-1.webp',
     levels:[
