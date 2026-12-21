@@ -287,6 +287,7 @@ body:has(#v-worlds.on){overflow:hidden}
   color:#f3e9ff;text-shadow:.12cqw .12cqw 0 #000;white-space:nowrap}
 .ws-diff{padding:.45cqw 1.4cqw;font:1.1cqw "Press Start 2P","Pixelify Sans",system-ui,sans-serif}
 .ws-diff > span{margin-right:.6cqw}
+.ws-diff > .ws-nlev{margin:0 0 0 .6cqw;padding-left:1.2cqw;border-left:.2cqw solid rgba(255,214,120,.45);color:#ffd76a}
 .ws-diff .ico{height:2.6cqw}
 .ws-diff .ico.off{opacity:.25}
 .ws-prog{display:flex;align-items:center;gap:1cqw}

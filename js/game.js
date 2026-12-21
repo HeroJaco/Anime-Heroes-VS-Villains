@@ -817,18 +817,20 @@ playMusic('menu');   // the game opens on the menu (it starts with the first cli
    opens it. Backdrops: the owner's space pictures, the dark teal one for Legacy and the pink one for Story
    (owner, 2026-12-20). Islands: a world's island picture (WORLDS island:, the owner's art, still to make); until
    then a stand-in: the world's battle board picture in a frame, or an empty frame for a world with no board yet. */
+// levels = how many levels each world has in that mode (owner, 2026-12-20: 15 in Legacy, 10 in Story). World 1's Legacy
+// map has 10 built so far, so its islands count to 15 and levels 11-15 are still to make.
 const WSEL={
-  legacy:{title:'Legacy',bg:'assets/world-select-legacy.webp'},
-  story:{title:'Story',bg:'assets/world-select-story.webp',soon:1},   // soon: the Story mode itself isn't built yet
+  legacy:{title:'Legacy',bg:'assets/world-select-legacy.webp',levels:15},
+  story:{title:'Story',bg:'assets/world-select-story.webp',levels:10,soon:1},   // soon: the Story mode itself isn't built yet
 };
 const WS_POS=[[50,1],[79,.56],[95,.36],[110,.3]];   // [x %, size] by how far an island is from the middle one
 let wsMode='legacy',wsAt=1,wsDrag=null,wsWheel=0;
 function wsInfo(V){   // what a world shows under it
-  if(V.soon)return {locked:1,note:'Coming soon'};
-  if(WSEL[wsMode].soon)return {soon:1,note:'Story mode: coming soon'};
-  if(!worldOpen(V.id))return {locked:1,note:`Clear ${V.id-1}-${LAST(V.id-1)} to unlock`};
-  const n=V.levels.length;
-  return {open:1,n,done:Math.min(LG.prog[V.id]||0,n),st:V.levels.reduce((a,_,i)=>a+starsOf(V.id,i+1),0)};
+  const n=Math.max(WSEL[wsMode].levels,V.levels.length);
+  if(V.soon)return {locked:1,n,note:'Coming soon'};
+  if(WSEL[wsMode].soon)return {soon:1,n,note:'Story mode: coming soon'};
+  if(!worldOpen(V.id))return {locked:1,n,note:`Clear ${V.id-1}-${LAST(V.id-1)} to unlock`};
+  return {open:1,n,done:Math.min(LG.prog[V.id]||0,V.levels.length),st:V.levels.reduce((a,_,i)=>a+starsOf(V.id,i+1),0)};
 }
 function renderWorlds(){
   const S=WSEL[wsMode];
@@ -859,7 +861,7 @@ function wsPlace(){   // moves every island to its place for the world in the mi
   const [px,py,pw,ph]=MENU.plank;
   $('#wsInfo').innerHTML=`
     <div class="ws-name"><i class="crop kit" style="--cx:${px};--cy:${py};--cw:${pw};--ch:${ph}"></i><span class="ws-wno">World ${V.id}</span><b class="sign-word"><span class="sw-x">${V.n}</span><span class="sw-f">${V.n}</span></b></div>
-    <div class="ws-diff" aria-label="Difficulty ${V.diff||1} of 5"><span>Difficulty</span>${diff}</div>
+    <div class="ws-diff" aria-label="Difficulty ${V.diff||1} of 5, ${i.n} levels"><span>Difficulty</span>${diff}<span class="ws-nlev">${i.n} levels</span></div>
     <div class="ws-prog">${i.open?`<span class="ws-pill" title="Levels cleared">${ico('check')}${i.done} / ${i.n}</span><span class="ws-pill" title="Stars">${ico('star')}${i.st} / ${i.n*3}</span><button class="ws-go">Play</button>`
       :`<span class="ws-pill note">${i.locked?ico('lock'):''}${i.note}</span>`}</div>`;
 }
@@ -890,7 +892,7 @@ $('#wsStage').addEventListener('wheel',e=>{const d=Math.abs(e.deltaX)>Math.abs(e
 document.addEventListener('keydown',e=>{
   if(view!=='worlds'||getComputedStyle($('#modal')).display!=='none')return;
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){wsTo(wsAt+(e.key==='ArrowLeft'?-1:1));e.preventDefault()}
-  else if(e.key==='Enter'&&!e.target.closest('button,input,select,textarea')){wsOpen();e.preventDefault()}
+  else if(e.key==='Enter'&&!(e.target instanceof Element&&e.target.closest('button,input,select,textarea'))){wsOpen();e.preventDefault()}
 });
 
 /* ---------------- Legacy map (step 2.3) ----------------
