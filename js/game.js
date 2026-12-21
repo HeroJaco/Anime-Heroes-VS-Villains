@@ -470,7 +470,8 @@ document.addEventListener('keydown',e=>{
    (Legacy, Roguelike, Infinite, Challenges, Back). The bar keeps Daily, Pass and Settings; the Index lives in Summon,
    Traits in Heroes, and full screen comes on by itself (Settings > Graphics).
    Positions are game pixels on a 1280 x 720 stage; crops are [x,y,w,h] in the image. A sign with "word" instead
-   of a crop is the blank wooden sign from the UI kit with its word written on in the game font, until the owner
+   of a crop is the blank wooden sign from the UI kit with its word written on in the lettering of the Summon sign
+   (Bowlby One, a free font, in the sign's colours: owner, 2026-12-20), until the owner
    draws that sign (Game modes, Heroes, Back). The background has no title since 2026-12-20 (the owner's copy without
    it), so the signs sit in the middle of the right side. */
 const MENU={
@@ -504,7 +505,7 @@ function menuSignsHTML(){
   const M=MENU;
   return M.pages[menuPage].map(m=>{
     const [,,cw,ch]=m.crop||M.plank,[x,y,bw]=m.box,bh=bw*ch/cw,soon=!m.go&&!m.page;
-    const [px,py,pw,ph]=M.plank,art=m.word?`<i class="crop kit" style="--cx:${px};--cy:${py};--cw:${pw};--ch:${ph}"></i><b class="sign-word">${m.word}</b>`:cropHTML(M.signs,m.crop,M.signsSize);
+    const [px,py,pw,ph]=M.plank,art=m.word?`<i class="crop kit" style="--cx:${px};--cy:${py};--cw:${pw};--ch:${ph}"></i><b class="sign-word"><span class="sw-x">${m.word}</span><span class="sw-f">${m.word}</span></b>`:cropHTML(M.signs,m.crop,M.signsSize);
     return `<button class="menu-sign${soon?' soon':''}${m.word?' worded':''}" data-mode="${m.id}" style="${menuBox(x,y,bw,bh)}" aria-label="${m.label}${soon?' (coming soon)':''}">${art}${soon?'<span class="ribbon">COMING SOON</span>':''}</button>`}).join('');
 }
 function menuGo(page){menuPage=page;const s=$('#menuSigns');s.innerHTML=menuSignsHTML();s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop');menuBadges();s.querySelector('.menu-sign')?.focus({preventScroll:true})}

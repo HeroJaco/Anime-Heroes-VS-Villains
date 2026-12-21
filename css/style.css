@@ -148,11 +148,16 @@ body:has(#v-menu.on){overflow:hidden}
 .menu-signs.pop .menu-sign:nth-child(4){animation-delay:.12s}.menu-signs.pop .menu-sign:nth-child(5){animation-delay:.16s}
 @keyframes menuPop{from{opacity:0;translate:0 6%;scale:.94}}
 .menu-sign.worded > .crop{position:absolute;inset:0}
-.menu-sign .sign-word{position:absolute;left:8%;right:8%;top:34%;bottom:14%;display:grid;place-items:center;line-height:1;white-space:nowrap;
-  font:700 4.1cqw "Press Start 2P","Pixelify Sans",system-ui,sans-serif;-webkit-text-stroke:.07cqw #3b1a0c;
-  background:linear-gradient(#fff6c2 50%,#ffc04a 50%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-  filter:drop-shadow(.2cqw 0 0 #3b1a0c) drop-shadow(-.2cqw 0 0 #3b1a0c) drop-shadow(0 .2cqw 0 #3b1a0c) drop-shadow(0 -.2cqw 0 #3b1a0c) drop-shadow(.15cqw .25cqw 0 #1a0c1e)}
-.menu-sign[data-mode="heroes"] .sign-word,.menu-sign[data-mode="back"] .sign-word{font-size:2.6cqw;top:36%}
+/* the words look like the lettering on the owner's SUMMON sign (owner, 2026-12-20): a chunky square font (Bowlby One,
+   free), cream on top and gold below, a red-brown edge under each letter and a dark plum outline, colours taken from that sign */
+.menu-sign .sign-word{position:absolute;left:6%;right:6%;top:33%;bottom:13%;display:grid;place-items:center;line-height:1;white-space:nowrap;
+  font:400 2.9cqw "Bowlby One","Press Start 2P",system-ui,sans-serif;letter-spacing:.01em;
+  filter:drop-shadow(.065em 0 0 #33062a) drop-shadow(-.065em 0 0 #33062a) drop-shadow(0 .065em 0 #33062a) drop-shadow(0 -.065em 0 #33062a)}
+.sign-word > span{grid-area:1/1;position:relative}
+.sign-word .sw-x{top:.07em;color:#8f1d0c}
+.sign-word .sw-f{z-index:1;background:linear-gradient(#fdd584 54%,#fdc56c 54%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.menu-sign[data-mode="heroes"] .sign-word{font-size:2.35cqw}
+.menu-sign[data-mode="back"] .sign-word{font-size:2.6cqw}
 .menu-sign .mb-alert{right:2%;top:-6%;width:2.6cqw;height:2.6cqw}
 .menu-bar{position:absolute;display:flex;gap:1cqw;align-items:center;justify-content:flex-end;line-height:1.2}
 .menu-bar button{font-size:1.4cqw;padding:.5cqw 1.3cqw}
