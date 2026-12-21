@@ -138,7 +138,7 @@ Art for the next menus, after studying Anime Pixel Defense, Anime Pixel Legends,
 
 ### Paste this style block at the start of every prompt
 
-Attach `assets/menu-bg.png` and `assets/menu-signs.png` as style references each time.
+Attach `assets/menu-bg-no-title.webp` (the menu scene; `menu-bg.png` until 2026-12-20) and `assets/menu-signs.png` as style references each time.
 
 ```
 Style: match the attached images exactly. Chibi anime pixel art, crisp square pixels (no blur, no anti-aliasing, no smooth gradients), thick dark purple-black outlines, warm dusk palette (pink, orange, purple), dark lacquered wood with gold trim and small cherry-blossom details. Japanese shrine theme. NO TEXT, NO LETTERS, NO NUMBERS anywhere in the image.
@@ -286,7 +286,7 @@ The pieces follow the ten design ideas in [DESIGN.md](DESIGN.md) Part 3: each ca
 
 ### How to make them
 
-1. **One ChatGPT message per file.** Attach these three every time as style references: `assets/menu-bg.png`, `assets/menu-signs.png` and `assets/ui-kit.png`. A prompt that needs one more reference says so.
+1. **One ChatGPT message per file.** Attach these three every time as style references: `assets/menu-bg-no-title.webp` (`menu-bg.png` until 2026-12-20), `assets/menu-signs.png` and `assets/ui-kit.png`. A prompt that needs one more reference says so.
 2. **Paste the whole prompt.** The style lines are already inside each one.
 3. **Save the result** in `art-inbox/chatgpt/ui/` under the file name given (.png or .webp). Claude checks it: a truly see-through background, no text, pieces separate, the pixel look. Once you OK it, Claude copies it into `assets/` under that name and puts it in the game.
 

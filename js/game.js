@@ -471,24 +471,25 @@ document.addEventListener('keydown',e=>{
    Traits in Heroes, and full screen comes on by itself (Settings > Graphics).
    Positions are game pixels on a 1280 x 720 stage; crops are [x,y,w,h] in the image. A sign with "word" instead
    of a crop is the blank wooden sign from the UI kit with its word written on in the game font, until the owner
-   draws that sign (Game modes, Heroes, Back). The signs sit below the title painted in the background. */
+   draws that sign (Game modes, Heroes, Back). The background has no title since 2026-12-20 (the owner's copy without
+   it), so the signs sit in the middle of the right side. */
 const MENU={
-  bg:'assets/menu-bg.png',
+  bg:'assets/menu-bg-no-title.webp',
   hero:'assets/menu-hero.png',heroCrop:[42,7,919,1529],heroBox:{x:60,feet:700,h:520},
   signs:'assets/menu-signs.png',signsSize:[1536,1024],
   plank:[758,14,750,242],   // the blank sign in assets/ui-kit.png (the screen-title plaque)
   pages:{ // go: a view to open; page: another page of signs; neither = "Coming soon"
     home:[
-      {id:'modes',     label:'Game modes',word:'Game modes',box:[740,278,480],page:'modes'},
-      {id:'summon',    label:'Summon',    crop:[816,388,699,240],box:[728,458,245],go:'summon'},
-      {id:'heroes',    label:'Heroes',    word:'Heroes',box:[987,460,245],go:'team'},
+      {id:'modes',     label:'Game modes',word:'Game modes',box:[740,178,480],page:'modes'},
+      {id:'summon',    label:'Summon',    crop:[816,388,699,240],box:[728,358,245],go:'summon'},
+      {id:'heroes',    label:'Heroes',    word:'Heroes',box:[987,360,245],go:'team'},
     ],
     modes:[
-      {id:'legacy',    label:'Legacy',    crop:[125,10,1286,339],box:[740,270,480],go:'play'},
-      {id:'roguelike', label:'Roguelike', crop:[17,388,692,240], box:[720,410,245]},
-      {id:'infinite',  label:'Infinite',  crop:[17,704,695,238], box:[975,410,245]},
-      {id:'challenges',label:'Challenges',crop:[817,704,698,238],box:[720,512,245]},
-      {id:'back',      label:'Back',      word:'Back',box:[980,516,235],page:'home'},
+      {id:'legacy',    label:'Legacy',    crop:[125,10,1286,339],box:[740,150,480],go:'play'},
+      {id:'roguelike', label:'Roguelike', crop:[17,388,692,240], box:[720,296,245]},
+      {id:'infinite',  label:'Infinite',  crop:[17,704,695,238], box:[975,296,245]},
+      {id:'challenges',label:'Challenges',crop:[817,704,698,238],box:[720,402,245]},
+      {id:'back',      label:'Back',      word:'Back',box:[980,406,235],page:'home'},
     ],
   },
   bar:{x:330,y:620,w:890,h:60},
