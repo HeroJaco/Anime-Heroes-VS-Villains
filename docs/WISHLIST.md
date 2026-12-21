@@ -16,6 +16,9 @@ What the owner wants:
 - Each world shows its name and how much of it you've completed.
 - Clicking a world goes to the level screen we already have (the Legacy map), where you scroll
   across that world's 10 levels (Namek for World 1).
+- Later the same day (second reference, `art-inbox/ui-refs/world-islands-select-2.webp`): "this will be
+  applicable for both the legacy and normal story". One world select screen, used by Legacy and by the
+  summon-side Story mode (not built yet), each showing its own progress.
 
 Notes for planning:
 - The game has two worlds so far: World 1 Alien Planet (Namek) and World 2 Marineford.
