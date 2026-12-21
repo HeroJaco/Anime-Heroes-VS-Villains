@@ -472,7 +472,7 @@ The settings are saved on the device, in `ahvv-settings`, shared by dev mode and
 
 The owner's rules for every menu screen, starting with the Phase UI screens in [ROADMAP.md](ROADMAP.md) (team view, index, summon, daily login, battle pass).
 
-- **Our look stays ours.** Every screen uses our own UI art: the UI kit, rarity frames, cherry blossoms, lacquered wood and gold, the pixel font (since 2026-12-20 the owner's ArcadeClassic, all capitals, with Pixelify Sans behind it).
+- **Our look stays ours.** Every screen uses our own UI art: the UI kit, rarity frames, cherry blossoms, lacquered wood and gold, the pixel font (since 2026-12-20 Press Start 2P in capitals, a free stand-in for the owner's ArcadeClassic, whose licence keeps it offline).
 - **Learn from other games, never copy them.** The owner's reference screenshots (in `art-inbox/ui-refs/`, not tracked) are studied for *why* they work. Their parts, layouts, events, titles and names are never copied.
 - **No special events for now.** Build the basic, normal version of each screen: one always-on battle pass, the world banners, a daily login. Event passes, limited banners, event tabs and countdown timers wait until the game has events.
 

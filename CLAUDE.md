@@ -66,9 +66,10 @@ A Plants vs. Zombies-style lane-defense game with pixel-art anime heroes (the "p
 - `index.html`: page layout (loading screen, nav, views, battle canvas)
 - `dev.html`: opens `index.html?dev`, dev mode for testing: its own save (`chibi-lane-save-dev`), every Legacy level and hero unlocked, gems and tokens topped up; the DEV MODE badge resets it
 - `css/style.css`: all styles
-- `css/font-arcade.css`: the owner's ArcadeClassic font (2026-12-20), embedded as base64 so it also loads from disk, with the
-  space after L and T tightened (advance widths only). Git-ignored and never committed or put online: its licence is
-  non-commercial only, and it may not be shared without the author's permission. Without it the game uses Pixelify Sans.
+- Game font (owner, 2026-12-20): Press Start 2P, free (SIL Open Font Licence), loaded from Google Fonts by the
+  `@font-face` at the end of `css/style.css`; all text in capitals. It stands in for the owner's ArcadeClassic, whose
+  licence (non-commercial only, no sharing without the author's permission) keeps it out of git and off the live site:
+  its file `css/font-arcade.css` is in the archive, with how to bring it back in `ARCHIVE-LOG.md`.
 - `js/loader.js`: loading screen
 - `js/sprites-w1.js` and `js/sprites-w1-hd.js`: the owner's World 1 sprites built by `tools/build_sprites.py` (1x for the Classic look, 3x for the Sharp look). Never edit by hand.
 - `js/hero-art.js`: custom hero portraits as base64 PNG. Keep them embedded: `game.js` reads their pixels to centre sprites, which browsers block for image files opened from disk.
