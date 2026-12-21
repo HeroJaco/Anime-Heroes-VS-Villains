@@ -247,7 +247,7 @@ let SHARP=localStorage.getItem(LOOK_KEY)!=='classic'&&typeof SPRITE_PNG_HD!=='un
    mode and the real game share them; gems and redeemed codes stay in the game save (save.codes). */
 const SET_KEY='ahvv-settings';
 const SET_DEF={masterOn:1,masterVol:100,musicOn:1,musicVol:70,sfxOn:1,sfxVol:80,
-  effects:'high',shake:1,dmgNums:1,lowDetail:0,placeTiles:1,showRange:1,speed:1,autoPause:1,skipSummon:0};
+  effects:'high',shake:1,dmgNums:1,lowDetail:0,placeTiles:1,showRange:1,speed:1,autoPause:1,skipSummon:0,fullscreen:1};
 const SET=Object.assign({},SET_DEF);
 try{Object.assign(SET,JSON.parse(localStorage.getItem(SET_KEY))||{})}catch(e){}
 const saveSet=()=>{try{localStorage.setItem(SET_KEY,JSON.stringify(SET))}catch(e){}};
@@ -411,27 +411,36 @@ const boardImg=w=>{const c=BG_SHARP[w];return HIRES()&&c&&c.complete&&c.naturalW
 /* ---------------- views ---------------- */
 let view='menu';
 function show(v){
+  if(v==='traits'){tmTraits=true;teamSide='summon';v='team'}   // Traits is a tab in Heroes since 2026-12-20
   view=v;if(v!=='battle')playMusic('menu');document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   scrollTo(0,0);if(v==='menu')menuBadges();
-  ({play:renderPlay,team:renderTeam,summon:renderSummon,traits:renderTraits,index:renderIndex,pass:renderPass}[v]||(()=>{}))();
+  ({play:renderPlay,team:renderTeam,summon:renderSummon,index:renderIndex,pass:renderPass}[v]||(()=>{}))();
   cur();
 }
 // step 2.2b: no tab bar. Every screen is reached from the home menu and only leads back to it
 // (its corner close button, its Menu button, or Esc). Battles return to the world list as before.
 document.addEventListener('click',e=>{if(e.target.closest('.go-home'))show('menu')});
 /* ---------------- full screen ----------------
-   The whole page goes full screen (so pop-ups still show over the battle). A Full screen button sits in the
-   menu bar and under the battle; F toggles it anywhere. Esc leaves full screen (the browser handles that). */
+   The whole page goes full screen (so pop-ups still show over the battle). Since 2026-12-20 it is always on (owner:
+   "the game should always kind of be full screen"), with no button for it. Browsers only allow full screen right
+   after a click or key press, so the first one (the loading screen's "press to start") turns it on, and after Esc
+   (the browser's way out) the next click in the game turns it back on. Settings > Graphics > Full screen turns
+   this off and on; so does F. iPhones have no full screen for web pages, so nothing happens there. */
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
-function toggleFullscreen(){
-  const d=document.documentElement;
-  if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);
-  else{const go=d.requestFullscreen||d.webkitRequestFullscreen;if(go){const p=go.call(d);if(p&&p.catch)p.catch(()=>{})}}
+function goFull(){
+  if(fsEl())return;
+  const d=document.documentElement,go=d.requestFullscreen||d.webkitRequestFullscreen;
+  if(go)try{const p=go.call(d);if(p&&p.catch)p.catch(()=>{})}catch(e){}
 }
-function fsSync(){
-  const on=!!fsEl();document.body.classList.toggle('fs',on);
-  document.querySelectorAll('.fs-btn').forEach(b=>{const n=[...b.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());if(n)n.nodeValue=on?'Exit full screen':'Full screen'});
-}
+function leaveFull(){if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document)}
+function toggleFullscreen(){SET.fullscreen=SET.fullscreen?0:1;saveSet();SET.fullscreen?goFull():leaveFull();if(setOpen())renderSettings()}
+function fsSync(){document.body.classList.toggle('fs',!!fsEl())}
+// any click in the game turns it (back) on; the Settings switches are left out so turning it off never flashes it on
+document.addEventListener('click',e=>{if(SET.fullscreen&&!fsEl()&&!e.target.closest('.set-tog'))goFull()},true);
+// the intro and loading screens also start on a key press
+window.addEventListener('keydown',e=>{
+  if(SET.fullscreen&&($('#game-image-loader')||$('#game-intro'))&&!['Tab','Shift','Control','Alt','Meta','Escape','F11'].includes(e.key))goFull();
+},true);
 // Look switch (Sharp / Classic): the Look button or V, at any time, even mid-battle, to compare
 const lookLabel=()=>SHARP?'Look: Sharp':'Look: Classic';
 function toggleLook(){
@@ -445,48 +454,68 @@ document.addEventListener('keydown',e=>{
   if((e.key==='v'||e.key==='V')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)&&!$('#game-image-loader'))toggleLook();
 });
 document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
-document.addEventListener('click',e=>{if(e.target.closest('.fs-btn'))toggleFullscreen()});
 document.addEventListener('keydown',e=>{
   if((e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)&&!$('#game-image-loader'))toggleFullscreen();
 });
 
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&view==='play'&&picking){setPicking(false);return}   // Esc leaves the team pick first
-  if(e.key==='Escape'&&['play','team','summon','traits','index','pass'].includes(view)&&getComputedStyle($('#modal')).display==='none')show('menu');
+  if(e.key==='Escape'&&['play','team','summon','index','pass'].includes(view)&&getComputedStyle($('#modal')).display==='none')show('menu');
 });
 
-/* ---------------- main menu (step 1.9) ----------------
+/* ---------------- main menu (step 1.9; condensed 2026-12-20) ----------------
    The owner's art: background, one sheet of mode signs, and a featured hero.
    Change MENU.hero (and heroCrop) to feature a new hero each update.
-   Positions are game pixels on a 1280 x 720 stage; crops are [x,y,w,h] in the image. */
+   Two pages of signs on the same stage (owner, 2026-12-20): home (Game modes, Summon, Heroes) and Game modes
+   (Legacy, Roguelike, Infinite, Challenges, Back). The bar keeps Daily, Pass and Settings; the Index lives in Summon,
+   Traits in Heroes, and full screen comes on by itself (Settings > Graphics).
+   Positions are game pixels on a 1280 x 720 stage; crops are [x,y,w,h] in the image. A sign with "word" instead
+   of a crop is the blank wooden sign from the UI kit with its word written on in the game font, until the owner
+   draws that sign (Game modes, Heroes, Back). The signs sit below the title painted in the background. */
 const MENU={
   bg:'assets/menu-bg.png',
   hero:'assets/menu-hero.png',heroCrop:[42,7,919,1529],heroBox:{x:60,feet:700,h:520},
   signs:'assets/menu-signs.png',signsSize:[1536,1024],
-  modes:[ // go: a view to open; no go = "Coming soon"
-    {id:'legacy',    label:'Legacy',    crop:[125,10,1286,339],box:[740,215,480],go:'play'},
-    {id:'roguelike', label:'Roguelike', crop:[17,388,692,240], box:[720,375,245]},
-    {id:'summon',    label:'Summon',    crop:[816,388,699,240],box:[975,375,245],go:'summon'},
-    {id:'infinite',  label:'Infinite',  crop:[17,704,695,238], box:[720,480,245]},
-    {id:'challenges',label:'Challenges',crop:[817,704,698,238],box:[975,480,245]},
-  ],
-  bar:{x:330,y:620,w:890,h:60},   // wider since Full screen and Look joined Team and Traits, and again for Daily and Index (Phase UI)
+  plank:[758,14,750,242],   // the blank sign in assets/ui-kit.png (the screen-title plaque)
+  pages:{ // go: a view to open; page: another page of signs; neither = "Coming soon"
+    home:[
+      {id:'modes',     label:'Game modes',word:'Game modes',box:[740,278,480],page:'modes'},
+      {id:'summon',    label:'Summon',    crop:[816,388,699,240],box:[728,458,245],go:'summon'},
+      {id:'heroes',    label:'Heroes',    word:'Heroes',box:[987,460,245],go:'team'},
+    ],
+    modes:[
+      {id:'legacy',    label:'Legacy',    crop:[125,10,1286,339],box:[740,270,480],go:'play'},
+      {id:'roguelike', label:'Roguelike', crop:[17,388,692,240], box:[720,410,245]},
+      {id:'infinite',  label:'Infinite',  crop:[17,704,695,238], box:[975,410,245]},
+      {id:'challenges',label:'Challenges',crop:[817,704,698,238],box:[720,512,245]},
+      {id:'back',      label:'Back',      word:'Back',box:[980,516,235],page:'home'},
+    ],
+  },
+  bar:{x:330,y:620,w:890,h:60},
 };
+let menuPage='home';
 const pct=(v,of)=>(v/of*100).toFixed(3)+'%';
+const menuBox=(x,y,bw,bh)=>`left:${pct(x,1280)};top:${pct(y,720)};width:${pct(bw,1280)};height:${pct(bh,720)}`;
 function cropHTML(src,[cx,cy,cw,ch],[iw,ih]){ // shows only the [cx,cy,cw,ch] part of the image, scaled to fill its box
   return `<span class="menu-crop" style="inset:0"><img src="${src}" alt="" draggable="false" style="width:${pct(iw,cw)};left:-${pct(cx,cw)};top:-${pct(cy,ch)}"></span>`;
 }
+function menuSignsHTML(){
+  const M=MENU;
+  return M.pages[menuPage].map(m=>{
+    const [,,cw,ch]=m.crop||M.plank,[x,y,bw]=m.box,bh=bw*ch/cw,soon=!m.go&&!m.page;
+    const [px,py,pw,ph]=M.plank,art=m.word?`<i class="crop kit" style="--cx:${px};--cy:${py};--cw:${pw};--ch:${ph}"></i><b class="sign-word">${m.word}</b>`:cropHTML(M.signs,m.crop,M.signsSize);
+    return `<button class="menu-sign${soon?' soon':''}${m.word?' worded':''}" data-mode="${m.id}" style="${menuBox(x,y,bw,bh)}" aria-label="${m.label}${soon?' (coming soon)':''}">${art}${soon?'<span class="ribbon">COMING SOON</span>':''}</button>`}).join('');
+}
+function menuGo(page){menuPage=page;const s=$('#menuSigns');s.innerHTML=menuSignsHTML();s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop');menuBadges();s.querySelector('.menu-sign')?.focus({preventScroll:true})}
 function buildMenu(){
   const M=MENU,st=$('#menuStage');
   const [hx,hy,hw,hh]=M.heroCrop,hb=M.heroBox,w=hb.h*hw/hh;
-  const box=(x,y,bw,bh)=>`left:${pct(x,1280)};top:${pct(y,720)};width:${pct(bw,1280)};height:${pct(bh,720)}`;
   st.innerHTML=`<img class="menu-bg" src="${M.bg}" alt="" draggable="false">
-    <div class="menu-hero" style="${box(hb.x,hb.feet-hb.h,w,hb.h)}">${cropHTML(M.hero,M.heroCrop,[1024,1536])}</div>
-    ${M.modes.map(m=>{const [,,cw,ch]=m.crop,[x,y,bw]=m.box,bh=bw*ch/cw;
-      return `<button class="menu-sign${m.go?'':' soon'}" data-mode="${m.id}" style="${box(x,y,bw,bh)}" aria-label="${m.label}${m.go?'':' (coming soon)'}">${cropHTML(M.signs,m.crop,M.signsSize)}${m.go?'':'<span class="ribbon">COMING SOON</span>'}</button>`}).join('')}
-    <div class="menu-bar" style="${box(M.bar.x,M.bar.y,M.bar.w,M.bar.h)}">
+    <div class="menu-hero" style="${menuBox(hb.x,hb.feet-hb.h,w,hb.h)}">${cropHTML(M.hero,M.heroCrop,[1024,1536])}</div>
+    <div class="menu-signs" id="menuSigns">${menuSignsHTML()}</div>
+    <div class="menu-bar" style="${menuBox(M.bar.x,M.bar.y,M.bar.w,M.bar.h)}">
       <span class="menu-cur"><span id="mGems"></span><span id="mToks"></span></span>
-      <button data-go="daily">Daily</button><button data-go="pass">Pass</button><button data-go="team">Heroes</button><button data-go="index">Index</button><button data-go="traits">Traits</button><button class="fs-btn">${fsEl()?'Exit full screen':'Full screen'}</button><button class="set-btn">⚙ Settings</button>
+      <button data-go="daily">Daily</button><button data-go="pass">Pass</button><button class="set-btn">Settings</button>
     </div>`;
   // the hero image is 1024 x 1536; size it from its real size once loaded, in case the owner swaps it
   const him=st.querySelector('.menu-hero img');
@@ -496,18 +525,21 @@ function buildMenu(){
     const s=e.target.closest('.menu-sign'),g=e.target.closest('[data-go]');
     if(g)return g.dataset.go==='daily'?openDaily():show(g.dataset.go);
     if(!s)return;
-    const m=M.modes.find(o=>o.id===s.dataset.mode);
+    const m=M.pages[menuPage].find(o=>o.id===s.dataset.mode);
+    if(m.page)return menuGo(m.page);
     if(m.go)return show(m.go);
     s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake');
   });
   cur();
 }
 buildMenu();
-/* Menu badges (Phase UI): a red "!" on a menu button when something waits behind it (a NEW find in the Index,
-   a daily reward to claim, a pass reward ready). */
+// Esc on the Game modes page goes back to the home page
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view==='menu'&&menuPage!=='home'&&$('#daily').hidden&&getComputedStyle($('#modal')).display==='none')menuGo('home')});
+/* Menu badges (Phase UI): a red "!" on a menu button when something waits behind it (a daily reward to claim, a pass
+   reward ready) and on the Summon sign when the Index (inside Summon) has a NEW find. */
 function menuBadges(){
-  const need={index:typeof anyNew==='function'&&anyNew(),daily:typeof dailyReady==='function'&&dailyReady(),pass:typeof passAnyReady==='function'&&passAnyReady()};
-  document.querySelectorAll('.menu-bar [data-go]').forEach(b=>{const k=b.dataset.go;if(!(k in need))return;
+  const need={daily:typeof dailyReady==='function'&&dailyReady(),pass:typeof passAnyReady==='function'&&passAnyReady(),summon:typeof anyNew==='function'&&anyNew()};
+  document.querySelectorAll('.menu-bar [data-go], .menu-sign[data-mode="summon"]').forEach(b=>{const k=b.dataset.go||b.dataset.mode;if(!(k in need))return;
     let i=b.querySelector('.mb-alert');if(need[k]&&!i){b.insertAdjacentHTML('beforeend',`<span class="mb-alert" aria-label="(something new)">${ico('alert')}</span>`)}else if(!need[k]&&i)i.remove()});
 }
 
@@ -523,9 +555,9 @@ const KIT={
   tabOn:{r:[762,284,356,140],cap:70},tabOff:{r:[1138,284,360,140],cap:70},
 };
 const BUTTON_SKINS=[   // which buttons get which colour; the first match wins
-  ['#mretry','green'],['.set-close','green'],['.set-redeem','gold'],['.set-reset','blue'],['.set-act','blue'],['.set-btn','gold'],['#mback','blue'],['#bquit','red'],['.fs-btn','blue'],['.look-btn','blue'],['.menu-bar button','blue'],['.to-menu','blue'],
+  ['#mretry','green'],['.set-close','green'],['.set-redeem','gold'],['.set-reset','blue'],['.set-act','blue'],['.set-btn','gold'],['#mback','blue'],['#bquit','red'],['.look-btn','blue'],['.menu-bar button','blue'],['.to-menu','blue'],
   ['.lg-play','green'],['.lg-back','blue'],['.pull button','gold'],['.sm-pull','gold'],['.sm-ok','green'],['.sm-skip','blue'],
-  ['.tm-act.add','green'],['.tm-act.rem','red'],['.tm-up','gold'],['.tm-traits','blue'],['.tm-go','blue'],['.ix-open','blue'],['.sm-oddsbtn','blue'],['.sm-skipset','blue'],['.dl-claim','green'],['.ps-all','gold'],
+  ['.tm-act.add','green'],['.tm-act.rem','red'],['.tm-up','gold'],['.tm-traits','blue'],['.tm-roll','gold'],['.tm-auto','blue'],['.tm-go','blue'],['.ix-open','blue'],['.sm-oddsbtn','blue'],['.sm-skipset','blue'],['.dl-claim','green'],['.ps-all','gold'],
 ];
 const cropVars=([x,y,w,h])=>`--cx:${x};--cy:${y};--cw:${w};--ch:${h}`;
 function skinHTML(name){
@@ -589,7 +621,7 @@ const SETTINGS_TABS=[
     {type:'toggle',key:'shake',label:'Camera shake',hint:'Bosses, bombs and special moves shake the screen'},
     {type:'toggle',key:'dmgNums',label:'Damage numbers'},
     {type:'toggle',key:'lowDetail',label:'Low detail mode',hint:'For slow phones: Classic look, Low effects, no idle animation',then:()=>loadSprites()},
-    {type:'button',label:'Full screen',cls:'fs-btn',text:()=>fsEl()?'Exit full screen':'Full screen'},
+    {type:'toggle',key:'fullscreen',label:'Full screen',hint:'The game fills your screen by itself. Esc leaves it until your next click; F switches it too.',then:()=>SET.fullscreen?goFull():leaveFull()},
   ]},
   {id:'gameplay',label:'Gameplay',rows:[
     {type:'toggle',key:'placeTiles',label:'Show free tiles',hint:'Light up the tiles you can use while placing a hero'},
@@ -671,7 +703,7 @@ $('#mbody').addEventListener('click',e=>{
   if(r.type==='toggle')setRow(r,rowVal(r)?0:1);
   else if(r.type==='choice')setRow(r,r.opts[+b.dataset.j][0]);
   else if(r.type==='volume'){SET[r.key+'On']=SET[r.key+'On']?0:1;saveSet();applyAudio()}
-  else if(r.type==='button'){if(r.act)r.act();return}   // full screen: the shared handler toggles it and relabels the button
+  else if(r.type==='button'){if(r.act)r.act();return}
   renderSettings(`[data-i="${i}"]${b.dataset.j!=null?`[data-j="${b.dataset.j}"]`:''}`);
 });
 $('#mbody').addEventListener('submit',e=>{
@@ -1017,7 +1049,9 @@ function statRows(id,side){
 
 let teamSide='legacy',tmSel={legacy:null,summon:null},tmQ='',tmRole=null,tmEl=null,tmSort='rar',tmMsg='',tmDrag=null;
 let upAsk=null;   // the hero whose upgrade button is waiting for a second tap (so a stray click never spends gems)
-let traitPick=null;   // the hero the Traits screen opens on (from the team view's Traits button)
+/* Traits (a tab in Heroes since 2026-12-20; it was its own screen): summon heroes only. tmGoal = the auto-roll target,
+   tmLog = what the last roll did. */
+let tmTraits=false,tmGoal='E',tmLog='';
 const RAR_ORDER={M:0,E:1,R:2};
 function tmList(){
   const side=teamSide,q=tmQ.trim().toLowerCase();
@@ -1044,11 +1078,20 @@ function tmSlotsHTML(){
         <span class="tm-snm ${d.rar}">${d.n}</span>`
       :`<span class="tm-slot crop kit empty"><b>${i+1}</b></span><span class="tm-snm empty">Empty</span>`}</div>`}).join('');
 }
+// the chosen hero's picture, name and pills at the top of the side panel
+function tmTopHTML(id,side){
+  const d=HEROES[id],own=owns(id,side),el=d.element;
+  const pills=`<span class="tm-pill ${d.rar}">${RN[d.rar]}</span><span class="tm-pill">${ico(d.role)}${ROLE_NAME[d.role]||d.role}</span>${el?`<span class="tm-pill el" style="--c:${ELEMENTS[el].col}">${ico(el)}${EL_NAME[el]}</span>`:''}`;
+  return `<div class="tm-top">
+      <span class="rframe crop rf ${d.rar}${own?'':' locked'}"><img src="${IMG[id]}" alt="">${own?'':`<span class="tm-lockpic">${ico('lock')}</span>`}<span class="rname">${d.n}</span></span>
+      <div class="tm-who"><h3>${d.n}</h3><div class="tm-t">${d.t}</div><div class="tm-pills">${pills}</div></div>
+    </div>`;
+}
 function tmSideHTML(){
+  if(tmTraits)return tmTraitHTML();
   const side=teamSide,legacy=side==='legacy',id=tmSel[side];
   if(!id)return `<p class="tm-pick">Click a hero to see what they do.</p>`;
-  const d=HEROES[id],own=owns(id,side),load=teamOf(side),inT=load.includes(id),el=d.element,o=save.own[id];
-  const pills=`<span class="tm-pill ${d.rar}">${RN[d.rar]}</span><span class="tm-pill">${ico(d.role)}${ROLE_NAME[d.role]||d.role}</span>${el?`<span class="tm-pill el" style="--c:${ELEMENTS[el].col}">${ico(el)}${EL_NAME[el]}</span>`:''}`;
+  const d=HEROES[id],own=owns(id,side),load=teamOf(side),inT=load.includes(id),o=save.own[id];
   let better='',act='';
   if(!own){
     better=`<div class="tm-h">How to get</div><p class="tm-txt">${howToGet(id,side)}</p>`;
@@ -1071,15 +1114,31 @@ function tmSideHTML(){
     act=`<button class="tm-act ${inT?'rem':'add'}" ${full||last?'disabled':''}>${inT?'Take out of team':'Add to team'}</button>
       ${full?'<p class="tm-why">Your team is full: take a hero out first.</p>':last?'<p class="tm-why">A team needs at least one hero.</p>':''}`;
   }
-  return `<div class="tm-top">
-      <span class="rframe crop rf ${d.rar}${own?'':' locked'}"><img src="${IMG[id]}" alt="">${own?'':`<span class="tm-lockpic">${ico('lock')}</span>`}<span class="rname">${d.n}</span></span>
-      <div class="tm-who"><h3>${d.n}</h3><div class="tm-t">${d.t}</div><div class="tm-pills">${pills}</div></div>
-    </div>
+  return `${tmTopHTML(id,side)}
     <div class="tm-stats">${statRows(id,side)}</div>
     <div class="tm-move">${d.move?`<b>${d.move}</b> `:''}${d.d}</div>
     ${better}<div class="tm-actbox">${act}</div>`;
 }
-function tmHelp(){return tmMsg||'Click a hero to see them · double-click or drag one to a slot to add it · click a slot to take it out'}
+// the Traits tab's side panel: the chosen hero's trait, the odds, and the Roll and Auto-roll buttons
+function tmTraitHTML(){
+  const id=tmSel.summon;
+  if(!id)return `<p class="tm-pick">Click a hero you own to give them a trait.</p>`;
+  const own=owns(id,'summon'),tr=own&&save.own[id].tr&&TRAITS[save.own[id].tr];
+  if(!own)return `${tmTopHTML(id,'summon')}<div class="tm-h">How to get</div><p class="tm-txt">${howToGet(id,'summon')}</p><p class="tm-txt">Summon them first, then give them a trait here.</p>`;
+  const none=save.tok<1;
+  return `${tmTopHTML(id,'summon')}
+    <div class="tm-trait tt-now"><span>Trait</span><b${tr?` style="color:${RCOL[tr.r]}"`:''}>${tr?tr.n:'None'}</b>${tr?'':'<em>Roll to give them a trait.</em>'}</div>
+    <div class="tm-h">Trait odds</div>
+    <div class="tt-odds">${Object.entries(TRAITS).map(([k,t])=>`<div class="tt-row${tr&&tr===t?' on':''}" style="--c:${RCOL[t.r]}"><b>${t.n}</b><span>${t.d}</span><i>${num(t.w/TW*100)}%</i></div>`).join('')}</div>
+    <div class="tm-actbox">
+      <p class="tt-log" aria-live="polite">${tmLog||(none?'No reroll tokens left. Codes and the pass give more.':'Each roll uses 1 reroll token.')}</p>
+      <button class="tm-roll" ${none?'disabled':''}>Roll · ${ico('token')} 1</button>
+      <label class="tt-auto">Auto-roll stops at <select id="tmGoal" aria-label="Auto-roll stops at"><option value="E"${tmGoal==='E'?' selected':''}>Epic+</option><option value="M"${tmGoal==='M'?' selected':''}>Mythic</option></select></label>
+      <button class="tm-auto" ${none?'disabled':''}>Auto-roll</button>
+    </div>`;
+}
+function tmHelp(){return tmMsg||(tmTraits?'Click a hero you own · Roll gives a random trait · Auto-roll keeps rolling until it hits the rarity you pick'
+  :'Click a hero to see them · double-click or drag one to a slot to add it · click a slot to take it out')}
 function renderTeam(){
   const side=teamSide,legacy=side==='legacy',all=sideHeroes(side),load=teamOf(side);
   if(!tmSel[side]||!HEROES[tmSel[side]])tmSel[side]=load[0]||all[0]||null;
@@ -1092,11 +1151,12 @@ function renderTeam(){
     <button class="xbtn crop kit go-home tm-x" aria-label="Back to the menu" title="Back to the menu"></button>
     <h2 class="plaque crop kit tm-title">Heroes</h2>
     <div class="tm-cur" id="tmCur"></div>
-    <div class="tm-tabs" id="teamTabs" role="group" aria-label="Which team"><button data-side="legacy" aria-pressed="${legacy}">Legacy team</button><button data-side="summon" aria-pressed="${!legacy}">Summon team</button></div>
-    <div class="tm-main" id="tmMain">
-      <div class="tm-head"><h3>${legacy?'Legacy team':'Summon team'} <span id="tmCount"></span></h3>
+    <div class="tm-tabs" id="teamTabs" role="group" aria-label="Which team, or traits"><button data-side="legacy" aria-pressed="${legacy&&!tmTraits}">Legacy team</button><button data-side="summon" aria-pressed="${!legacy&&!tmTraits}">Summon team</button><button data-traits="1" aria-pressed="${tmTraits}">Traits</button></div>
+    <div class="tm-main${tmTraits?' traits':''}" id="tmMain">
+      ${tmTraits?`<div class="tm-head"><h3>Traits</h3><span>Summon heroes only · a trait stays until you roll again · Legacy never uses traits</span></div>`
+      :`<div class="tm-head"><h3>${legacy?'Legacy team':'Summon team'} <span id="tmCount"></span></h3>
         <span>${legacy?'For story levels · base stats, one gem upgrade each':'For summon modes (coming soon) · stars and traits count'}</span></div>
-      <div class="tm-slots" id="tmSlots"></div>
+      <div class="tm-slots" id="tmSlots"></div>`}
       <div class="tm-tools">
         <input type="search" id="tmQ" placeholder="Search heroes" aria-label="Search heroes" value="${tmQ.replace(/"/g,'&quot;')}">
         <div class="tm-chips" role="group" aria-label="Role">${roles.map(r=>chip('role',r,tmRole===r,ROLE_NAME[r]||r)).join('')}</div>
@@ -1114,9 +1174,8 @@ function renderTeam(){
 function tmRefresh(){
   const side=teamSide,all=sideHeroes(side),load=teamOf(side);
   $('#tmCur').innerHTML=`<span>${ico('gem')}<b>${save.gems}</b></span>${side==='summon'?`<span>${ico('token')}<b>${save.tok}</b></span>`:''}`;
-  $('#tmCount').textContent=load.length+' / 6';
+  if(!tmTraits){$('#tmCount').textContent=load.length+' / 6';$('#tmSlots').innerHTML=tmSlotsHTML()}
   $('#tmOwned').textContent=`Owned ${all.filter(id=>owns(id,side)).length} / ${all.length}`;
-  $('#tmSlots').innerHTML=tmSlotsHTML();
   const list=tmList();
   $('#tmGrid').innerHTML=list.length?list.map(tmTile).join(''):'<p class="tm-none">No heroes match.</p>';
   $('#tmSide').innerHTML=tmSideHTML();
@@ -1148,26 +1207,29 @@ function tmToggle(id){
       if(!LG.up[id]&&save.gems>=UP_COST){if(upAsk!==id)upAsk=id;else{save.gems-=UP_COST;LG.up[id]=1;upAsk=null;persist()}}
       tmRefresh();return}
     if(upAsk){upAsk=null;if(!t.closest('.tm-side'))$('#tmSide').innerHTML=tmSideHTML()}
-    const tab=t.closest('#teamTabs button[data-side]');
-    if(tab){if(tab.dataset.side!==side){teamSide=tab.dataset.side;tmMsg='';renderTeam()}return}
+    const tab=t.closest('#teamTabs button');
+    if(tab){const tr=!!tab.dataset.traits,to=tr?'summon':tab.dataset.side;
+      if(tr!==tmTraits||to!==side){tmTraits=tr;teamSide=to;tmMsg='';tmLog='';renderTeam()}return}
+    if(t.closest('.tm-roll')){traitRoll(false);return}
+    if(t.closest('.tm-auto')){traitRoll(true);return}
     const chip=t.closest('.tm-chip');
     if(chip){if(chip.dataset.role)tmRole=tmRole===chip.dataset.role?null:chip.dataset.role;else tmEl=tmEl===chip.dataset.el?null:chip.dataset.el;tmRefresh();return}
     const slot=t.closest('.tm-slot[data-id]');
     if(slot){tmToggle(slot.dataset.id);return}
     const tile=t.closest('.tm-tile');
-    if(tile){tmSel[side]=tile.dataset.id;tmMsg='';
+    if(tile){tmSel[side]=tile.dataset.id;tmMsg='';tmLog='';
       st.querySelectorAll('.tm-tile').forEach(b=>{const on=b===tile;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on)});
       $('#tmSide').innerHTML=tmSideHTML();$('#tmHelp').textContent=tmHelp();
       if(matchMedia('(max-aspect-ratio:1/1)').matches)$('#tmSide').scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'start'});   // phones: the details sit below
       return}
     if(t.closest('.tm-act')){tmToggle(tmSel[side]);return}
-    const tr=t.closest('.tm-traits');if(tr){traitPick=tr.dataset.id;show('traits');return}
+    const tr=t.closest('.tm-traits');if(tr){tmTraits=true;tmSel.summon=tr.dataset.id;tmMsg='';tmLog='';renderTeam();return}
     const go=t.closest('.tm-go');if(go){show(go.dataset.go);return}
   });
-  st.addEventListener('dblclick',e=>{const tile=e.target.closest('.tm-tile:not(.locked)');if(tile&&!teamOf(teamSide).includes(tile.dataset.id))tmToggle(tile.dataset.id)});
+  st.addEventListener('dblclick',e=>{const tile=!tmTraits&&e.target.closest('.tm-tile:not(.locked)');if(tile&&!teamOf(teamSide).includes(tile.dataset.id))tmToggle(tile.dataset.id)});
   st.addEventListener('input',e=>{if(e.target.id!=='tmQ')return;tmQ=e.target.value;const list=tmList();
     $('#tmGrid').innerHTML=list.length?list.map(tmTile).join(''):'<p class="tm-none">No heroes match.</p>'});
-  st.addEventListener('change',e=>{if(e.target.id==='tmSort'){tmSort=e.target.value;tmRefresh()}});
+  st.addEventListener('change',e=>{if(e.target.id==='tmSort'){tmSort=e.target.value;tmRefresh()}if(e.target.id==='tmGoal')tmGoal=e.target.value});
   // drag a hero from your heroes (or between slots) onto a slot; drag a team hero back onto your heroes to take it out
   st.addEventListener('dragstart',e=>{const s=e.target.closest('[draggable="true"][data-id]');if(!s)return;
     tmDrag={id:s.dataset.id,fromSlot:s.classList.contains('tm-slot')};e.dataTransfer.setData('text/plain',s.dataset.id);e.dataTransfer.effectAllowed='move';st.classList.add('dragging')});
@@ -1700,22 +1762,15 @@ document.addEventListener('keydown',e=>{
 
 const TW=Object.values(TRAITS).reduce((a,t)=>a+t.w,0);
 function rollTrait(){let r=Math.random()*TW;for(const k in TRAITS){r-=TRAITS[k].w;if(r<=0)return k}return 'swift'}
-function renderTraits(){
-  const sel=$('#thero'),keep=traitPick||sel.value;traitPick=null;
-  sel.innerHTML=Object.keys(save.own).map(id=>`<option value="${id}">${HEROES[id].n} — ${HEROES[id].t}</option>`).join('');
-  if(keep&&save.own[keep])sel.value=keep;
-  const id=sel.value,o=save.own[id],t=o.tr?TRAITS[o.tr]:null;
-  $('#timg').src=IMG[id];$('#tcur').textContent=t?t.n:'None';$('#tcur').style.color=t?RCOL[t.r]:'';$('#tdesc').textContent=t?t.d:'Roll to add a trait.';
-  $('#troll').disabled=$('#tauto').disabled=save.tok<1;
-  $('#todds').innerHTML=Object.values(TRAITS).map(t=>`<div><span class="tag ${t.r}">${t.n}</span><i style="width:${Math.max(2,t.w/TW*100*2.5)}%;background:${RCOL[t.r]}"></i><span>${(t.w/TW*100).toFixed(1)}%</span></div><div class="small" style="display:block;margin:-2px 0 4px">${t.d}</div>`).join('');
+// Roll (one token) or Auto-roll (until the chosen rarity, or out of tokens) the Traits tab's chosen hero
+function traitRoll(auto){
+  const id=tmSel.summon;if(!id||!save.own[id]||save.tok<1)return;
+  const ok=k=>tmGoal==='M'?TRAITS[k].r==='M':TRAITS[k].r!=='R';let n=0,k=null;
+  do{save.tok--;n++;k=rollTrait();save.own[id].tr=k}while(auto&&save.tok>0&&!ok(k));
+  persist();
+  tmLog=auto?`Used ${n} token${n>1?'s':''}: ${TRAITS[k].n}${ok(k)?'. Target hit!':' (out of tokens)'}`:`Rolled ${TRAITS[k].n}.`;
+  tmRefresh();$('#tmSide .'+(auto?'tm-auto':'tm-roll'))?.focus({preventScroll:true});
 }
-$('#thero').addEventListener('change',renderTraits);
-$('#troll').addEventListener('click',()=>{if(save.tok<1)return;save.tok--;const id=$('#thero').value,k=rollTrait();save.own[id].tr=k;persist();renderTraits();cur();$('#tlog').textContent='Rolled '+TRAITS[k].n+'.'});
-$('#tauto').addEventListener('click',()=>{
-  const id=$('#thero').value,goal=$('#tgoal').value,ok=k=>goal==='M'?TRAITS[k].r==='M':TRAITS[k].r!=='R';let n=0,k=null;
-  while(save.tok>0){save.tok--;n++;k=rollTrait();save.own[id].tr=k;if(ok(k))break}
-  persist();renderTraits();cur();$('#tlog').textContent=k?`Used ${n} 🎲 → ${TRAITS[k].n}${ok(k)?' — target hit!':' (out of tokens)'}`:'No tokens.';
-});
 
 /* ---------------- battle ---------------- */
 const cv=$('#cv'),ctx=cv.getContext('2d');

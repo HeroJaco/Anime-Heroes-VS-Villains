@@ -102,17 +102,11 @@ main{padding-bottom:40px}
 
 /* ---------- */
 
-.odds{display:grid;gap:4px}
-.odds div{display:grid;grid-template-columns:80px 1fr 52px;gap:8px;align-items:center;font-size:14px}
-.odds i{display:block;height:10px;border-radius:3px}
 .pull{display:flex;gap:8px;flex-wrap:wrap}.pull button{flex:1;background:var(--gold);color:#2a1a00;font-weight:700}
 
 /* ---------- */
 
-.traitbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
 .panel{background:var(--panel);border:3px solid #000;border-radius:10px;padding:16px;display:grid;gap:10px;align-content:start}
-.cur-trait{font-size:26px;font-weight:700}
-#tlog{font-size:14px;color:var(--dim);min-height:22px}
 
 /* ---------- */
 
@@ -146,9 +140,23 @@ body:has(#v-menu.on){overflow:hidden}
   font:700 1.3cqw "Press Start 2P","Pixelify Sans",system-ui,sans-serif;letter-spacing:.04em;text-shadow:.15cqw .15cqw 0 #2a0f1c}
 .menu-sign.shake{animation:menuShake .35s}
 @keyframes menuShake{20%{translate:-2% 0}40%{translate:2% 0}60%{translate:-1.5% 0}80%{translate:1% 0}}
+/* the two pages of signs (2026-12-20); a worded sign is the UI kit's blank sign with its word in the game font */
+.menu-signs{position:absolute;inset:0;pointer-events:none}
+.menu-signs > *{pointer-events:auto}
+.menu-signs.pop .menu-sign{animation:menuPop .22s ease-out backwards}
+.menu-signs.pop .menu-sign:nth-child(2){animation-delay:.04s}.menu-signs.pop .menu-sign:nth-child(3){animation-delay:.08s}
+.menu-signs.pop .menu-sign:nth-child(4){animation-delay:.12s}.menu-signs.pop .menu-sign:nth-child(5){animation-delay:.16s}
+@keyframes menuPop{from{opacity:0;translate:0 6%;scale:.94}}
+.menu-sign.worded > .crop{position:absolute;inset:0}
+.menu-sign .sign-word{position:absolute;left:8%;right:8%;top:34%;bottom:14%;display:grid;place-items:center;line-height:1;white-space:nowrap;
+  font:700 4.1cqw "Press Start 2P","Pixelify Sans",system-ui,sans-serif;-webkit-text-stroke:.07cqw #3b1a0c;
+  background:linear-gradient(#fff6c2 50%,#ffc04a 50%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(.2cqw 0 0 #3b1a0c) drop-shadow(-.2cqw 0 0 #3b1a0c) drop-shadow(0 .2cqw 0 #3b1a0c) drop-shadow(0 -.2cqw 0 #3b1a0c) drop-shadow(.15cqw .25cqw 0 #1a0c1e)}
+.menu-sign[data-mode="heroes"] .sign-word,.menu-sign[data-mode="back"] .sign-word{font-size:2.6cqw;top:36%}
+.menu-sign .mb-alert{right:2%;top:-6%;width:2.6cqw;height:2.6cqw}
 .menu-bar{position:absolute;display:flex;gap:1cqw;align-items:center;justify-content:flex-end;line-height:1.2}
 .menu-bar button{font-size:1.4cqw;padding:.5cqw 1.3cqw}
-.menu-bar button.skinned{min-width:0;padding-inline:1.8cqw;font-size:1.2cqw}   /* Phase UI: seven buttons now (Daily, Pass and Index joined), so they fit their words */
+.menu-bar button.skinned{min-width:0;min-height:0;height:max(38px,4.4cqw);padding-inline:max(40px,3.8cqw);font-size:max(11px,1.35cqw)}   /* Daily, Pass and Settings (2026-12-20: the rest moved off the bar) */
 .menu-bar{gap:.7cqw}
 .menu-bar .menu-cur{flex:none}
 .menu-bar .menu-cur{display:flex;gap:.6cqw;font:700 1.35cqw "Press Start 2P","Pixelify Sans",system-ui,sans-serif;color:#fff2b6}
@@ -192,7 +200,7 @@ main > .view.skinned-panel{padding:40px 44px 44px;margin-top:6px}
 .plaque{display:grid;place-items:center;justify-self:center;width:min(440px,100%);aspect-ratio:750 / 242;
   --cx:758;--cy:14;--cw:750;--ch:242;padding-top:4%;margin:-8px auto 6px;text-align:center;
   font-size:clamp(20px,3.2vw,30px)!important;line-height:1;color:#ffe08a;text-shadow:2px 2px 0 #1a0c1e,-1px -1px 0 #1a0c1e,1px -1px 0 #1a0c1e,-1px 1px 0 #1a0c1e}
-#v-play .plaque{color:#ffd76a} #v-team .plaque{color:#7ff0d6} #v-summon .plaque{color:#e2b6ff} #v-traits .plaque{color:#9fd4ff}
+#v-play .plaque{color:#ffd76a} #v-team .plaque{color:#7ff0d6} #v-summon .plaque{color:#e2b6ff}
 #modal .plaque{font-size:34px!important;width:min(360px,100%)}
 .intro{justify-items:center;text-align:center}
 .intro p{margin-inline:auto}
@@ -392,7 +400,6 @@ body.fs:has(#v-battle.on){overflow:hidden}
 .set-seg{display:flex;gap:4px;flex-wrap:wrap}
 .set-seg .skinned.tab{min-width:0;min-height:46px;padding-inline:16px;font-size:14px}
 .set-tog.skinned{min-width:116px;min-height:48px;font-size:15px}
-.set-row .fs-btn.skinned{min-height:48px;font-size:14px}
 .set-note{margin:0;padding:8px 12px;border-radius:6px;background:rgba(255,201,60,.12);color:#ffd76a;font-size:13px}
 .set-slide{flex:1 1 100%;display:flex;align-items:center;gap:12px}
 .set-pct{width:3.2em;text-align:right;font-size:15px}
@@ -742,6 +749,21 @@ body:has(#v-team.on),body:has(#v-index.on),body:has(#v-pass.on){overflow:hidden}
 .tm-side .tm-traits.skinned,.tm-side .tm-up.skinned{height:3.4cqw}
 .tm-up .ico{height:1.5em;vertical-align:-.35em}
 .tm-up.ask{animation:menuShake .35s}
+/* the Traits tab (2026-12-20): the side panel shows the chosen hero's trait, the odds and the roll buttons */
+.tt-now b{font-size:max(14px,1.5cqw)}
+#tmMain.traits ~ #tmSide .tm-top{grid-template-columns:5.8cqw 1fr}   /* a smaller picture on the Traits tab, so the odds and buttons fit */
+.tt-odds{display:grid;gap:.15cqw}
+.tt-row{display:grid;grid-template-columns:5.6cqw 1fr auto;gap:.5cqw;align-items:baseline;padding:.1cqw .45cqw;border-radius:.4cqw;background:rgba(20,10,30,.55);
+  font:max(10px,.9cqw)/1.25 Tiny5,Silkscreen,monospace;color:#b9aedb}
+.tt-row b{font:700 max(10px,.8cqw) "Press Start 2P","Pixelify Sans",system-ui,sans-serif;color:var(--c)}
+.tt-row i{font-style:normal;color:#ffe08a}
+.tt-row.on{outline:.15cqw solid var(--c);background:color-mix(in srgb,var(--c) 18%,rgba(20,10,30,.8))}
+.tt-log{margin:0;text-align:center;font:max(10px,.82cqw)/1.3 Silkscreen,monospace;color:#ffe08a;min-height:1.3em}
+.tt-auto{display:flex;gap:.5cqw;align-items:center;justify-content:center;font:max(10px,.82cqw) Silkscreen,monospace;color:#b9aedb}
+.tt-auto select{flex:0 0 auto;width:auto;height:max(30px,2.5cqw);min-height:0;padding:0 .5cqw;background:rgba(20,10,30,.88);border:.15cqw solid #8a6a2e;border-radius:.5cqw;box-shadow:none;
+  font:max(12px,.9cqw) Silkscreen,monospace;color:#f3e9ff}
+.tm-side .tm-roll.skinned,.tm-side .tm-auto.skinned{height:3.4cqw}
+.tm-roll .ico{height:1.5em;vertical-align:-.35em}
 
 /* tall screens (phones held upright): the stage becomes a scrolling column */
 @media (max-aspect-ratio:1/1){
@@ -783,6 +805,9 @@ body:has(#v-team.on),body:has(#v-index.on),body:has(#v-pass.on){overflow:hidden}
   .tm-stars .ico{height:22px}.tm-stars span{font-size:10px}
   .tm-trait b{font-size:15px}
   .tm-side button.skinned,.tm-side .tm-traits.skinned,.tm-side .tm-up.skinned{height:50px;font-size:15px}
+  #tmMain.traits ~ #tmSide .tm-top{grid-template-columns:110px 1fr}
+  .tt-row{grid-template-columns:84px 1fr auto;gap:6px;padding:3px 6px;border-radius:5px;font-size:11px}.tt-row b{font-size:11px}
+  .tt-log,.tt-auto{font-size:11px}.tt-auto{gap:6px}.tt-auto select{height:36px;font-size:13px;border-width:2px;border-radius:6px;padding:0 8px}
 }
 
 /* ---------- Index (Phase UI step U.3): reuses the team view's pieces (tm-*) ---------- */

@@ -15,7 +15,7 @@ Mark steps done by changing `[ ]` to `[x]`.
 What exists, so each step knows what it builds on:
 
 - **Loading screen** (`js/loader.js`, `assets/loading-screen.png`): progress bar and "click to start", then the game appears.
-- **Menu:** a main menu after the loading screen (mode signs, featured hero); the nav bar (Menu, Play, Team, Summon, Traits) is still there inside the screens.
+- **Menu:** a main menu after the loading screen (featured hero; since 2026-12-20 three signs, Game modes, Summon and Heroes, and a bar with Daily, Pass and Settings; see U.7). Full screen comes on by itself.
 - **Worlds:** (as of step 2.4) World 1 has 7 levels (1-7 is the boss); World 2 is a locked Marineford slot. Before that, two worlds with 3 levels each:
   - *Alien Planet* (art: `assets/alien-board.png`): villains Goo Blob, Star Raider, Crag Hulk; boss Overmind Zorvax.
   - *Harbor Fortress* (art drawn in code): pirates and marines; boss Admiral Tidebreaker. Retired in step 2.4.
@@ -138,6 +138,12 @@ The owner paused the animation work (villain walks, Nappa's ChatGPT walk) to mov
   - A Pass button on the menu bar with a red "!" when a reward is ready.
   - **Decide before building** (see the decisions below): the premium row, Legacy XP, and the advertised hero.
 
+- [ ] **U.7 Main menu condensed.** Owner, 2026-12-20: fold the modes into one Game modes button, keep Goku, the backdrop and the wooden signs, drop the title, the Full screen button and the Traits, Index and Heroes buttons from the bar. **Built 2026-12-20, waiting for the owner's look:**
+  - **Home page:** Game modes (big sign), Summon and Heroes. **Game modes page** (same stage, same Goku): Legacy, Roguelike, Infinite and Challenges (the last three still "Coming soon"), and Back. Esc goes back too; leaving Legacy lands on the Game modes page.
+  - **Bar:** Daily, Pass and Settings. The Index lives in Summon (its red "!" for a NEW find now sits on the Summon sign); Traits is a third tab in Heroes (Legacy team, Summon team, Traits), where the hero list picks who to roll and the side panel shows their trait, the odds, Roll and Auto-roll.
+  - **Full screen is always on:** browsers allow it only after a click or key press, so the loading screen's "press to start" turns it on, and after Esc the next click turns it back on. Settings > Graphics > Full screen (ON / OFF) and the F key switch it.
+  - 🎨 **Art to make:** (1) the title is painted into `assets/menu-bg.png`, so it stays until you make a copy of that picture without it (same size, 1672 x 941, the sky and clouds carried on where the title was); the signs sit below the title until then, and move up once it's gone. (2) Optional: wooden signs for GAME MODES (big, like LEGACY), HEROES and BACK (like SUMMON) in the style of `assets/menu-signs.png`. Until then they are the UI kit's blank sign with the words written on in the game font.
+
 When a picture from U.1 arrives, Claude puts it in place of its stand-in in every screen that uses it, checks it from disk and served, and commits it; that is part of whichever step is current, not a step of its own.
 
 ### Phase UI decisions
@@ -212,3 +218,4 @@ Record each decision here when it's made.
 | 2026-12-18 | Villains walk (owner chose "A"): one walk per size class, recycled onto every villain and its twin. Until the owner's 5-layer pieces exist, the game cuts each villain's own picture into body, front leg and back leg (`js/walk-rigs.js`, built by `tools/build_walk_rigs.py`) and shifts the pieces one art pixel at a time, timed to the distance walked. Walking now: Frieza Soldier, Appule, Nappa, Cui, Zarbon (both forms), Burter, Android 19 (both forms), Majin Buu, and Frieza's second, third and final forms. Still: Raditz, Ginyu, Babidi, Cell Jr. (flies), Saibaman (digs), the hover pod and Frieza's last stand, until their layers arrive. |
 | 2026-12-20 | Animation work paused for the menu screens (Phase UI): team view, index, summon rework, daily login, battle pass, in that order. ChatGPT makes the art pieces from Claude's prompts (no text, no show characters in them); the code builds the screens and writes all text; each screen is built first with the UI kit and emoji stand-ins. Screens follow the ten design ideas in DESIGN.md Part 3, learned from the owner's references but never copied; no special events until the game has events. |
 | 2026-12-20 | Owner: "just do all the screens and we will rework any after". All five Phase UI screens built the same day on the recommended defaults (decisions table above); each is waiting for the owner's look. New save fields: `seen`, `ix` (Index), `bnSeen`, `tix` (summon tickets), `login` (daily), `pass`. |
+| 2026-12-20 | Main menu condensed (U.7, owner's ask): Game modes, Summon and Heroes signs; bar with Daily, Pass, Settings; Index only in Summon, Traits a tab in Heroes; full screen always on (switch in Settings). |

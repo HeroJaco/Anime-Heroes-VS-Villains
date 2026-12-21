@@ -61,25 +61,9 @@
   <div class="sm-stage" id="smStage"></div>
 </section>
 
-<section class="view" id="v-traits">
-  <button class="xbtn crop kit go-home" aria-label="Back to the menu" title="Back to the menu"></button>
-  <div class="intro"><h2 style="font-size:32px">Traits</h2><p>Spend a reroll token to give a hero a random trait. Auto-roll keeps going until it hits the rarity you pick, then stops.</p><div class="home-row"><button class="go-home to-menu">Menu</button></div></div>
-  <div class="traitbox">
-    <div class="panel">
-      <label>Hero <select id="thero" style="width:100%"></select></label>
-      <div style="display:flex;gap:14px;align-items:center"><span class="slot crop kit"><img id="timg" class="px" width="96" alt=""></span><div><div class="small">Current trait</div><div class="cur-trait" id="tcur">None</div><div id="tdesc" class="small"></div></div></div>
-      <div class="pull"><button id="troll">Roll (1 🎲)</button></div>
-      <label class="small">Auto-roll until <select id="tgoal"><option value="E">Epic or better</option><option value="M">Mythic</option></select></label>
-      <div class="pull"><button id="tauto">Auto-roll</button></div>
-      <div id="tlog" aria-live="polite"></div>
-    </div>
-    <div class="panel"><h3>Trait odds</h3><div class="odds" id="todds"></div></div>
-  </div>
-</section>
-
 <section class="view" id="v-battle">
   <canvas id="cv" width="1280" height="720" aria-label="Battle scene"></canvas>
-  <div class="under"><div id="info" class="small"></div><button class="fs-btn">Full screen</button><button class="look-btn">Look: Sharp</button><button class="set-btn">Settings</button><button id="bquit">Forfeit</button></div>
+  <div class="under"><div id="info" class="small"></div><button class="look-btn">Look: Sharp</button><button class="set-btn">Settings</button><button id="bquit">Forfeit</button></div>
 </section>
 </main>
 <!-- DAILY LOGIN (Phase UI step U.5): built by renderDaily() in js/game.js -->

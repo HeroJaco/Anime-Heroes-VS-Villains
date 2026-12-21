@@ -413,7 +413,7 @@ The settings are saved on the device, in `ahvv-settings`, shared by dev mode and
 | | Camera shake | Turns off screen shake (bosses, bombs, special moves). |
 | | Damage numbers | Hides the numbers that pop off villains. |
 | | Low detail mode | For weak phones: Classic drawing, effects capped at Low, no idle breathing. |
-| | Full screen | The same switch as the F key. |
+| | Full screen: ON / OFF | ON (the default, 2026-12-20): the game goes full screen by itself on the first click or key press, and again on the next click after Esc. The F key switches it too. |
 | **Gameplay** | Show free tiles | Lights up the free tiles while a hero is picked. |
 | | Show hero range | Shades the tiles the picked hero can hit, on the tile you point at. |
 | | Game speed: 1x / 2x / 3x | Starting speed; the in-battle speed button changes it too. |
