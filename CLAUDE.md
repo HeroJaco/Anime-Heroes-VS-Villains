@@ -67,7 +67,8 @@ A Plants vs. Zombies-style lane-defense game with pixel-art anime heroes (the "p
 - `dev.html`: opens `index.html?dev`, dev mode for testing: its own save (`chibi-lane-save-dev`), every Legacy level and hero unlocked, gems and tokens topped up; the DEV MODE badge resets it
 - `css/style.css`: all styles
 - Game font (owner, 2026-12-20): Press Start 2P, free (SIL Open Font Licence), loaded from Google Fonts by the
-  `@font-face` at the end of `css/style.css`; all text in capitals. It stands in for the owner's ArcadeClassic, whose
+  `@font-face` at the end of `css/style.css`; all text in capitals; labels under 14 px in Tiny5 (also free), where
+  Press Start 2P's B reads as a D. It stands in for the owner's ArcadeClassic, whose
   licence (non-commercial only, no sharing without the author's permission) keeps it out of git and off the live site:
   its file `css/font-arcade.css` is in the archive, with how to bring it back in `ARCHIVE-LOG.md`.
 - `js/loader.js`: loading screen
