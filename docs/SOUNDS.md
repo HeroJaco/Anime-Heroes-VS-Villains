@@ -61,5 +61,6 @@ A new world adds `world2.mp3` and `world2-boss.mp3`, and so on. Music stops on t
 | `burstMythic.mp3` | Summon: the seal bursts gold (a Mythic) |
 | `reveal.mp3` | Summon: a hero card appears |
 | `revealMythic.mp3` | Summon: a Mythic hero card appears |
+| `reward.mp3` | Daily login or battle pass: a reward is claimed |
 
 File names are case-sensitive on the live site: `heroDown.mp3`, not `herodown.mp3`.

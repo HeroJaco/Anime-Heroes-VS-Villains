@@ -458,7 +458,7 @@ const MENU={
     {id:'infinite',  label:'Infinite',  crop:[17,704,695,238], box:[720,480,245]},
     {id:'challenges',label:'Challenges',crop:[817,704,698,238],box:[975,480,245]},
   ],
-  bar:{x:440,y:620,w:780,h:60},   // wider since Full screen and Look joined Team and Traits
+  bar:{x:330,y:620,w:890,h:60},   // wider since Full screen and Look joined Team and Traits, and again for Daily and Index (Phase UI)
 };
 const pct=(v,of)=>(v/of*100).toFixed(3)+'%';
 function cropHTML(src,[cx,cy,cw,ch],[iw,ih]){ // shows only the [cx,cy,cw,ch] part of the image, scaled to fill its box
@@ -474,7 +474,7 @@ function buildMenu(){
       return `<button class="menu-sign${m.go?'':' soon'}" data-mode="${m.id}" style="${box(x,y,bw,bh)}" aria-label="${m.label}${m.go?'':' (coming soon)'}">${cropHTML(M.signs,m.crop,M.signsSize)}${m.go?'':'<span class="ribbon">COMING SOON</span>'}</button>`}).join('')}
     <div class="menu-bar" style="${box(M.bar.x,M.bar.y,M.bar.w,M.bar.h)}">
       <span class="menu-cur"><span id="mGems"></span><span id="mToks"></span></span>
-      <button data-go="team">Heroes</button><button data-go="index">Index</button><button data-go="traits">Traits</button><button class="fs-btn">${fsEl()?'Exit full screen':'Full screen'}</button><button class="set-btn">⚙ Settings</button>
+      <button data-go="daily">Daily</button><button data-go="team">Heroes</button><button data-go="index">Index</button><button data-go="traits">Traits</button><button class="fs-btn">${fsEl()?'Exit full screen':'Full screen'}</button><button class="set-btn">⚙ Settings</button>
     </div>`;
   // the hero image is 1024 x 1536; size it from its real size once loaded, in case the owner swaps it
   const him=st.querySelector('.menu-hero img');
@@ -482,7 +482,7 @@ function buildMenu(){
   him.complete?fitHero():him.addEventListener('load',fitHero);
   st.addEventListener('click',e=>{
     const s=e.target.closest('.menu-sign'),g=e.target.closest('[data-go]');
-    if(g)return show(g.dataset.go);
+    if(g)return g.dataset.go==='daily'?openDaily():show(g.dataset.go);
     if(!s)return;
     const m=M.modes.find(o=>o.id===s.dataset.mode);
     if(m.go)return show(m.go);
@@ -491,9 +491,10 @@ function buildMenu(){
   cur();
 }
 buildMenu();
-/* Menu badges (Phase UI): a red "!" on a menu button when something waits behind it (a NEW find in the Index). */
+/* Menu badges (Phase UI): a red "!" on a menu button when something waits behind it (a NEW find in the Index,
+   a daily reward to claim). */
 function menuBadges(){
-  const need={index:typeof anyNew==='function'&&anyNew()};
+  const need={index:typeof anyNew==='function'&&anyNew(),daily:typeof dailyReady==='function'&&dailyReady()};
   document.querySelectorAll('.menu-bar [data-go]').forEach(b=>{const k=b.dataset.go;if(!(k in need))return;
     let i=b.querySelector('.mb-alert');if(need[k]&&!i){b.insertAdjacentHTML('beforeend',`<span class="mb-alert" aria-label="(something new)">${ico('alert')}</span>`)}else if(!need[k]&&i)i.remove()});
 }
@@ -512,7 +513,7 @@ const KIT={
 const BUTTON_SKINS=[   // which buttons get which colour; the first match wins
   ['#mretry','green'],['.set-close','green'],['.set-redeem','gold'],['.set-reset','blue'],['.set-act','blue'],['.set-btn','gold'],['#mback','blue'],['#bquit','red'],['.fs-btn','blue'],['.look-btn','blue'],['.menu-bar button','blue'],['.to-menu','blue'],
   ['.lg-play','green'],['.lg-back','blue'],['.pull button','gold'],['.sm-pull','gold'],['.sm-ok','green'],['.sm-skip','blue'],
-  ['.tm-act.add','green'],['.tm-act.rem','red'],['.tm-up','gold'],['.tm-traits','blue'],['.tm-go','blue'],['.ix-open','blue'],
+  ['.tm-act.add','green'],['.tm-act.rem','red'],['.tm-up','gold'],['.tm-traits','blue'],['.tm-go','blue'],['.ix-open','blue'],['.dl-claim','green'],
 ];
 const cropVars=([x,y,w,h])=>`--cx:${x};--cy:${y};--cw:${w};--ch:${h}`;
 function skinHTML(name){
@@ -537,7 +538,7 @@ function dressPanel(el){
   el.insertAdjacentHTML('afterbegin',`<div class="f9" aria-hidden="true">${cells}</div>`);
 }
 function dressAll(){
-  document.querySelectorAll('main > .view:not(#v-menu):not(#v-battle):not(#v-play):not(#v-summon):not(#v-team):not(#v-index), #mbody, #lgSide, #lgPick, #smSide, #smRes, #tmMain, #tmSide, #ixMain, #ixSide').forEach(dressPanel);
+  document.querySelectorAll('main > .view:not(#v-menu):not(#v-battle):not(#v-play):not(#v-summon):not(#v-team):not(#v-index), #mbody, #lgSide, #lgPick, #smSide, #smRes, #tmMain, #tmSide, #ixMain, #ixSide, #dlPanel').forEach(dressPanel);
   document.querySelectorAll('.intro h2, #mbody h2').forEach(h=>{if(!h.classList.contains('plaque'))h.classList.add('plaque','crop','kit')});
   const done=new Set();
   for(const [sel,name] of BUTTON_SKINS)document.querySelectorAll(sel).forEach(b=>{if(!done.has(b)){done.add(b);dressButton(b,name)}});
@@ -721,6 +722,7 @@ const SFX={
   burstMythic:{},              // summon: the seal bursts gold (Mythic)
   reveal:{},                   // summon: a hero card appears
   revealMythic:{},             // summon: a Mythic hero card appears
+  reward:{},                   // daily login or pass: a reward is claimed
 };
 const audioLevel=ch=>SET.masterOn&&SET[ch+'On']?SET.masterVol/100*SET[ch+'Vol']/100:0;
 const AUD_MISS=new Set(),SFX_BASE={},SFX_LAST={};
@@ -1316,6 +1318,74 @@ function ixRefresh(){
   st.addEventListener('input',e=>{if(e.target.id!=='ixQ')return;ixQ=e.target.value;const list=ixList();
     $('#ixGrid').innerHTML=list.length?list.map(ixTile).join(''):'<p class="tm-none">Nothing matches.</p>'});
 })();
+
+/* ---------------- Daily login (Phase UI step U.5, 2026-12-20) ----------------
+   A 7-day reward window over the menu (docs/DESIGN.md Part 3). Today's reward is the one thing to look at: the
+   biggest, brightest card (the owner's login-cards.png) with the one green Claim button; claimed days wear the
+   owner's red stamp, coming days stay visible with their padlock, day 7 has its own ornate card. One claim per
+   calendar day (the device's clock); a missed day doesn't reset you, you carry on from the next day; after day 7
+   it starts again at day 1. It opens once a day after the loading screen when a reward is waiting, and the Daily
+   button on the menu bar wears a red "!" until you claim. It pays only summon-side things (gems, tokens,
+   summon tickets). The rewards are data: change DAILY to change them. */
+const DAILY=[{gems:100},{tok:3},{gems:150},{tok:5},{gems:200},{gems:150,tok:5},{gems:600,tix:1}];
+// login-cards.png (1536 x 1024): [x,y,w,h] of each card, and the plain middle of each in shares of the card
+const LC={coming:[48,48,320,400],claimed:[416,48,320,400],bigComing:[784,32,352,416],bigClaimed:[1160,32,352,416],
+  today:[24,472,704,512],bigToday:[736,472,784,512]};
+const REWARD_ICON={gems:'gem',tok:'token',tix:'ticket'},REWARD_NAME={gems:'gems',tok:'trait tokens',tix:'summon ticket'};
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+if(!save.login)save.login={day:0,last:null,auto:null};   // day: rewards claimed this cycle; last: the date of the last claim
+function dailyState(){
+  const L=save.login,today=dayKey(),done=L.last===today;
+  const day=!done&&L.day>=7?0:L.day;   // after day 7 a new cycle starts on the next day
+  return {done,day,focus:done?day-1:day};   // focus: the day on the big card (index 0-6)
+}
+const dailyReady=()=>!dailyState().done;
+function rewardLine(r,sep=' + '){return Object.keys(r).map(k=>`${ico(REWARD_ICON[k])}<b>${r[k]}</b>`).join(sep)}
+function rewardWords(r){return Object.keys(r).map(k=>r[k]+' '+(k==='tix'&&r[k]>1?'summon tickets':REWARD_NAME[k])).join(' and ')}
+function dlCard(i,S){
+  const big=i===S.focus,best=i===6,claimed=i<S.day||(S.done&&i===S.focus),r=DAILY[i];
+  const key=big?(best?'bigToday':'today'):claimed?(best?'bigClaimed':'claimed'):(best?'bigComing':'coming'),[,,w,h]=LC[key];
+  const lab=big?(S.done?'Claimed':'Today'):'Day '+(i+1);
+  return `<div class="dl-card crop lcf ${key}${big?' big':''}${claimed?' got':''}" style="${cropVars(LC[key])};aspect-ratio:${w} / ${h}" aria-label="Day ${i+1}: ${rewardWords(r)}${claimed?', claimed':big?', ready':''}">
+    <span class="dl-in"><span class="dl-day">${big?`Day ${i+1} · `:''}${lab}</span>
+      ${claimed&&!big?'':`<span class="dl-ico">${Object.keys(r).map(k=>ico(REWARD_ICON[k])).join('')}</span>`}
+      <span class="dl-amt">${Object.keys(r).map(k=>(claimed&&!big?ico(REWARD_ICON[k]):'')+r[k]).join(' + ')}</span></span>
+    ${big&&S.done?`<span class="dl-stamp">${ico('stamp')}</span>`:''}</div>`;
+}
+function renderDaily(){
+  const S=dailyState(),n=S.done?S.day:S.day+1;
+  const status=S.done?(S.day>=7?'All 7 claimed! Come back tomorrow: it starts again at Day 1.':`Claimed! Come back tomorrow for Day ${S.day+1}.`):'Ready to claim!';
+  $('#dlBox').innerHTML=`
+    <div class="dl-panel" id="dlPanel">
+      <h2 class="plaque crop kit dl-title">Daily Login</h2>
+      <button class="xbtn crop kit dl-x" aria-label="Close" title="Close"></button>
+      <div class="dl-head">
+        <div class="dl-prog"><span>Day <b>${n}</b> of 7</span><span class="dl-bar" role="progressbar" aria-valuemin="0" aria-valuemax="7" aria-valuenow="${S.day+(S.done?0:0)}">${DAILY.map((r,i)=>`<i class="${i<S.day?'on':''}${i===S.focus&&!S.done?' now':''}"></i>`).join('')}</span></div>
+        <div class="dl-status ${S.done?'':'ready'}" aria-live="polite">${status}</div>
+      </div>
+      <div class="dl-row" style="--big:${S.focus+1}">${DAILY.map((r,i)=>dlCard(i,S)).join('')}
+        <div class="dl-claimbox" style="grid-column:${S.focus+1}"><button class="dl-claim" ${S.done?'disabled':''}>${S.done?'Claimed':'Claim'}</button></div></div>
+      <p class="dl-note">One reward a day. Miss a day and you simply carry on from the next one. Rewards go to the summon side: gems, trait tokens and summon tickets.</p>
+    </div>`;
+  dressAll();
+}
+function openDaily(){$('#daily').hidden=false;renderDaily();($('#dlBox .dl-claim:not(:disabled)')||$('#dlBox .dl-x')).focus()}
+function closeDaily(){$('#daily').hidden=true;menuBadges();if(view==='menu')$('.menu-bar [data-go="daily"]')?.focus()}
+function claimDaily(){
+  const S=dailyState();if(S.done)return;
+  const r=DAILY[S.day];save.gems+=r.gems||0;save.tok+=r.tok||0;save.tix+=r.tix||0;
+  save.login={...save.login,day:S.day+1,last:dayKey()};
+  persist();cur();renderDaily();playSfx('reward');
+  const st=$('#dlBox .dl-status');st.textContent='+ '+rewardWords(r)+'! '+st.textContent;
+  $('#dlBox .dl-x').focus();
+}
+$('#daily').addEventListener('click',e=>{
+  if(e.target.closest('.dl-claim'))return claimDaily();
+  if(e.target.closest('.dl-x')||e.target.id==='daily')closeDaily();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#daily').hidden){closeDaily();e.stopImmediatePropagation()}},true);
+// once a day, after the loading screen, when a reward is waiting
+function dailyAuto(){const t=dayKey();if(dailyReady()&&save.login.auto!==t&&view==='menu'){save.login.auto=t;persist();openDaily()}}
 
 /* ---------------- Summon (step 3.1, reworked in Phase UI step U.4, 2026-12-20) ----------------
    One flow from left to right (docs/DESIGN.md Part 3): pick a banner (picture cards on the left, the chosen one
@@ -3452,4 +3522,6 @@ requestAnimationFrame(loop);
 cur();
 renderPlay();
 menuBadges();
+// the daily login opens once a day after the loading screen when a reward is waiting
+if(document.getElementById('game-image-loader'))addEventListener('game-loader:done',dailyAuto,{once:true});else dailyAuto();
 }
