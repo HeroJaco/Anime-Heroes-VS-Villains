@@ -41,13 +41,9 @@
   <div class="lg-stage" id="lgStage"></div>
 </section>
 
-<section class="view" id="v-team">
-  <button class="xbtn crop kit go-home" aria-label="Back to the menu" title="Back to the menu"></button>
-  <div class="intro"><h2 style="font-size:32px">Your team</h2><p>Click heroes to add or remove them from a team (up to 6). Legacy and summon heroes are kept apart, so the story stays fair.</p><div class="home-row"><button class="go-home to-menu">Menu</button></div></div>
-  <div class="row" id="teamTabs"><button data-side="legacy" aria-pressed="true">Legacy team</button><button data-side="summon" aria-pressed="false">Summon team</button></div>
-  <p class="small" id="teamNote"></p>
-  <div class="row"><span>Team:</span><span id="loadN" class="tag"></span></div>
-  <div class="grid" id="team"></div>
+<!-- HEROES / TEAM VIEW (Phase UI step U.2): built by renderTeam() in js/game.js -->
+<section class="view" id="v-team" aria-label="Heroes">
+  <div class="tm-stage" id="tmStage"></div>
 </section>
 
 <!-- SUMMON (step 3.1): built by renderSummon() in js/game.js from WORLDS, BANNERS and ODDS -->

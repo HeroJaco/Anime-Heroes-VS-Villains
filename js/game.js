@@ -473,7 +473,7 @@ function buildMenu(){
       return `<button class="menu-sign${m.go?'':' soon'}" data-mode="${m.id}" style="${box(x,y,bw,bh)}" aria-label="${m.label}${m.go?'':' (coming soon)'}">${cropHTML(M.signs,m.crop,M.signsSize)}${m.go?'':'<span class="ribbon">COMING SOON</span>'}</button>`}).join('')}
     <div class="menu-bar" style="${box(M.bar.x,M.bar.y,M.bar.w,M.bar.h)}">
       <span class="menu-cur"><span id="mGems"></span><span id="mToks"></span></span>
-      <button data-go="team">Team</button><button data-go="traits">Traits</button><button class="fs-btn">${fsEl()?'Exit full screen':'Full screen'}</button><button class="set-btn">⚙ Settings</button>
+      <button data-go="team">Heroes</button><button data-go="traits">Traits</button><button class="fs-btn">${fsEl()?'Exit full screen':'Full screen'}</button><button class="set-btn">⚙ Settings</button>
     </div>`;
   // the hero image is 1024 x 1536; size it from its real size once loaded, in case the owner swaps it
   const him=st.querySelector('.menu-hero img');
@@ -505,6 +505,7 @@ const KIT={
 const BUTTON_SKINS=[   // which buttons get which colour; the first match wins
   ['#mretry','green'],['.set-close','green'],['.set-redeem','gold'],['.set-reset','blue'],['.set-act','blue'],['.set-btn','gold'],['#mback','blue'],['#bquit','red'],['.fs-btn','blue'],['.look-btn','blue'],['.menu-bar button','blue'],['.to-menu','blue'],
   ['.lg-play','green'],['.lg-back','blue'],['.pull button','gold'],['.sm-pull','gold'],['.sm-ok','green'],['.sm-skip','blue'],
+  ['.tm-act.add','green'],['.tm-act.rem','red'],['.tm-up','gold'],['.tm-traits','blue'],['.tm-go','blue'],
 ];
 const cropVars=([x,y,w,h])=>`--cx:${x};--cy:${y};--cw:${w};--ch:${h}`;
 function skinHTML(name){
@@ -529,7 +530,7 @@ function dressPanel(el){
   el.insertAdjacentHTML('afterbegin',`<div class="f9" aria-hidden="true">${cells}</div>`);
 }
 function dressAll(){
-  document.querySelectorAll('main > .view:not(#v-menu):not(#v-battle):not(#v-play):not(#v-summon), #mbody, #lgSide, #lgPick, #smSide, #smRes').forEach(dressPanel);
+  document.querySelectorAll('main > .view:not(#v-menu):not(#v-battle):not(#v-play):not(#v-summon):not(#v-team), #mbody, #lgSide, #lgPick, #smSide, #smRes, #tmMain, #tmSide').forEach(dressPanel);
   document.querySelectorAll('.intro h2, #mbody h2').forEach(h=>{if(!h.classList.contains('plaque'))h.classList.add('plaque','crop','kit')});
   const done=new Set();
   for(const [sel,name] of BUTTON_SKINS)document.querySelectorAll(sel).forEach(b=>{if(!done.has(b)){done.add(b);dressButton(b,name)}});
@@ -908,47 +909,250 @@ function unlockAt(id){
   for(const W of WORLDS){const i=W.levels.findIndex(l=>l.unlock===id);if(i>=0)return W.id+'-'+(i+1)}
   return null;
 }
-function heroCard(id,extra='',side='summon'){
-  const d=HEROES[id],legacy=side==='legacy',o=legacy?(LG.own[id]?{s:1}:null):save.own[id],tr=!legacy&&o&&o.tr?TRAITS[o.tr]:null,at=legacy&&unlockAt(id);
-  const info=o?(legacy?upHTML(id):`<span class="small">${'★'.repeat(o.s)}${'☆'.repeat(5-o.s)} · ${tr?tr.n:'No trait'}</span>`)+`<span class="small">${d.d}</span>`
-    :legacy?`<span class="small">${at?'Unlock: clear level '+at:'Not in Legacy yet'}</span>`:d.story?`<span class="small">Legacy only: clear level ${at||unlockAt(id)} in story mode</span>`:'<span class="small">Not owned — summon on World '+d.w+'</span>';
-  return `<button class="card ${d.rar} ${o?'':'locked'} ${extra}" data-id="${id}"><span class="rframe crop rf ${d.rar}"><img src="${IMG[id]}" alt=""><span class="rname">${d.n}</span></span><span class="small">${d.t}</span>
-  <span><span class="tag ${d.rar}">${RN[d.rar]}</span> <span class="tag">● ${d.cost}</span> <span class="tag">W${d.w}</span></span>
-  ${info}</button>`;
+/* ---------------- Heroes: the team view (Phase UI step U.2, 2026-12-20) ----------------
+   One screen in place of the old scrolling Team page, laid out by the ten ideas in docs/DESIGN.md Part 3:
+   your team first (6 slots), then the tools (side tabs, search, role and element filters, sort, counters),
+   then your heroes as face tiles; the panel on the right answers "how good is this hero, and how do I make
+   them better?". Legacy and summon heroes stay apart, as before (each side has its own team and heroes).
+   All pictures are the owner's art, only cut out and scaled: icons from assets/ui-icons.png and
+   assets/ui-stat-icons.png, the slot frame from the UI kit, the rarity frames, and the heroes' own sprites.
+   A face tile shows a square cut of the hero's sprite around the head (face()); nothing is redrawn. */
+// [x, y, w, h] of each icon. UI_ICON: assets/ui-icons.png, UI_STAT: assets/ui-stat-icons.png (both 1536 x 1024),
+// measured with a margin so no icon takes in part of its neighbour.
+const UI_ICON={gem:[16,48,296,296],token:[324,56,288,288],ticket:[616,40,304,304],xp:[924,48,296,296],gift:[1228,48,296,296],
+  star:[24,372,272,272],starOff:[328,372,272,272],lock:[616,360,288,288],check:[928,368,288,288],alert:[1232,372,280,280],
+  hourglass:[8,688,296,296],boss:[312,680,304,304],stamp:[624,700,288,288],blossom:[920,688,296,296],chest:[1224,692,296,296]};
+const UI_STAT={money:[28,88,240,240],shooter:[280,88,240,240],brawler:[540,104,224,224],wall:[768,80,264,264],slow:[1032,100,216,216],lobber:[1264,76,256,256],
+  area:[24,400,248,248],trap:[284,400,240,240],oneshot:[516,384,264,264],ice:[776,400,240,240],fire:[1024,392,248,248],lightning:[1276,400,248,248],
+  curse:[24,696,240,288],wind:[264,704,256,256],health:[528,724,232,232],damage:[756,712,248,248],speed:[1016,712,256,256],recharge:[1264,704,256,256]};
+const UI_YEN=CASH_CROP;   // the owner's yen bundle (assets/Pixel Yen Money Stack Icon.png), for a hero's cost
+function ico(name,cls=''){
+  const r=name==='yen'?UI_YEN:UI_STAT[name]||UI_ICON[name];if(!r)return '';
+  const sheet=name==='yen'?'yen':UI_STAT[name]?'ust':'uic';
+  return `<i class="ico crop ${sheet} ${cls}" aria-hidden="true" style="${cropVars(r)};aspect-ratio:${r[2]} / ${r[3]}"></i>`;
 }
-function upHTML(id){
-  if(LG.up[id])return `<span class="up-done">▲ Upgraded · ${UP_TEXT[upKind(id)]}</span>`;
-  const can=save.gems>=UP_COST,ask=upAsk===id;
-  return `<span class="small">Base stats (Legacy)</span><span class="up-btn ${can?'':'off'} ${ask?'ask':''}" role="button" tabindex="0" data-up="${id}"
-    title="${can?'One upgrade per hero: '+UP_TEXT[upKind(id)]:'Earn gems by clearing levels'}">${ask?'Tap again to buy':'▲ '+UP_TEXT[upKind(id)]+' · 💎'+UP_COST}</span>`}
+const starRow=n=>Array.from({length:5},(_,i)=>ico(i<n?'star':'starOff')).join('');
+
+/* Face crops: the hero's own sprite (the 3x one when there is one), cut to a square around the head.
+   The head is found from the picture: its top, and the middle of the solid pixels in the top third.
+   FACE_FIX can nudge one hero: k = square size as a share of the hero's height (default .5, .64 for the old
+   code-drawn stand-ins), dx / dy = shift in shares of the square. */
+const FACE={},FACE_FIX={};
+function faceSrc(id){
+  const k=HEROES[id].art||id,img=HEROES[k].img,hd=typeof SPRITE_PNG_HD!=='undefined'&&img&&SPRITE_PNG_HD[img];
+  return hd?'data:image/png;base64,'+hd:IMG[k];
+}
+function makeFace(id){
+  const src=faceSrc(id);if(!src)return;
+  const im=new Image();
+  im.onload=()=>{
+    const W=im.naturalWidth,H=im.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;
+    const g=c.getContext('2d');g.drawImage(im,0,0);
+    let a;try{a=g.getImageData(0,0,W,H).data}catch(e){return}
+    let top=-1,bot=-1;
+    for(let y=0;y<H&&top<0;y++)for(let x=0;x<W;x++)if(a[(y*W+x)*4+3]>40){top=y;break}
+    for(let y=H-1;y>=0&&bot<0;y--)for(let x=0;x<W;x++)if(a[(y*W+x)*4+3]>40){bot=y;break}
+    if(top<0)return;
+    const h=bot-top+1,fx=FACE_FIX[id]||(HEROES[HEROES[id].art||id].img?{}:{k:.64});let sx=0,n=0;   // the old code-drawn stand-ins have bigger heads
+    for(let y=top;y<top+h/3;y++)for(let x=0;x<W;x++)if(a[(y*W+x)*4+3]>40){sx+=x;n++}
+    const s=Math.round(h*(fx.k||.5)),cx=sx/n+(fx.dx||0)*s,y0=Math.round(top-s*.05+(fx.dy||0)*s);
+    const f=document.createElement('canvas');f.width=f.height=s;
+    const fg=f.getContext('2d');fg.imageSmoothingEnabled=false;fg.drawImage(im,-Math.round(cx-s/2),-y0);
+    FACE[id]=f.toDataURL();
+    document.querySelectorAll(`img[data-face="${id}"]`).forEach(e=>e.src=FACE[id]);
+  };
+  im.src=src;
+}
+for(const id in HEROES)makeFace(id);
+const face=id=>FACE[id]||IMG[id];
+
+// Which heroes each side can have: Legacy in the order they unlock; summon from the banners. Anything owned is added.
+function sideHeroes(side){
+  const ids=[],add=id=>{if(HEROES[id]&&!ids.includes(id))ids.push(id)};
+  if(side==='legacy'){LEGACY_START.forEach(add);for(const W of WORLDS)W.levels.forEach(l=>l.unlock&&add(l.unlock));Object.keys(LG.own).forEach(add)}
+  else{for(const w in BANNERS)for(const r of ['R','E','M'])BANNERS[w][r].forEach(add);Object.keys(save.own).forEach(add)}
+  return ids;
+}
+const owns=(id,side)=>side==='legacy'?!!LG.own[id]:!!save.own[id];
+const teamOf=side=>side==='legacy'?LG.load:save.load;
+function howToGet(id,side){
+  if(side==='legacy'){const at=unlockAt(id);return at==='start'?'A starting hero.':at?`Clear level ${at} in Legacy.`:'Not in Legacy yet.'}
+  const r=HEROES[id].rar;
+  for(const w in BANNERS)if(BANNERS[w][r]&&BANNERS[w][r].includes(id))return `Summon: ${WORLDS[w-1].n} banner, ${RN[r]}, ${oddsPct(heroOdds(+w,id))} a pull.`;
+  return HEROES[id].story?'A Legacy hero: unlock it by playing Legacy.':'Not on a banner yet.';
+}
+const num=v=>String(+(+v).toFixed(2));
+function statRows(id,side){
+  const d=HEROES[id],s=stats(id,1,side),row=(i,label,v)=>`<div class="tm-stat">${ico(i)}<span>${label}</span><b>${v}</b></div>`,out=[row('yen','Cost',d.cost)];
+  if(d.hp<9999)out.push(row('health','Health',s.hp));
+  if(d.attack==='coin')out.push(row('money','Makes',`¥${s.make} / ${num(s.every)}s`));
+  else if(d.dmg){out.push(row('damage','Damage',Math.round(s.dmg)));if(d.attack!=='oneshot')out.push(row('speed','Attacks every',num(s.rate)+'s'))}
+  out.push(row('recharge','Recharge',d.cd+'s'));
+  return out.join('');
+}
+
+let teamSide='legacy',tmSel={legacy:null,summon:null},tmQ='',tmRole=null,tmEl=null,tmSort='rar',tmMsg='',tmDrag=null;
 let upAsk=null;   // the hero whose upgrade button is waiting for a second tap (so a stray click never spends gems)
-let teamSide='legacy';
-function renderTeam(){
-  const legacy=teamSide==='legacy',load=legacy?LG.load:save.load;
-  document.querySelectorAll('#teamTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.side===teamSide));
-  $('#teamNote').textContent=legacy
-    ?'Legacy team: heroes you unlock by clearing levels, at base stats (no stars, no traits). Each one can be upgraded once with gems you earn. They stay usable in every later world. Used in story levels.'
-    :'Summon team: heroes from summons, with stars and traits. Used in summon-side modes (Infinite and more, coming soon).';
-  $('#loadN').textContent=load.length+' / 6';
-  $('#team').innerHTML=Object.keys(HEROES).map(id=>heroCard(id,load.includes(id)?'sel':'',teamSide)).join('');
+let traitPick=null;   // the hero the Traits screen opens on (from the team view's Traits button)
+const RAR_ORDER={M:0,E:1,R:2};
+function tmList(){
+  const side=teamSide,q=tmQ.trim().toLowerCase();
+  return sideHeroes(side).filter(id=>{const d=HEROES[id];
+    return (!q||(d.n+' '+d.t).toLowerCase().includes(q))&&(!tmRole||d.role===tmRole)&&(!tmEl||d.element===tmEl)})
+    .sort((a,b)=>{const A=HEROES[a],Bh=HEROES[b],o=owns(b,side)-owns(a,side);if(o)return o;
+      return tmSort==='cost'?A.cost-Bh.cost:tmSort==='name'?A.n.localeCompare(Bh.n):RAR_ORDER[A.rar]-RAR_ORDER[Bh.rar]||A.cost-Bh.cost});
 }
-$('#team').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('up-btn')){e.preventDefault();e.stopPropagation();e.target.click()}});
-$('#teamTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-side]');if(b){teamSide=b.dataset.side;renderTeam()}});
-$('#team').addEventListener('click',e=>{
-  const u=e.target.closest('.up-btn');
-  if(u){const id=u.dataset.up;
-    if(!u.classList.contains('off')&&!LG.up[id]){
-      if(upAsk!==id)upAsk=id;
-      else{save.gems-=UP_COST;LG.up[id]=1;upAsk=null;persist();cur()}
+function tmTile(id){
+  const side=teamSide,d=HEROES[id],own=owns(id,side),inT=teamOf(side).includes(id),o=save.own[id],el=d.element;
+  const mark=side==='summon'?own&&`<span class="tm-st">${starRow(o.s)}</span>`:LG.up[id]&&'<span class="tm-st up" title="Upgraded">▲</span>';
+  return `<button class="tm-tile ${d.rar}${own?'':' locked'}${inT?' in':''}${tmSel[side]===id?' sel':''}" data-id="${id}"${own?' draggable="true"':''} aria-pressed="${tmSel[side]===id}"
+    aria-label="${d.n}, ${RN[d.rar]}${own?inT?', in your team':'':', locked'}" title="${d.n}${own?inT?' · in your team':'':' · locked'}">
+    <span class="tm-face"><img data-face="${id}" src="${face(id)}" alt="" draggable="false"></span>
+    ${el?`<span class="tm-el" title="${EL_NAME[el]}">${ico(el)}</span>`:''}
+    ${inT?`<span class="tm-mk">${ico('check')}</span>`:own?'':`<span class="tm-mk">${ico('lock')}</span>`}
+    <span class="tm-nm">${d.n}</span>${mark||''}</button>`;
+}
+function tmSlotsHTML(){
+  const load=teamOf(teamSide);
+  return [0,1,2,3,4,5].map(i=>{const id=load[i],d=id&&HEROES[id];
+    return `<div class="tm-sw" data-slot="${i}">${id
+      ?`<button class="tm-slot crop kit ${d.rar}" data-id="${id}" draggable="true" aria-label="${d.n}: take out of the team" title="${d.n} · click to take out, or drag to move"><span class="tm-face"><img data-face="${id}" src="${face(id)}" alt="" draggable="false"></span></button>
+        <span class="tm-snm ${d.rar}">${d.n}</span>`
+      :`<span class="tm-slot crop kit empty"><b>${i+1}</b></span><span class="tm-snm empty">Empty</span>`}</div>`}).join('');
+}
+function tmSideHTML(){
+  const side=teamSide,legacy=side==='legacy',id=tmSel[side];
+  if(!id)return `<p class="tm-pick">Click a hero to see what they do.</p>`;
+  const d=HEROES[id],own=owns(id,side),load=teamOf(side),inT=load.includes(id),el=d.element,o=save.own[id];
+  const pills=`<span class="tm-pill ${d.rar}">${RN[d.rar]}</span><span class="tm-pill">${ico(d.role)}${ROLE_NAME[d.role]||d.role}</span>${el?`<span class="tm-pill el" style="--c:${ELEMENTS[el].col}">${ico(el)}${EL_NAME[el]}</span>`:''}`;
+  let better='',act='';
+  if(!own){
+    better=`<div class="tm-h">How to get</div><p class="tm-txt">${howToGet(id,side)}</p>`;
+    act=`<button class="tm-go" data-go="${legacy?'play':'summon'}">${legacy?'Go to Legacy':'Go to Summon'}</button>`;
+  }else{
+    if(legacy){
+      const can=save.gems>=UP_COST,ask=upAsk===id;
+      better=`<div class="tm-h">Make them stronger</div>`+(LG.up[id]
+        ?`<p class="tm-done">▲ Upgraded: ${UP_TEXT[upKind(id)]}</p>`
+        :`<p class="tm-txt">One gem upgrade per hero: ${UP_TEXT[upKind(id)]}.${can?'':' Earn gems by clearing levels.'}</p>
+          <button class="tm-up${ask?' ask':''}" data-up="${id}" ${can?'':'disabled'}>${ask?'Tap again to buy':`▲ Upgrade · ${ico('gem')} ${UP_COST}`}</button>`);
+    }else{
+      const tr=o.tr&&TRAITS[o.tr];
+      better=`<div class="tm-h">Make them stronger</div>
+        <div class="tm-stars" title="${o.s} of 5 stars">${starRow(o.s)}<span>${o.s<5?'A copy from a summon adds a star (+10%).':'Max stars.'}</span></div>
+        <div class="tm-trait"><span>Trait</span><b${tr?` style="color:${RCOL[tr.r]}"`:''}>${tr?tr.n:'None'}</b>${tr?`<em>${tr.d}</em>`:''}</div>
+        <button class="tm-traits" data-id="${id}">Traits</button>`;
     }
-    renderTeam();return}
-  upAsk=null;
-  const b=e.target.closest('.card');if(!b)return;const id=b.dataset.id,legacy=teamSide==='legacy';
-  if(legacy?!LG.own[id]:!save.own[id])return;
-  const load=legacy?LG.load:save.load,i=load.indexOf(id);
-  if(i>=0){if(load.length>1)load.splice(i,1)}else if(load.length<6)load.push(id);
-  persist();renderTeam();
-});
+    const full=!inT&&load.length>=6,last=inT&&load.length<=1;
+    act=`<button class="tm-act ${inT?'rem':'add'}" ${full||last?'disabled':''}>${inT?'Take out of team':'Add to team'}</button>
+      ${full?'<p class="tm-why">Your team is full: take a hero out first.</p>':last?'<p class="tm-why">A team needs at least one hero.</p>':''}`;
+  }
+  return `<div class="tm-top">
+      <span class="rframe crop rf ${d.rar}${own?'':' locked'}"><img src="${IMG[id]}" alt="">${own?'':`<span class="tm-lockpic">${ico('lock')}</span>`}<span class="rname">${d.n}</span></span>
+      <div class="tm-who"><h3>${d.n}</h3><div class="tm-t">${d.t}</div><div class="tm-pills">${pills}</div></div>
+    </div>
+    <div class="tm-stats">${statRows(id,side)}</div>
+    <div class="tm-move">${d.move?`<b>${d.move}</b> `:''}${d.d}</div>
+    ${better}<div class="tm-actbox">${act}</div>`;
+}
+function tmHelp(){return tmMsg||'Click a hero to see them · double-click or drag one to a slot to add it · click a slot to take it out'}
+function renderTeam(){
+  const side=teamSide,legacy=side==='legacy',all=sideHeroes(side),load=teamOf(side);
+  if(!tmSel[side]||!HEROES[tmSel[side]])tmSel[side]=load[0]||all[0]||null;
+  const roles=[...new Set(all.map(id=>HEROES[id].role))],els=[...new Set(all.map(id=>HEROES[id].element).filter(Boolean))];
+  if(tmRole&&!roles.includes(tmRole))tmRole=null;if(tmEl&&!els.includes(tmEl))tmEl=null;
+  const chip=(k,v,on,label)=>`<button class="tm-chip" data-${k}="${v}" aria-pressed="${on}" title="${label}" aria-label="Show only ${label}">${ico(v)}</button>`;
+  $('#tmStage').innerHTML=`
+    <img class="tm-bg" src="assets/${legacy?'legacy':'summon'}-bg.png" alt="">
+    <button class="go-home to-menu tm-menu">Menu</button>
+    <button class="xbtn crop kit go-home tm-x" aria-label="Back to the menu" title="Back to the menu"></button>
+    <h2 class="plaque crop kit tm-title">Heroes</h2>
+    <div class="tm-cur" id="tmCur"></div>
+    <div class="tm-tabs" id="teamTabs" role="group" aria-label="Which team"><button data-side="legacy" aria-pressed="${legacy}">Legacy team</button><button data-side="summon" aria-pressed="${!legacy}">Summon team</button></div>
+    <div class="tm-main" id="tmMain">
+      <div class="tm-head"><h3>${legacy?'Legacy team':'Summon team'} <span id="tmCount"></span></h3>
+        <span>${legacy?'For story levels · base stats, one gem upgrade each':'For summon modes (coming soon) · stars and traits count'}</span></div>
+      <div class="tm-slots" id="tmSlots"></div>
+      <div class="tm-tools">
+        <input type="search" id="tmQ" placeholder="Search heroes" aria-label="Search heroes" value="${tmQ.replace(/"/g,'&quot;')}">
+        <div class="tm-chips" role="group" aria-label="Role">${roles.map(r=>chip('role',r,tmRole===r,ROLE_NAME[r]||r)).join('')}</div>
+        ${els.length?`<div class="tm-chips" role="group" aria-label="Element">${els.map(e=>chip('el',e,tmEl===e,EL_NAME[e])).join('')}</div>`:''}
+        <select id="tmSort" aria-label="Sort by"><option value="rar">Rarity</option><option value="cost">Cost</option><option value="name">Name</option></select>
+        <span class="tm-owned" id="tmOwned"></span>
+      </div>
+      <div class="tm-help" id="tmHelp" aria-live="polite"></div>
+      <div class="tm-grid" id="tmGrid"></div>
+    </div>
+    <div class="tm-side" id="tmSide" aria-live="polite"></div>`;
+  $('#tmSort').value=tmSort;
+  tmRefresh();
+}
+function tmRefresh(){
+  const side=teamSide,all=sideHeroes(side),load=teamOf(side);
+  $('#tmCur').innerHTML=`<span>${ico('gem')}<b>${save.gems}</b></span>${side==='summon'?`<span>${ico('token')}<b>${save.tok}</b></span>`:''}`;
+  $('#tmCount').textContent=load.length+' / 6';
+  $('#tmOwned').textContent=`Owned ${all.filter(id=>owns(id,side)).length} / ${all.length}`;
+  $('#tmSlots').innerHTML=tmSlotsHTML();
+  const list=tmList();
+  $('#tmGrid').innerHTML=list.length?list.map(tmTile).join(''):'<p class="tm-none">No heroes match.</p>';
+  $('#tmSide').innerHTML=tmSideHTML();
+  $('#tmHelp').textContent=tmHelp();
+  $('#tmStage').querySelectorAll('.tm-chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.role?b.dataset.role===tmRole:b.dataset.el===tmEl));
+  cur();
+}
+function tmSay(m){tmMsg=m;const h=$('#tmHelp');if(h)h.textContent=tmHelp()}
+// put a hero in slot i: swap if it's already in the team, replace whoever is there, or add at the end
+function tmPlace(id,i){
+  const side=teamSide,load=teamOf(side);if(!owns(id,side))return;
+  const j=load.indexOf(id);
+  if(j>=0){if(i<load.length)[load[i],load[j]]=[load[j],load[i]]}
+  else if(i<load.length)load[i]=id;else if(load.length<6)load.push(id);else return tmSay('Your team is full: take a hero out first.');
+  tmSel[side]=id;tmMsg='';persist();tmRefresh();
+}
+function tmToggle(id){
+  const side=teamSide,load=teamOf(side),i=load.indexOf(id);if(!owns(id,side))return;
+  tmSel[side]=id;
+  if(i>=0){if(load.length<=1)return tmSay('A team needs at least one hero.');load.splice(i,1)}
+  else if(load.length<6)load.push(id);else{tmRefresh();return tmSay('Your team is full: take a hero out first.')}
+  tmMsg='';persist();tmRefresh();
+}
+(()=>{
+  const st=$('#tmStage');
+  st.addEventListener('click',e=>{
+    const t=e.target,side=teamSide,up=t.closest('.tm-up');
+    if(up){if(up.disabled)return;const id=up.dataset.up;
+      if(!LG.up[id]&&save.gems>=UP_COST){if(upAsk!==id)upAsk=id;else{save.gems-=UP_COST;LG.up[id]=1;upAsk=null;persist()}}
+      tmRefresh();return}
+    if(upAsk){upAsk=null;if(!t.closest('.tm-side'))$('#tmSide').innerHTML=tmSideHTML()}
+    const tab=t.closest('#teamTabs button[data-side]');
+    if(tab){if(tab.dataset.side!==side){teamSide=tab.dataset.side;tmMsg='';renderTeam()}return}
+    const chip=t.closest('.tm-chip');
+    if(chip){if(chip.dataset.role)tmRole=tmRole===chip.dataset.role?null:chip.dataset.role;else tmEl=tmEl===chip.dataset.el?null:chip.dataset.el;tmRefresh();return}
+    const slot=t.closest('.tm-slot[data-id]');
+    if(slot){tmToggle(slot.dataset.id);return}
+    const tile=t.closest('.tm-tile');
+    if(tile){tmSel[side]=tile.dataset.id;tmMsg='';
+      st.querySelectorAll('.tm-tile').forEach(b=>{const on=b===tile;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on)});
+      $('#tmSide').innerHTML=tmSideHTML();$('#tmHelp').textContent=tmHelp();
+      if(matchMedia('(max-aspect-ratio:1/1)').matches)$('#tmSide').scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'start'});   // phones: the details sit below
+      return}
+    if(t.closest('.tm-act')){tmToggle(tmSel[side]);return}
+    const tr=t.closest('.tm-traits');if(tr){traitPick=tr.dataset.id;show('traits');return}
+    const go=t.closest('.tm-go');if(go){show(go.dataset.go);return}
+  });
+  st.addEventListener('dblclick',e=>{const tile=e.target.closest('.tm-tile:not(.locked)');if(tile&&!teamOf(teamSide).includes(tile.dataset.id))tmToggle(tile.dataset.id)});
+  st.addEventListener('input',e=>{if(e.target.id!=='tmQ')return;tmQ=e.target.value;const list=tmList();
+    $('#tmGrid').innerHTML=list.length?list.map(tmTile).join(''):'<p class="tm-none">No heroes match.</p>'});
+  st.addEventListener('change',e=>{if(e.target.id==='tmSort'){tmSort=e.target.value;tmRefresh()}});
+  // drag a hero from your heroes (or between slots) onto a slot; drag a team hero back onto your heroes to take it out
+  st.addEventListener('dragstart',e=>{const s=e.target.closest('[draggable="true"][data-id]');if(!s)return;
+    tmDrag={id:s.dataset.id,fromSlot:s.classList.contains('tm-slot')};e.dataTransfer.setData('text/plain',s.dataset.id);e.dataTransfer.effectAllowed='move';st.classList.add('dragging')});
+  st.addEventListener('dragend',()=>{tmDrag=null;st.classList.remove('dragging');st.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))});
+  st.addEventListener('dragover',e=>{if(!tmDrag)return;const s=e.target.closest('.tm-sw')||tmDrag.fromSlot&&e.target.closest('.tm-grid');
+    st.querySelectorAll('.over').forEach(x=>x!==s&&x.classList.remove('over'));if(s){e.preventDefault();e.dataTransfer.dropEffect='move';s.classList.add('over')}});
+  st.addEventListener('drop',e=>{if(!tmDrag)return;const s=e.target.closest('.tm-sw'),g=e.target.closest('.tm-grid'),d=tmDrag;tmDrag=null;
+    if(s){e.preventDefault();tmPlace(d.id,+s.dataset.slot)}else if(g&&d.fromSlot){e.preventDefault();if(teamOf(teamSide).includes(d.id))tmToggle(d.id)}});
+})();
 
 /* ---------------- Summon (step 3.1) ----------------
    The owner's art: summon-bg.png (the shrine) behind everything and summon-pedestal.png under each Epic.
@@ -1114,7 +1318,7 @@ document.addEventListener('keydown',e=>{
 const TW=Object.values(TRAITS).reduce((a,t)=>a+t.w,0);
 function rollTrait(){let r=Math.random()*TW;for(const k in TRAITS){r-=TRAITS[k].w;if(r<=0)return k}return 'swift'}
 function renderTraits(){
-  const sel=$('#thero'),keep=sel.value;
+  const sel=$('#thero'),keep=traitPick||sel.value;traitPick=null;
   sel.innerHTML=Object.keys(save.own).map(id=>`<option value="${id}">${HEROES[id].n} — ${HEROES[id].t}</option>`).join('');
   if(keep&&save.own[keep])sel.value=keep;
   const id=sel.value,o=save.own[id],t=o.tr?TRAITS[o.tr]:null;
@@ -1159,8 +1363,8 @@ const TEAM=()=>B&&B.team?B.team:B&&B.side==='summon'?save.load:LG.load;
 const UP_COST=1000,UP_BOOST=1.25;
 const upKind=id=>{const a=HEROES[id].attack;return a==='coin'?'cash':a==='wall'?'hp':'dmg'};
 const UP_TEXT={cash:'Cash 25% faster',hp:'+25% health',dmg:'+25% damage'};
-function stats(id,lvl){
-  const legacy=!B||B.side!=='summon';   // Legacy: base stats only, no stars, no traits
+function stats(id,lvl,side){   // side: 'legacy' or 'summon' for screens outside a battle; in a battle, the battle's side
+  const legacy=side?side!=='summon':!B||B.side!=='summon';   // Legacy: base stats only, no stars, no traits
   const d=HEROES[id],o=legacy?{s:1}:(save.own[id]||{s:1}),tr=o.tr?TRAITS[o.tr]:{},st=1+(o.s-1)*.1,lv=1+(lvl-1)*.4;
   const up=legacy&&LG.up[id]?upKind(id):null,U=k=>up===k?UP_BOOST:1;
   return{hp:Math.round(d.hp*st*lv*(tr.hp||1)*U('hp')),dmg:(d.dmg||0)*st*lv*(tr.dmg||1)*U('dmg'),rate:(d.rate||1)/(tr.spd||1),make:Math.round((d.make||0)*(tr.coin||1)*lv),every:(d.every||0)/U('cash'),crit:tr.crit||0,pierce:tr.pierce||0};

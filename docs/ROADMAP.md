@@ -78,7 +78,7 @@ The owner paused the animation work (villain walks, Nappa's ChatGPT walk) to mov
 
 **Order:** team view and index first, because summon, login and the pass hand out heroes and currency and need a good place to show what you own. One step at a time, each with the owner's OK first (see "How we work").
 
-- [ ] **U.1 Art prompts (🎨 you make them in ChatGPT).** Claude writes the prompts in [ART-SPECS.md](ART-SPECS.md), "Menu screens". You can make them in any order and at any time: no step below waits for them. Claude checks each picture when it lands, especially that the background is truly see-through (`ui-icons.png` and `summon-seals.png` came back with a grey haze last time). Results go in `art-inbox/chatgpt/ui/`. **Prompts 1-3 written 2026-12-20; 4-7 rewritten the same day from the design ideas.** **All 7 pictures arrived the same day** (`art-inbox/chatgpt/ui/`): checked, truly see-through with clean edges, on the 8 px art-pixel grid, no text, every piece separate. Waiting for the owner's OK to put them in `assets/`.
+- [x] **U.1 Art prompts (🎨 you make them in ChatGPT).** Claude writes the prompts in [ART-SPECS.md](ART-SPECS.md), "Menu screens". You can make them in any order and at any time: no step below waits for them. Claude checks each picture when it lands, especially that the background is truly see-through (`ui-icons.png` and `summon-seals.png` came back with a grey haze last time). Results go in `art-inbox/chatgpt/ui/`. **Prompts 1-3 written 2026-12-20; 4-7 rewritten the same day from the design ideas.** **All 7 pictures arrived the same day** (`art-inbox/chatgpt/ui/`): checked, truly see-through with clean edges, on the 8 px art-pixel grid, no text, every piece separate. **In `assets/` since 2026-12-20** (owner's OK, "Yes, use them"); each screen picks them up as it is built.
 
   | File | Pieces | Used in |
   |---|---|---|
@@ -92,7 +92,7 @@ The owner paused the animation work (villain walks, Nappa's ChatGPT walk) to mov
 
   Backgrounds reuse `legacy-bg.png` and `summon-bg.png` unless you want new ones. Optional later: menu signs for Index, Daily and Pass (until then they are plain buttons on the menu bar).
 
-- [ ] **U.2 Team view ("Heroes").** One screen in place of the long scrolling Team page.
+- [ ] **U.2 Team view ("Heroes").** One screen in place of the long scrolling Team page. **Built 2026-12-20, waiting for the owner's look:** the menu bar's Team button is now Heroes. Click a hero to see them, double-click or drag one to a slot to add it, click a slot (or drag it back onto your heroes) to take it out; tiles show a square cut of each hero's own sprite around the head (`face()` in game.js: cut and scaled, never changed), locked heroes get a dark layer and a padlock with how to get them. The old code-drawn stand-ins (Yuki, Bakuha, Akane) use a bigger square. On phones the screen becomes a scrolling column.
   - **What matters most goes first:** your 6 team slots across the top, each showing the hero's face (a crop of their own sprite, so they're easy to recognise small), name and stars. Click a slot to take the hero out.
   - **Then the tools:** Legacy team / Summon team tabs (kept apart, as now), search, role, element and sort, and a counter: "Team 4 / 6 · Owned 8 / 13".
   - **Then your collection:** the heroes you own on that side as face tiles in their rarity colour. Markers always sit in the same corners: element top-left, a tick top-right when in the team, stars or ▲ (upgraded) along the bottom. Click a tile or drag it to a slot.
