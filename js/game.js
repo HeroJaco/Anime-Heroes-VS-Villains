@@ -150,9 +150,10 @@ const FOES={
    (levels 1-4 to 1-6 use stand-in heroes until step 2.8 adds the real World 1 heroes).
    Levels 1-1 to 1-3 match the average size and mix of the old random waves; 2.17 tunes the rest.
    diff = the difficulty shown on the world select (1-5 skulls). island = the owner's island picture for the world
-   select, once there is one (until then it shows a stand-in, see renderWorlds). */
+   select, once there is one (until then it shows a stand-in, see renderWorlds); World 1's is the owner's ChatGPT Namek
+   island (2026-12-20, copied unchanged). */
 const WORLDS=[
-  {id:1,n:'Alien Planet',sub:'Planet Namek. Frieza\'s army has landed to hunt the Dragon Balls.',foes:['blob','crawler','hulk'],boss:'frieza',hpm:1,diff:1,
+  {id:1,n:'Alien Planet',sub:'Planet Namek. Frieza\'s army has landed to hunt the Dragon Balls.',foes:['blob','crawler','hulk'],boss:'frieza',hpm:1,diff:1,island:'assets/worlds/island-1.webp',
     levels:[
       {hp:1,safe:1,unlock:'vegeta',waves:[
         {blob:3,crawler:1},{blob:4,crawler:2},{blob:4,crawler:3,hulk:1},{blob:6,crawler:5,hulk:4}]},
@@ -837,7 +838,7 @@ function renderWorlds(){
   if(!(wsAt>=1&&wsAt<=WORLDS.length))wsAt=1;
   const isle=V=>{const pic=V.island||BGURL[V.id],lock=wsInfo(V).locked;
     return `<button class="ws-isle ${V.island?'art':'stand'} ${lock?'locked':''}" data-world="${V.id}" aria-label="World ${V.id}: ${V.n}${lock?' (locked)':''}">
-      <span class="ws-bob">${V.island?`<img src="${V.island}" alt="" draggable="false">`
+      <span class="ws-bob">${V.island?`<img src="${V.island}" alt="" draggable="false"><canvas class="ws-shade"></canvas>`
         :`<span class="ws-card${pic?'':' none'}">${pic?`<img src="${pic}" alt="" draggable="false">`:''}</span>`}${lock?`<span class="ws-lock">${ico('lock')}</span>`:''}</span></button>`};
   $('#wsStage').innerHTML=`
     <img class="lg-bg" src="${S.bg}" alt="" draggable="false">
@@ -847,7 +848,19 @@ function renderWorlds(){
     <div class="ws-track">${WORLDS.map(isle).join('')}</div>
     <div class="ws-info" id="wsInfo" aria-live="polite"></div>
     <div class="ws-nav"><button class="ws-arrow l" aria-label="Previous world">◀</button>${WORLDS.map(V=>`<button class="ws-dot" data-world="${V.id}" aria-label="World ${V.id}: ${V.n}"></button>`).join('')}<button class="ws-arrow r" aria-label="Next world">▶</button></div>`;
-  wsPlace();
+  wsShades();wsPlace();
+}
+/* The dark layer over a side or locked island picture, in the island's own shape: the picture drawn once onto a canvas,
+   then filled with one dark colour where it isn't see-through (the island's pixels are never changed). A canvas because
+   browsers won't use a picture file as a CSS mask when the game is opened from disk. */
+function wsShades(){
+  document.querySelectorAll('#wsStage canvas.ws-shade').forEach(cv=>{
+    const img=cv.previousElementSibling,go=()=>{
+      if(!img.naturalWidth)return;const k=Math.min(1,512/Math.max(img.naturalWidth,img.naturalHeight));
+      cv.width=Math.round(img.naturalWidth*k);cv.height=Math.round(img.naturalHeight*k);
+      const c=cv.getContext('2d');c.drawImage(img,0,0,cv.width,cv.height);c.globalCompositeOperation='source-in';c.fillStyle='#080416';c.fillRect(0,0,cv.width,cv.height)};
+    img.complete?go():img.addEventListener('load',go,{once:true});
+  });
 }
 function wsPlace(){   // moves every island to its place for the world in the middle (the islands glide there)
   document.querySelectorAll('#wsStage .ws-isle').forEach(b=>{
