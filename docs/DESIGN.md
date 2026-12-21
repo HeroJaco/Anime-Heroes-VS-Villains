@@ -88,7 +88,7 @@ This file is the full vision. It is not a to-do list: see [ROADMAP.md](ROADMAP.m
 
 **Now (already in the game in early form):**
 
-- **Summon:** a banner per world, posted odds, pity at 40 pulls, duplicates add stars (+10% damage and health per star).
+- **Summon:** a Limited banner (the newest heroes) and a Standard banner (every other summon hero), not tied to worlds (owner, 2026-12-20). Rarity in stars: Rare 3★, Epic 4★, Mythic 5★. Posted odds for every hero; a 4★ or better every 10 pulls; the banner's 5★ by pull 2,500 at the latest (a placeholder; the logistics come later). Duplicates add stars (+10% damage and health per star).
 - **Traits:** reroll tokens; auto-roll until a chosen rarity.
 
 **Next:**

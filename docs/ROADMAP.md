@@ -106,7 +106,7 @@ The owner paused the animation work (villain walks, Nappa's ChatGPT walk) to mov
   - A villain counts as seen once it appears in one of your battles (a new save field). Villains in levels you've already cleared count from the start.
   - Side: both, look-only. Rewards: none.
 
-- [ ] **U.4 Summon rework.** **Built 2026-12-20 (238762e), waiting for the owner's look.** No Epic pity (a balance change, only with the owner's OK). Keeps your shrine, pedestals, seals and reveal. One clear flow from left to right: **pick a banner → see who's in it → see your chances → pull.**
+- [ ] **U.4 Summon rework.** **Built 2026-12-20 (238762e), then redone the same day from the owner's pitch (8859588, test version, see docs/WISHLIST.md item 2):** a Limited and a Standard banner (tabs, no world gate), rarity in stars (3 / 4 / 5), every hero's odds behind Show odds, a 4★ or better every 10 pulls, pity 2,500 pulls for the banner's 5★, a Skip animation switch. The banner list and the side panel described below are gone. Keeps your shrine, pedestals, seals and reveal. One clear flow from left to right: **pick a banner → see who's in it → see your chances → pull.**
   - **Left:** the banner list. World 1 now; World 2 when Marineford exists; a Standard banner later. Each banner is a picture card (its featured hero's own sprite on a slice of the shrine), and the one you're on glows. Short tags in corner ribbons, such as "NEW".
   - **Middle, the biggest thing:** the featured showcase, with the banner's heroes standing in it, names in their rarity colours. "Tap for details and odds" opens every hero's exact chance.
   - **Pity as progress:** "Mythic pity 12 / 40" as a bar.
@@ -142,7 +142,7 @@ When a picture from U.1 arrives, Claude puts it in place of its stand-in in ever
 | Pass XP from Legacy battles | Recommended yes: Legacy is the only mode you can play now, so without it the pass can't be earned until Infinite (3.4). Rewards still stay on the summon side. **Built with yes for now.** | U.6 |
 | The hero the pass advertises (tier 50) | (a) a hero already on the summon side, such as Akane (Mythic); (b) a new pass-only hero, which needs a character and art from you. **Built with (a) Akane for now,** in the free row so it can be earned. | U.6 |
 | Free gems and the Legacy upgrade | Gems from the login and pass can also buy the one Legacy upgrade per hero (DESIGN.md Part 2, section 9, problem 4). Recommended: leave it for now, fix it with Legacy-only currency later. **Left as is for now.** | U.5 |
-| Epic pity | Optional: a guaranteed Epic every 10 pulls. It is a balance change, so only with your OK. **Not added.** | U.4 |
+| Epic pity | Optional: a guaranteed Epic every 10 pulls. It is a balance change, so only with your OK. **Owner asked for it (2026-12-20): every 10 pulls bring a 4★ or better.** | U.4 |
 | Not-found characters in the Index | Dark silhouette (as the Team screen does now) or a padlock card with "???". **Built as a dark layer with a padlock (and "???" for unmet villains) for now.** | U.3 |
 
 ## Phase 3: Roblox side
