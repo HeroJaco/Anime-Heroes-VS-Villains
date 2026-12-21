@@ -1217,16 +1217,16 @@ let ixTab='heroes',ixSel={heroes:null,villains:null},ixRar=null,ixSide=null,ixTi
 function ixList(){
   const q=ixQ.trim().toLowerCase();
   if(ixTab==='heroes')return IX_HEROES().filter(id=>{const d=HEROES[id],legacy=sideHeroes('legacy').includes(id),summon=sideHeroes('summon').includes(id);
-    return (!q||(d.n+' '+d.t).toLowerCase().includes(q))&&(!ixRar||d.rar===ixRar)&&(!ixSide||(ixSide==='legacy'?legacy:summon))});
+    return (!q||(found(id)&&(d.n+' '+d.t).toLowerCase().includes(q)))&&(!ixRar||d.rar===ixRar)&&(!ixSide||(ixSide==='legacy'?legacy:summon))});
   return IX_VILLAINS().filter(id=>{const d=FOES[id];return (!q||(save.seen[id]&&d.n.toLowerCase().includes(q)))&&(!ixTier||d.tier===ixTier)});
 }
 function ixTile(id){
   const sel=ixSel[ixTab]===id;
   if(ixTab==='heroes'){const d=HEROES[id],f=found(id),nw=ixNew(id),el=d.element;
-    return `<button class="tm-tile ix-tile ${d.rar}${f?'':' locked'}${sel?' sel':''}" data-id="${id}" aria-pressed="${sel}" aria-label="${d.n}${f?'':', not found yet'}${nw?', new':''}">
+    return `<button class="tm-tile ix-tile ${d.rar}${f?'':' locked'}${sel?' sel':''}" data-id="${id}" aria-pressed="${sel}" aria-label="${f?d.n:'Not found yet'}${nw?', new':''}">
       <span class="tm-face"><img data-face="${id}" src="${face(id)}" alt="" draggable="false"></span>
       ${el?`<span class="tm-el">${ico(el)}</span>`:''}${f?nw?'<span class="ix-new">NEW</span>':'':`<span class="tm-mk">${ico('lock')}</span>`}
-      <span class="tm-nm">${d.n}</span></button>`}
+      <span class="tm-nm">${f?d.n:'???'}</span></button>`}
   const d=FOES[id],s=!!save.seen[id],nw=ixNew('v:'+id);
   return `<button class="tm-tile ix-tile v${s?'':' locked'}${sel?' sel':''}" style="--c:${TIER_COL[d.tier]}" data-id="${id}" aria-pressed="${sel}" aria-label="${s?d.n:'Not seen yet'}${nw?', new':''}">
     <span class="tm-face"><img data-face="v:${id}" src="${FACE['v:'+id]||vpic(id)||''}" alt="" draggable="false"></span>
@@ -1248,8 +1248,8 @@ function ixSideHTML(){
     rows.push(ixGradeRow('recharge','Recharge',d.cd+'s',gradeOf(d.cd,all.map(h=>h.cd),true)));
     const go=LG.own[id]?'legacy':save.own[id]?'summon':null;
     return `<div class="tm-top">
-        <span class="rframe crop rf ${d.rar}${f?'':' locked'}"><img src="${IMG[id]}" alt="">${f?'':`<span class="tm-lockpic">${ico('lock')}</span>`}<span class="rname">${d.n}</span></span>
-        <div class="tm-who"><h3>${d.n}</h3><div class="tm-t">${d.t}</div><div class="tm-pills"><span class="tm-pill ${d.rar}">${RN[d.rar]}</span><span class="tm-pill">${ico(d.role)}${ROLE_NAME[d.role]||d.role}</span>${el?`<span class="tm-pill el" style="--c:${ELEMENTS[el].col}">${ico(el)}${EL_NAME[el]}</span>`:''}<span class="tm-pill">${sides}</span><span class="tm-pill">World ${d.w}</span></div></div>
+        <span class="rframe crop rf ${d.rar}${f?'':' locked'}"><img src="${IMG[id]}" alt="">${f?'':`<span class="tm-lockpic">${ico('lock')}</span>`}<span class="rname">${f?d.n:'???'}</span></span>
+        <div class="tm-who"><h3>${f?d.n:'???'}</h3><div class="tm-t">${f?d.t:'Not found yet'}</div><div class="tm-pills"><span class="tm-pill ${d.rar}">${RN[d.rar]}</span><span class="tm-pill">${ico(d.role)}${ROLE_NAME[d.role]||d.role}</span>${el?`<span class="tm-pill el" style="--c:${ELEMENTS[el].col}">${ico(el)}${EL_NAME[el]}</span>`:''}<span class="tm-pill">${sides}</span><span class="tm-pill">World ${d.w}</span></div></div>
       </div>
       <div class="tm-stats">${rows.join('')}</div>
       <div class="tm-move">${d.move?`<b>${d.move}</b> `:''}${d.d}</div>
