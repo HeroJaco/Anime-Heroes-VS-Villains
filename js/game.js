@@ -151,7 +151,10 @@ const FOES={
    Levels 1-1 to 1-3 match the average size and mix of the old random waves; 2.17 tunes the rest.
    diff = the difficulty shown on the world select (1-5 skulls). island = the owner's island picture for the world
    select, once there is one (until then it shows a stand-in, see renderWorlds); World 1's is the owner's ChatGPT Namek
-   island (2026-12-20, the second one they made, copied unchanged); World 3's their skull-hill farm island. */
+   island (2026-12-20, the second one they made, copied unchanged); World 2's their ChatGPT Marineford island (the third
+   version, copied unchanged); World 3's their skull-hill farm island. zoom = how much bigger the world select draws
+   that island (only its picture's size on screen, the picture unchanged): Marineford's picture leaves more empty
+   space around the island than the others do, so 1.1 makes it look the same size as them. */
 const WORLDS=[
   {id:1,n:'Alien Planet',sub:'Planet Namek. Frieza\'s army has landed to hunt the Dragon Balls.',foes:['blob','crawler','hulk'],boss:'frieza',hpm:1,diff:1,island:'assets/worlds/island-1.webp',
     levels:[
@@ -179,8 +182,9 @@ const WORLDS=[
       {hp:1.4,boss:1,waves:[
         {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2,drone:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:4,burrower:1,brute:1,babidi:1},{blob:4,scout:1,crawler:4,elite:1,shield:1,hulk:5,captain:1},{blob:4,scout:1,crawler:3,trooper:1,elite:1,hulk:6,drone:1,burrower:1,brute:1,glutton:1,babidi:1},{blob:4,scout:2,crawler:3,trooper:1,shield:1,elite:1,hulk:7,captain:1,brute:1},{blob:6,scout:2,crawler:6,trooper:2,shield:2,elite:1,hulk:12,drone:2,burrower:2,captain:2,brute:2,glutton:2,babidi:2}]},
     ]},
-  // World 2 will be Marineford (One Piece). It has no levels or art yet, so it shows locked, then "coming soon".
-  {id:2,n:'Marineford',sub:'The great war at the navy fortress.',diff:2,soon:1,foes:[],levels:[]},
+  // World 2 will be Marineford (One Piece). Only its island exists so far (owner: "put it in for now", 2026-12-20),
+  // so it shows "coming soon".
+  {id:2,n:'Marineford',sub:'The great war at the navy fortress.',diff:2,soon:1,island:'assets/worlds/island-2.webp',zoom:1.1,foes:[],levels:[]},
   // World 3 will be Leaf Kingdom (Black Clover; name: owner, 2026-12-20). Only its island exists so far, so it shows "coming soon".
   {id:3,n:'Leaf Kingdom',sub:'A farming village under a giant demon skull.',diff:3,soon:1,island:'assets/worlds/island-3.webp',foes:[],levels:[]},
 ];
@@ -821,7 +825,7 @@ playMusic('menu');   // the game opens on the menu (it starts with the first cli
    little into space, and locked worlds dimmed a bit ("if its locked make it dimmed out a bit like in this reference"); dragging slides the whole row with the finger (islands grow and shrink as they pass the middle)
    and letting go snaps to the nearest world, a quick flick going on to the next. The arrows (also the arrow keys and
    the mouse wheel), a side island or a dot glide to a world; the middle island, Play or Enter opens it. Backdrops: the owner's space pictures, the dark teal one for Legacy and the pink one for Story
-   (owner, 2026-12-20). Islands: a world's island picture (WORLDS island:, the owner's art: World 1 and World 3 so far);
+   (owner, 2026-12-20). Islands: a world's island picture (WORLDS island:, the owner's art: Worlds 1, 2 and 3 so far);
    until then a stand-in: the world's battle board picture in a frame, or an empty frame for a world with no board yet. */
 // levels = how many levels each world has in that mode (owner, 2026-12-20: 15 in Legacy, 10 in Story). World 1's Legacy
 // map has 10 built so far, so its islands count to 15 and levels 11-15 are still to make.
@@ -846,7 +850,7 @@ function renderWorlds(){
   if(!(wsAt>=1&&wsAt<=WORLDS.length))wsAt=1;
   wsPos=wsAt;wsShown='';
   const isle=V=>{const pic=V.island||BGURL[V.id],lock=wsInfo(V).locked;
-    return `<button class="ws-isle ${V.island?'art':'stand'} ${lock?'locked':''}" data-world="${V.id}" aria-label="World ${V.id}: ${V.n}${lock?' (locked)':''}">
+    return `<button class="ws-isle ${V.island?'art':'stand'} ${lock?'locked':''}" data-world="${V.id}"${V.zoom?` style="--zoom:${V.zoom}"`:''} aria-label="World ${V.id}: ${V.n}${lock?' (locked)':''}">
       <span class="ws-bob">${V.island?`<img src="${V.island}" alt="" draggable="false"><canvas class="ws-shade"></canvas>`
         :`<span class="ws-card${pic?'':' none'}">${pic?`<img src="${pic}" alt="" draggable="false">`:''}</span>`}${lock?`<span class="ws-lock">${ico('lock')}</span>`:''}</span></button>`};
   $('#wsStage').innerHTML=`

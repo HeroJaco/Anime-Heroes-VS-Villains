@@ -89,7 +89,7 @@ A Plants vs. Zombies-style lane-defense game with pixel-art anime heroes (the "p
   what the game loads, the owner's original pictures and templates (new models are checked against them), the copyright-free
   twins, docs, and the current work (Nappa's ChatGPT walk, the three villain master templates and their walks, the walk tools).
 - `assets/`: large images (loading screen, world boards)
-- `assets/worlds/island-<world>.webp`: the owner's floating island for each world on the world select (World 1 Namek and World 3 Leaf Kingdom so far), set by `island:` in WORLDS
+- `assets/worlds/island-<world>.webp`: the owner's floating island for each world on the world select (World 1 Namek, World 2 Marineford and World 3 Leaf Kingdom so far), set by `island:` in WORLDS
 
 ## How to work
 

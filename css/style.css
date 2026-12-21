@@ -271,6 +271,7 @@ body:has(#v-worlds.on){overflow:hidden}
    over the rock point like a name plate. Drawn smaller than the file, so averaged (not blocky) to keep pixels even. */
 .ws-isle.art{top:44%;width:26cqw;height:46.2%;border-radius:0}
 .ws-isle.art .ws-bob > img{image-rendering:auto}
+.ws-isle.art .ws-bob > img,.ws-isle.art .ws-shade{scale:var(--zoom,1)}   /* WORLDS zoom: an island whose picture has more empty space around it */
 .ws-shade{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:var(--haze,0);transition:opacity .45s;pointer-events:none}   /* see wsShades */
 .ws-isle.art.mid:not(.locked):hover .ws-bob > img{filter:drop-shadow(0 0 .6cqw #fff3b0) drop-shadow(0 0 .3cqw #ffc93c)}
 #v-worlds .ws-title,.ws-info,.ws-nav{z-index:20}
