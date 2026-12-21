@@ -151,7 +151,7 @@ const FOES={
    Levels 1-1 to 1-3 match the average size and mix of the old random waves; 2.17 tunes the rest.
    diff = the difficulty shown on the world select (1-5 skulls). island = the owner's island picture for the world
    select, once there is one (until then it shows a stand-in, see renderWorlds); World 1's is the owner's ChatGPT Namek
-   island (2026-12-20, the second one they made, copied unchanged). */
+   island (2026-12-20, the second one they made, copied unchanged); World 3's their skull-hill farm island. */
 const WORLDS=[
   {id:1,n:'Alien Planet',sub:'Planet Namek. Frieza\'s army has landed to hunt the Dragon Balls.',foes:['blob','crawler','hulk'],boss:'frieza',hpm:1,diff:1,island:'assets/worlds/island-1.webp',
     levels:[
@@ -181,6 +181,8 @@ const WORLDS=[
     ]},
   // World 2 will be Marineford (One Piece). It has no levels or art yet, so it shows locked, then "coming soon".
   {id:2,n:'Marineford',sub:'The great war at the navy fortress.',diff:2,soon:1,foes:[],levels:[]},
+  // World 3 will be Leaf Kingdom (Black Clover; name: owner, 2026-12-20). Only its island exists so far, so it shows "coming soon".
+  {id:3,n:'Leaf Kingdom',sub:'A farming village under a giant demon skull.',diff:3,soon:1,island:'assets/worlds/island-3.webp',foes:[],levels:[]},
 ];
 for(const id in FOES)FOES[id].boss=FOES[id].tier==='boss'?1:0;   // older code reads .boss
 const LEVEL=(w,L)=>WORLDS[w-1].levels[L-1];
@@ -816,8 +818,8 @@ playMusic('menu');   // the game opens on the menu (it starts with the first cli
    at the sides; locked worlds show the padlock; dots at the bottom say which world you are on. Swipe or drag,
    the arrows (also the arrow keys), a side island or a dot move between worlds; the middle island, Play or Enter
    opens it. Backdrops: the owner's space pictures, the dark teal one for Legacy and the pink one for Story
-   (owner, 2026-12-20). Islands: a world's island picture (WORLDS island:, the owner's art, still to make); until
-   then a stand-in: the world's battle board picture in a frame, or an empty frame for a world with no board yet. */
+   (owner, 2026-12-20). Islands: a world's island picture (WORLDS island:, the owner's art: World 1 and World 3 so far);
+   until then a stand-in: the world's battle board picture in a frame, or an empty frame for a world with no board yet. */
 // levels = how many levels each world has in that mode (owner, 2026-12-20: 15 in Legacy, 10 in Story). World 1's Legacy
 // map has 10 built so far, so its islands count to 15 and levels 11-15 are still to make.
 const WSEL={

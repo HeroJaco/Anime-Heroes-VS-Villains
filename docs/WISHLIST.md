@@ -26,9 +26,10 @@ What the owner wants:
   its difficulty and how many levels: 15 per world in Legacy, 10 in Story.
 
 Notes for planning:
-- The game has two worlds so far: World 1 Alien Planet (Namek) and World 2 Marineford.
+- The game has three worlds so far: World 1 Alien Planet (Namek), World 2 Marineford and World 3 Leaf Kingdom
+  (Black Clover, island only, coming soon).
 - New art, made by the owner (ChatGPT): a space backdrop and one island picture per world
-  (Namek for World 1, Marineford for World 2), plus an island for each new world later.
+  (Namek for World 1, Marineford for World 2), plus an island for each new world later. Done: Namek and Leaf Kingdom.
   Our own islands, in our pixel look, built from what makes the reference work (each island is
   a little piece of that world's place, readable at a glance); not copies of its islands.
 - "How much is completed" can come from the save: levels cleared and stars, for example
