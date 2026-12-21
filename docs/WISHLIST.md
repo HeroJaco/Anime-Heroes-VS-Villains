@@ -21,6 +21,9 @@ What the owner wants:
   summon-side Story mode (not built yet), each showing its own progress.
 - Backdrops picked the same day from three ChatGPT tries: the dark teal aurora for Legacy, the pink nebula
   for the Story mode. Built as a test with stand-in islands: ROADMAP step U.8.
+- Then: Namek's island first, as a test ("Frieza's ship, the blue trees, the blue grass, and ... the little
+  shuttles ... something cute and creative and cool"), made from the current World 1 map; it says Alien Planet,
+  its difficulty and how many levels: 15 per world in Legacy, 10 in Story.
 
 Notes for planning:
 - The game has two worlds so far: World 1 Alien Planet (Namek) and World 2 Marineford.
