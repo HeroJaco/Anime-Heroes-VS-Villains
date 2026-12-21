@@ -1,3 +1,12 @@
 
 # The owner's ArcadeClassic font (in the archive since 2026-12-20): its licence allows no sharing without the author's permission
 css/font-arcade.css
+
+# Codex settings hold a private API key: never commit them
+.codex/
+
+# Reference pictures from other games, the shows and wikis: only for looking at, not ours to publish (the repo is public)
+art-inbox/ui-refs/*.webp
+art-inbox/ui-refs/*.png
+art-inbox/chatgpt/world-select/*-refs/
+art-inbox/walk-spec/refs/

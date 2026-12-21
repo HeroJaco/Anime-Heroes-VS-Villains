@@ -1,0 +1,8 @@
+estimate_skeleton job: 1f119b4b-e243-48d1-92b0-f07b6d618f74 -> input/estimate.json
+input upload: upload:4d8112e6-31dd-4caf-bcaa-7e663ec3f426 (input/input-1px-per-block.png, expires after 3 days)
+description: "plain grey mannequin with a big round bald head, white eyes, slim chibi body, thin arms and legs, rounded boots, black outline, no clothes"
+action walk, direction south-west, view side
+walk X1 seed 7707: b3b24414-772b-46c4-b7a5-89eb44231ed5 (poses/walk12.json, settings in poses/settings.txt, 12 frames, 3 generations)
+walk X1 seed 4404: c536ba6a-de63-46d2-a14b-d5a1668e61ec (same poses, 3 generations)
+walk X2 seed 7707: 46e9aabf-aeb0-4d60-8e01-4094b3af4a9c (poses/walk12b.json: NEARX=7, 3 generations)
+walk X2 seed 4404: 1efb3c35-2f0d-4fb2-8646-36c67c2c516e (poses/walk12b.json, 3 generations)

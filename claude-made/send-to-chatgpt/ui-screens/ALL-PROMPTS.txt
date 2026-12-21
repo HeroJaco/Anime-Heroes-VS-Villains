@@ -1,0 +1,151 @@
+ANIME HEROES VS VILLAINS - CHATGPT PROMPTS FOR THE MENU SCREENS (7 pictures)
+
+For EVERY prompt: start a NEW ChatGPT message, attach the pictures listed, paste the prompt, send.
+Pictures are in this same folder.
+Save each result in: art-inbox\chatgpt\ui\  with the file name given.
+
+======================================================================
+PROMPT 1 OF 7: ICONS
+Attach: 1-menu-bg.png, 2-menu-signs.png, 3-ui-kit.png
+Save as: ui-icons.png
+----------------------------------------------------------------------
+Style: match the attached images exactly; they are from the same game. Chibi anime pixel art UI, crisp square pixels (no blur, no anti-aliasing, no smooth gradients), thick dark purple-black outlines, warm dusk palette (pink, orange, purple), dark lacquered wood with gold trim and small cherry-blossom details, Japanese shrine theme. NO TEXT, NO LETTERS, NO NUMBERS anywhere. Background: FULLY TRANSPARENT (a real alpha channel): no grey, no checkerboard pattern, no colour behind or between the pieces, and no soft glow or shadow outside them; any light or glow is drawn as solid pixel shapes.
+
+Make a pixel-art icon sheet, 1536 x 1024. 15 single icons, all about the same size (about 200 x 200 px), each separate with plenty of transparent space around it, in a neat grid of 5 columns and 3 rows, in this order (left to right, top to bottom). Single icons only: no frames, tiles or circles behind them.
+Row 1:
+1. A blue cut diamond gem (the game's main currency).
+2. A reroll token: a round gold coin with a die face on it (dots, not numbers).
+3. A summon ticket: a small paper ticket in purple and gold with notched edges and a cherry blossom printed on it.
+4. Pass XP: a bright gold star inside a small pink-and-gold ring.
+5. A gift box: red box with a gold ribbon and bow.
+Row 2:
+6. A gold star, filled.
+7. The same star, empty: same shape and outline, dark grey inside.
+8. A closed padlock, gold and dark iron.
+9. A green check mark.
+10. A round red badge with a white exclamation-mark shape in it (a symbol, like a notification dot).
+Row 3:
+11. An hourglass, wood and gold, with pink sand.
+12. A red skull-and-crown boss emblem.
+13. A round red ink stamp like a Japanese hanko seal, with an empty middle.
+14. A pink cherry blossom flower.
+15. A small closed treasure chest, wood with gold bands.
+
+======================================================================
+PROMPT 2 OF 7: ROLE, ELEMENT AND STAT ICONS
+Attach: 1-menu-bg.png, 2-menu-signs.png, 3-ui-kit.png
+Save as: ui-stat-icons.png
+----------------------------------------------------------------------
+Style: match the attached images exactly; they are from the same game. Chibi anime pixel art UI, crisp square pixels (no blur, no anti-aliasing, no smooth gradients), thick dark purple-black outlines, warm dusk palette (pink, orange, purple), dark lacquered wood with gold trim and small cherry-blossom details, Japanese shrine theme. NO TEXT, NO LETTERS, NO NUMBERS anywhere. Background: FULLY TRANSPARENT (a real alpha channel): no grey, no checkerboard pattern, no colour behind or between the pieces, and no soft glow or shadow outside them; any light or glow is drawn as solid pixel shapes.
+
+Make a pixel-art icon sheet, 1536 x 1024. 18 single icons, all about the same size (about 180 x 180 px), each separate with plenty of transparent space around it, in a neat grid of 6 columns and 3 rows, in this order (left to right, top to bottom). Single icons only: no frames, tiles or circles behind them. Every icon must read clearly when shown small.
+Row 1 (fighter roles):
+1. Money maker: a small cloth money bag tied at the top, a gold coin peeking out.
+2. Shooter: a round blue energy ball flying to the right with a short streak behind it.
+3. Brawler: a clenched fist, wrapped in white fighting tape.
+4. Wall: a tall grey stone shield with an iron rim.
+5. Slow: a small snail with a pale blue shell.
+6. Lobber: a small orange ball at the top of a dotted arc (a shot thrown up and over).
+Row 2:
+7. Area damage: a bright starburst with two round shockwave rings around it.
+8. Ground trap: three sharp iron spikes poking up from a small patch of dirt.
+9. One-shot: a round black bomb with a lit fuse and a spark.
+10. Ice: a snowflake, light blue (#9fe0ff) and white.
+11. Fire: a flame, orange (#ff8a3c) with yellow inside.
+12. Lightning: a zig-zag lightning bolt, yellow (#ffe066).
+Row 3:
+13. Curse: a purple (#c77dff) ghostly wisp of smoke with a small skull shape in it.
+14. Wind: three curling gust lines, pale mint (#dff7ef) with a teal edge.
+15. Health: a red heart.
+16. Damage: a short sword pointing up and to the right.
+17. Attack speed: two forward-pointing chevron arrows with speed lines (shapes, not letters).
+18. Recharge: a circular arrow going around a small clock face with no numbers.
+
+======================================================================
+PROMPT 3 OF 7: VILLAIN CARD FRAMES
+Attach: 1-menu-bg.png, 2-menu-signs.png, 3-ui-kit.png, 4-rarity-frames-only-for-prompt-3.png
+Save as: villain-frames.png
+----------------------------------------------------------------------
+Style: match the attached images exactly; they are from the same game. Chibi anime pixel art UI, crisp square pixels (no blur, no anti-aliasing, no smooth gradients), thick dark purple-black outlines, warm dusk palette (pink, orange, purple), dark lacquered wood with gold trim and small cherry-blossom details, Japanese shrine theme. NO TEXT, NO LETTERS, NO NUMBERS anywhere. Background: FULLY TRANSPARENT (a real alpha channel): no grey, no checkerboard pattern, no colour behind or between the pieces, and no soft glow or shadow outside them; any light or glow is drawn as solid pixel shapes.
+
+Make a pixel-art sprite sheet, 1536 x 1024: three tall empty character card frames side by side, the same size and shape as the attached hero card frames (portrait, about 2:3). Each has a big EMPTY window in the middle where a villain will be placed, and an empty name strip at the bottom. The windows are see-through (transparent), not dark or tinted. These are the villains' frames, so they look tougher and darker than the hero frames:
+1. Grunt: a dull grey iron frame with a few rivets, simple.
+2. Heavy: a thick dark red-brown iron frame with rivets and a few cracks, chunkier.
+3. Boss: a black and deep purple frame with gold trim, small horns and a skull-and-crown emblem at the top, the most ornate.
+No characters.
+
+======================================================================
+PROMPT 4 OF 7: SUMMON BANNER CARDS
+Attach: 1-menu-bg.png, 2-menu-signs.png, 3-ui-kit.png
+Save as: banner-frames.png
+----------------------------------------------------------------------
+Style: match the attached images exactly; they are from the same game. Chibi anime pixel art UI, crisp square pixels (no blur, no anti-aliasing, no smooth gradients), thick dark purple-black outlines, warm dusk palette (pink, orange, purple), dark lacquered wood with gold trim and small cherry-blossom details, Japanese shrine theme. NO TEXT, NO LETTERS, NO NUMBERS anywhere. Background: FULLY TRANSPARENT (a real alpha channel): no grey, no checkerboard pattern, no colour behind or between the pieces, and no soft glow or shadow outside them; any light or glow is drawn as solid pixel shapes.
+
+Make a pixel-art sprite sheet, 1536 x 1024, with 6 separate pieces and empty space between them. Every window is EMPTY and see-through (transparent), not dark or tinted: the game puts a background and characters inside.
+1. A banner list card, normal: wide (about 3:1), dark lacquered wood with gold trim, a big empty window, and a short empty name plate along the bottom edge.
+2. The same card, selected: the same size and shape, with a brighter gold border, cherry blossoms in two corners and short light rays around the edge drawn as solid pixel rays (not a soft glow). It must clearly stand out from card 1.
+3. A large featured showcase frame, the biggest piece on the sheet (about 16:9): ornate lacquered wood and gold, cherry blossoms, small paper lanterns hanging at the top corners, a big empty window, and an empty plate across the top edge.
+4. A small slanted corner ribbon, blank: red with gold edges, folded so it can sit across a card's top-right corner.
+5. The same ribbon in blue (#5fa8e8) with gold edges.
+6. The same ribbon in gold (#ffc93c) with dark edges.
+No characters.
+
+======================================================================
+PROMPT 5 OF 7: DAILY LOGIN CARDS
+Attach: 1-menu-bg.png, 2-menu-signs.png, 3-ui-kit.png
+Save as: login-cards.png
+----------------------------------------------------------------------
+Style: match the attached images exactly; they are from the same game. Chibi anime pixel art UI, crisp square pixels (no blur, no anti-aliasing, no smooth gradients), thick dark purple-black outlines, warm dusk palette (pink, orange, purple), dark lacquered wood with gold trim and small cherry-blossom details, Japanese shrine theme. NO TEXT, NO LETTERS, NO NUMBERS anywhere. Background: FULLY TRANSPARENT (a real alpha channel): no grey, no checkerboard pattern, no colour behind or between the pieces, and no soft glow or shadow outside them; any light or glow is drawn as solid pixel shapes.
+
+Make a pixel-art sprite sheet, 1536 x 1024, with 6 separate reward card frames and empty space between them. The middle of every card is PLAIN and EMPTY (one flat colour, no pattern): the game puts the reward icon, the day number and the amount there.
+Top row, four small cards, all the same size (portrait, about 3:4):
+1. A coming day: dark lacquered wood with gold trim, a small gold padlock in the top-right corner.
+2. A claimed day: the same card, a little darker, with a big round red hanko stamp across it containing a check mark shape.
+3. The coming big-prize day: the same size, but ornate gold and red lacquer with cherry blossoms and a small ribbon bow on top, and a small gold padlock in the top-right corner.
+4. The claimed big-prize day: card 3, a little darker, with the red hanko stamp across it.
+Bottom row, two big cards, a little taller than the small ones and about twice as wide:
+5. Today: bright gold and lacquered wood, cherry blossoms in the corners, short light rays all around it drawn as solid pixel rays (not a soft glow). The brightest, most eye-catching piece on the sheet.
+6. Today when it is the big-prize day: the same size as card 5, even richer: gold and red lacquer, a ribbon bow, sparkles and solid pixel rays.
+No items or icons inside the cards.
+
+======================================================================
+PROMPT 6 OF 7: BATTLE PASS TRACK
+Attach: 1-menu-bg.png, 2-menu-signs.png, 3-ui-kit.png
+Save as: pass-track.png
+----------------------------------------------------------------------
+Style: match the attached images exactly; they are from the same game. Chibi anime pixel art UI, crisp square pixels (no blur, no anti-aliasing, no smooth gradients), thick dark purple-black outlines, warm dusk palette (pink, orange, purple), dark lacquered wood with gold trim and small cherry-blossom details, Japanese shrine theme. NO TEXT, NO LETTERS, NO NUMBERS anywhere. Background: FULLY TRANSPARENT (a real alpha channel): no grey, no checkerboard pattern, no colour behind or between the pieces, and no soft glow or shadow outside them; any light or glow is drawn as solid pixel shapes.
+
+Make a pixel-art sprite sheet, 1536 x 1024, for a battle-pass reward track that runs from left to right. 11 separate pieces in three rows, with empty space between them. The middle of every tile and marker is PLAIN and EMPTY (one flat colour, no pattern): the game puts the reward icon, the amount or the tier number there.
+Row 1, free reward tiles: square, all the same size, dark lacquered wood with a blue (#5fa8e8) trim, in three states:
+1. Not reached yet: plain.
+2. Ready to claim: the same tile, brighter, with short light rays around it drawn as solid pixel rays.
+3. Claimed: the same tile, darker, with a small round red hanko stamp containing a check mark in the bottom-right corner.
+Row 2, premium reward tiles: the same size and the same three states, but rich gold with ornate corners and a small crown on top, so they clearly look more valuable than the free ones:
+4. Not reached yet. 5. Ready to claim (brighter, solid pixel rays). 6. Claimed (darker, small red stamp with a check mark in the bottom-right corner).
+Row 3, the road that runs between the two rows:
+7. A straight road segment that repeats seamlessly from left to right: a dark sunken track with gold rims along both edges, plain in the middle.
+8. The same segment, lit (the part already travelled): a bright pink-and-gold energy fill inside the track.
+9. A round tier marker that sits on the road, not reached yet: a dark stone disc with a gold rim.
+10. The same marker, reached: gold with a pink centre.
+11. The same marker for the current tier: the brightest one, with short solid pixel rays.
+
+======================================================================
+PROMPT 7 OF 7: BATTLE PASS SHOWCASE
+Attach: 1-menu-bg.png, 2-menu-signs.png, 3-ui-kit.png
+Save as: pass-showcase.png
+----------------------------------------------------------------------
+Style: match the attached images exactly; they are from the same game. Chibi anime pixel art UI, crisp square pixels (no blur, no anti-aliasing, no smooth gradients), thick dark purple-black outlines, warm dusk palette (pink, orange, purple), dark lacquered wood with gold trim and small cherry-blossom details, Japanese shrine theme. NO TEXT, NO LETTERS, NO NUMBERS anywhere. Background: FULLY TRANSPARENT (a real alpha channel): no grey, no checkerboard pattern, no colour behind or between the pieces, and no soft glow or shadow outside them; any light or glow is drawn as solid pixel shapes.
+
+Make a pixel-art sprite sheet, 1536 x 1024, with 4 separate pieces and empty space between them:
+1. A tall showcase alcove, the biggest piece (portrait, about 1:2), where a prize character will stand: an arched shrine frame of lacquered wood and gold with cherry blossoms; inside it, a calm dusk sky with light rays falling from above (drawn as solid pixel rays) and a round lit stone platform at the bottom. Nobody standing on it.
+2. A season emblem: a round crest in gold and pink with a cherry blossom and a star in the middle, and a short empty plate below it.
+3. A long XP bar, empty: a dark sunken track with a gold rim and rounded pixel ends, plain in the middle so it can stretch.
+4. The XP bar's fill, the same length and height as the inside of the track: bright pink and gold with a 1-pixel light highlight along the top, plain in the middle so it can stretch.
+No characters.
+
+======================================================================
+IF IT COMES BACK WRONG, reply in the same chat:
+- Grey/checkered background: The same image, but the background must be fully transparent: no grey, no checkerboard, no glow outside the pieces.
+- Text in it: The same image with no text, letters or numbers at all.
+- Pieces touching: The same image with more space between the pieces; nothing may touch.
+- Blurry: The same image in crisper pixel art: square pixels, no blur.

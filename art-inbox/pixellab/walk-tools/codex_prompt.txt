@@ -1,0 +1,18 @@
+You are reviewing a pixel-art walk cycle for a 2D lane-defense game (Plants vs Zombies style; villains walk right-to-left toward the player's heroes). Be a strict, experienced 2D game animator. Do not edit anything; only review.
+
+Image 1 (frames-sheet.png): far left = the artist's ORIGINAL standing picture of the character (a chibi "Frieza Force soldier" from Dragon Ball Z: blue alien, lavender hair mane, green scouter, orange/navy battle armor). Then frames 1-8 of the walk loop, which plays 1..8 and repeats. The character faces left (walks toward the left). 1 screen pixel here = 1/4 of an art pixel... the art is drawn at 1 px per art block, shown 4x.
+Image 2 (boots-check.png): the bottom of frames 1-8 stacked, with a grid every 4 art pixels, to judge foot placement.
+Image 3 (in-game-strip.png): 16 consecutive screenshots of it walking in the real game (about 0.1 s apart).
+
+How it was made: the body/legs of each frame were redrawn by an AI (PixelLab skeleton animation) from the original picture, following hand-written skeleton poses based on walk-cycle research (contact, down, passing, up; arms swinging opposite the legs and lagging a frame; small up/down bob, lowest at contact). Then the artist's own head (unchanged pixels) was pasted back on every frame, moved only in whole art pixels with the bob, because the AI smudged the face. In game the walk plays at about 0.72 cycles per second, a rate chosen so the planted foot does not slide on the ground at this character's speed. When the character stops to attack, the game shows the original standing picture again.
+
+The owner wants: a NATURAL walk (nothing exaggerated unless the character moves that way in the show; this is a plain grunt soldier), smooth and seamless loop, some upper-body movement so it is not janky, and the character must stay very similar to the original picture in every frame.
+
+Please answer briefly and concretely:
+1. Does it read as a natural walk? Which frames (by number) look wrong or off-model, and why?
+2. Faithfulness: anything that changed from the original picture (armor, hands, colours, proportions, size) that a player would notice?
+3. Loop: does frame 8 -> frame 1 flow? Any frame that pops (size, position, arm, leg)?
+4. Feet: from image 2, do the planted feet move back evenly, or is there a visible slip? Which frames?
+5. Head paste: any visible seam between the pasted head and the body in any frame?
+6. The standing picture is a fighting guard (fists up, wide stance) and the walk is upright with arms down; the walk is ~3-5 art pixels taller. Will switching between them when he stops look bad?
+7. Verdict: ready to show the owner as a good test, or what must be fixed first (most important first)?

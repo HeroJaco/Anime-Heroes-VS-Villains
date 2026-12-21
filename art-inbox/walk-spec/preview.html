@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Walk spec L: side-by-side preview</title>
+<style>
+  body{background:#1b212c;color:#e8ecf3;font:14px/1.45 system-ui,Segoe UI,sans-serif;margin:16px 20px 40px}
+  h1{font-size:20px;margin:0 0 2px}
+  h2{font-size:16px;margin:26px 0 8px}
+  .sub{color:#9aa6b8;margin:0 0 12px;max-width:900px}
+  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 4px}
+  button{background:#33405a;color:#e8ecf3;border:1px solid #4a5a7a;border-radius:6px;padding:5px 12px;font:inherit;cursor:pointer}
+  button.on{background:#4f7cff;border-color:#4f7cff}
+  .row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+  .card{background:#252d3b;border-radius:8px;padding:10px 12px}
+  .card h3{margin:0 0 6px;font-size:14px}
+  .cap{color:#9aa6b8;font-size:12px;margin-top:6px;max-width:330px}
+  canvas{display:block;border-radius:4px}
+  .gifbox{display:flex;align-items:flex-end;justify-content:center;background:#5e9a45;border-radius:4px;overflow:hidden}
+  .gifbox img{image-rendering:auto}
+  table{border-collapse:collapse;margin-top:4px}
+  td,th{border-bottom:1px solid #36415a;padding:4px 10px 4px 0;text-align:left;vertical-align:top}
+  th{color:#9aa6b8;font-weight:600}
+  .sl{display:grid;grid-template-columns:150px 220px 190px;gap:4px 10px;align-items:center}
+  .sl input{width:220px}
+  .val{color:#ffd27a;font-variant-numeric:tabular-nums}
+  #numbers{background:#11161f;border-radius:6px;padding:8px 10px;font:12px/1.5 Consolas,monospace;white-space:pre-wrap;max-width:620px}
+  .legend span{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin:0 4px 0 10px}
+  iframe{border:0;border-radius:6px}
+  .warn{color:#ff9f8a}
+</style>
+</head>
+<body>
+<h1>Walk spec, size L: how our walk compares</h1>
+<p class="sub">Everything here is shown at the same body height and at Nappa's real game speed (132.6 px tall,
+16.6 px a second), unless you switch to the big view. The stick figure is a review diagram drawn by code from the
+spec numbers. It is not game art. Move its sliders until the motion looks right, then send me the numbers at the bottom.</p>
+
+<div class="bar">
+  <b>View:</b>
+  <button id="z1" class="on">Game size</button>
+  <button id="z3">3x big</button>
+  <button id="pause">Pause</button>
+  <span class="legend">Stick figure:<span style="background:#ff9f43"></span>near arm and leg (right of picture)<span style="background:#5b8def"></span>far arm and leg (left of picture)</span>
+</div>
+
+<h2>1. Walking in place, same height</h2>
+<div class="row">
+  <div class="card"><h3>Our L template walk (ChatGPT, 8 frames)</h3>
+    <canvas id="cOur"></canvas>
+    <div class="cap">Played the way the game would play it today: 0.5 cycles a second = 4 pictures a second.
+      Bob 2 blocks, hand swing 5-8 blocks, no lean.</div></div>
+  <div class="card"><h3>Stick figure at the spec</h3>
+    <canvas id="cStick"></canvas>
+    <div class="cap" id="capStick"></div></div>
+  <div class="card"><h3>PvZ basic zombie (reference)</h3>
+    <div class="gifbox" id="gifbox"><img id="gif" src="refs/pvz-zombie-walk.gif" alt="PvZ zombie walk"></div>
+    <div class="cap">Its own speed: 46 pictures per step cycle, about 14 a second. Head bob 9.5% of its height.
+      Reference only, never game art.</div></div>
+</div>
+
+<h2>2. Walking across the lawn at Nappa's speed</h2>
+<p class="sub">Watch the feet against the tile lines. A planted foot should stay on its spot until it lifts.</p>
+<canvas id="cLawn"></canvas>
+<div class="cap" style="max-width:900px">
+  Top: our walk as the game plays it today (glides at a steady speed while the frames step; the walk is forced to 0.5
+  cycles a second, so the feet skate).<br>
+  Middle: the same frames with feet that stick (the body moves forward exactly as far as the planted foot slides back,
+  at the walk's own pace of 0.34 cycles a second = 2.7 pictures a second).<br>
+  Bottom: the stick figure at the spec, feet that stick.</div>
+
+<h2>3. Stick figure sliders (the spec numbers)</h2>
+<div class="sl">
+  <span>Frames per cycle</span><span><button data-n="8">8</button> <button data-n="12">12</button> <button data-n="16">16</button></span><span class="val" id="vN"></span>
+  <span>Body bob</span><input type="range" id="sBob" min="0" max="12" step="0.5"><span class="val" id="vBob"></span>
+  <span>Forward lean</span><input type="range" id="sLean" min="0" max="8" step="0.5"><span class="val" id="vLean"></span>
+  <span>Near hand swing</span><input type="range" id="sSwing" min="0" max="30" step="1"><span class="val" id="vSwing"></span>
+  <span>Foot lift</span><input type="range" id="sLift" min="0" max="14" step="0.5"><span class="val" id="vLift"></span>
+  <span>Stride (per cycle)</span><input type="range" id="sStride" min="10" max="45" step="1"><span class="val" id="vStride"></span>
+</div>
+<p class="sub" style="margin-top:8px">The far hand swings 70% as far as the near hand. Percentages are of the body's height;
+blocks are for an L body (131 blocks tall). <button id="reset">Back to the draft values</button></p>
+<div id="numbers"></div>
+
+<h2>4. Trolls vs Vikings (real game footage)</h2>
+<p class="sub">The vikings on the right walk in from about 4:30:00 of the playthrough. If the video doesn't play here
+(it often won't when this page is opened straight from disk), open it on YouTube:
+<a style="color:#8fb4ff" href="https://www.youtube.com/watch?v=tQ2mAh76mhc&t=16190s" target="_blank">Trolls vs Vikings: Reborn, 4:29:50</a>.</p>
+<iframe width="640" height="360" src="https://www.youtube.com/embed/tQ2mAh76mhc?start=16190&mute=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+
+<h2>5. Measured numbers</h2>
+<table>
+<tr><th></th><th>Our L walk</th><th>PvZ zombie</th><th>Spec draft</th></tr>
+<tr><td>Frames per cycle</td><td>8</td><td>46</td><td>12 (8 + 4 in-betweens)</td></tr>
+<tr><td>Pictures per second in game</td><td>4 (forced; 2.7 natural)</td><td>about 14</td><td>4.1 (feet that stick)</td></tr>
+<tr><td>Body bob</td><td>1.5% (2 blocks)</td><td>9.5%</td><td>4.5% (6 blocks)</td></tr>
+<tr><td>Near hand swing</td><td>6% (8 blocks)</td><td>small, arms forward</td><td>14% (18 blocks)</td></tr>
+<tr><td>Foot lift</td><td>about 3% (3-5 blocks)</td><td>small</td><td>4.5% (6 blocks), no stomp</td></tr>
+<tr><td>Lean</td><td>none</td><td>strong</td><td>2% (3 blocks)</td></tr>
+<tr><td>Feet</td><td class="warn">skate about 2 px a frame in game</td><td>stay put</td><td>stay put</td></tr>
+</table>
+
+<script>
+// ---------- fixed numbers ----------
+const GAME_H=132.6;            // Nappa's height in battle, px
+const GAME_V=16.6;             // Nappa's speed, px per second
+const L_BLOCKS=131;            // an L body, in art blocks
+// our ChatGPT L walk sheet: 8 frames of 1256 x 1256, feet at y 1196, standing top at y 152
+const SHEET={src:'../../claude-made/walk-spec/template-l-walk-clear.png',n:8,cell:1256,foot:1196,top:152,cx:600,stride:0.368};
+const GAME_CAD_MIN=0.5;        // the game's slowest walk today (WALK_CAD[0] in js/game.js)
+const DRAFT={n:12,bob:4.5,lean:2,swing:14,lift:4.5,stride:37};
+
+let P={...DRAFT};
+let zoom=1, paused=false, clock=0, last=performance.now();
+
+const sheet=new Image(); sheet.src=SHEET.src;
+
+// ---------- stick figure ----------
+// u = forward (toward the heroes, screen left), y = up from the ground, both as a share of the height
+function legFoot(p,S,lift){
+  p=((p%1)+1)%1;
+  if(p<0.5) return {u:S/4-S*p, y:0};                 // planted: slides back evenly under the body
+  const q=(p-0.5)/0.5, e=q*q*(3-2*q);                // swinging: eased forward, lifted in an arc
+  return {u:-S/4+S/2*e, y:lift*Math.sin(Math.PI*q)};
+}
+function ik(hx,hy,ax,ay,l1,l2){                      // two-bone leg or arm, knee/elbow bent forward (screen left)
+  let dx=ax-hx, dy=ay-hy, d=Math.hypot(dx,dy); const m=(l1+l2)*0.999;
+  if(d>m){ax=hx+dx/d*m; ay=hy+dy/d*m; dx=ax-hx; dy=ay-hy; d=m}
+  const a=(l1*l1-l2*l2+d*d)/(2*d), h=Math.sqrt(Math.max(0,l1*l1-a*a));
+  const mx=hx+dx*a/d, my=hy+dy*a/d;
+  const k1=[mx-dy/d*h, my+dx/d*h], k2=[mx+dy/d*h, my-dx/d*h];
+  return [(k1[0]<k2[0]?k1:k2),[ax,ay]];
+}
+function drawStick(g,x0,gy,H,t,Q){
+  const S=Q.stride/100, B=Q.bob/100, Lf=Q.lift/100, lean=Q.lean/100;
+  const drop=(B/2)*(1+Math.cos(4*Math.PI*(t-0.125)));          // lowest just after each foot lands
+  const pelY=0.43-drop;
+  const lw=Math.max(2,H*0.035);
+  const sideX=0.035, sideY=0.012;                                 // 3/4 view: near side right and lower
+  const X=(u,side)=>x0+side*sideX*H-u*H;
+  const Y=(y,side)=>gy-y*H+side*sideY*H;
+  const parts=[];
+  // legs
+  for(const [side,ph,col] of [[-1,t+0.5,'#5b8def'],[1,t,'#ff9f43']]){
+    const f=legFoot(ph,S,Lf);
+    const hx=X(0,side), hy=Y(pelY,side);
+    const ax=X(f.u,side), ay=Y(f.y+0.03,side);
+    const [k,a]=ik(hx,hy,ax,ay,0.2025*H,0.2025*H);
+    parts.push({side,col,type:'leg',pts:[[hx,hy],k,a],foot:[[a[0]+0.025*H,Y(f.y,side)],[a[0]-0.065*H,Y(f.y,side)]]});
+  }
+  // body
+  const pelX=x0, pelSY=gy-pelY*H;
+  const neck=[pelX-lean*H, pelSY-0.27*H];
+  const head=[neck[0]-lean*0.5*H, neck[1]-0.15*H];
+  // arms
+  const Aang=Math.asin(Math.min(1,(Q.swing/100)/0.54));
+  for(const [side,col,amp,sh] of [[-1,'#5b8def',0.7,[-0.04,0.03]],[1,'#ff9f43',1,[0.07,0.04]]]){
+    const th=(side===1?-1:1)*amp*Aang*Math.cos(2*Math.PI*t);     // + = forward; near arm back when near leg forward
+    const fwd=Math.max(0,Math.sin(th)), bend=0.25+0.6*fwd;
+    const sx=neck[0]+sh[0]*H, sy=neck[1]+sh[1]*H;
+    const ex=sx-0.15*H*Math.sin(th), ey=sy+0.15*H*Math.cos(th);
+    const hx=ex-0.14*H*Math.sin(th+bend), hy=ey+0.14*H*Math.cos(th+bend);
+    parts.push({side,col,type:'arm',pts:[[sx,sy],[ex,ey],[hx,hy]]});
+  }
+  const line=(pts,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(const p of pts.slice(1))g.lineTo(p[0],p[1]);g.stroke()};
+  const draw=p=>{
+    line(p.pts,'#11151c',lw+3); line(p.pts,p.col,lw);
+    if(p.foot){line(p.foot,'#11151c',lw+3); line(p.foot,p.col,lw)}
+    if(p.type==='arm'){g.fillStyle=p.col;g.strokeStyle='#11151c';g.lineWidth=1.5;g.beginPath();g.arc(p.pts[2][0],p.pts[2][1],lw*0.9,0,7);g.fill();g.stroke()}
+  };
+  // far limbs, body, near limbs
+  parts.filter(p=>p.side<0).forEach(draw);
+  line([[pelX,pelSY],neck],'#11151c',lw*2.6+3); line([[pelX,pelSY],neck],'#cfd5e0',lw*2.6);
+  g.fillStyle='#cfd5e0';g.strokeStyle='#11151c';g.lineWidth=2;g.beginPath();g.arc(head[0],head[1],0.15*H,0,7);g.fill();g.stroke();
+  g.fillStyle='#11151c';g.beginPath();g.ellipse(head[0]-0.085*H,head[1]-0.01*H,0.018*H,0.026*H,0,0,7);g.fill();   // eye: faces left
+  parts.filter(p=>p.side>0).forEach(draw);
+}
+
+// ---------- our sheet ----------
+function drawSheet(g,x0,gy,H,frame){
+  if(!sheet.complete||!sheet.naturalWidth)return;
+  const s=H/(SHEET.foot-SHEET.top), c=SHEET.cell;
+  g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high';   // the game's Sharp look averages when shrinking
+  g.drawImage(sheet,frame*c,0,c,c,x0-SHEET.cx*s,gy-SHEET.foot*s,c*s,c*s);
+}
+
+// ---------- lawn ----------
+function lawn(g,w,h,tile){
+  g.fillStyle='#5e9a45';g.fillRect(0,0,w,h);
+  g.fillStyle='#548c3d';for(let x=0;x<w;x+=tile*2)g.fillRect(x,0,tile,h);
+}
+
+// ---------- canvases ----------
+const cOur=document.getElementById('cOur'), cStick=document.getElementById('cStick'), cLawn=document.getElementById('cLawn');
+const gif=document.getElementById('gif'), gifbox=document.getElementById('gifbox');
+function sizeAll(){
+  const H=GAME_H*zoom, w=Math.round(H*1.25), h=Math.round(H*1.25);
+  for(const c of [cOur,cStick]){c.width=w;c.height=h}
+  gifbox.style.width=w+'px';gifbox.style.height=h+'px';
+  gif.style.height=Math.round(H*135/116)+'px';   // the GIF's figure is 116 of its 135 px tall
+  gif.style.marginBottom=Math.round(H*0.06-H*10/116)+'px';
+  cLawn.width=Math.min(1600,Math.round(H*9));cLawn.height=Math.round(H*3.9);
+}
+
+// world positions for the lawn lanes (game px from the right edge, before zoom)
+const lanes=[{x:0},{x:0},{x:0}];
+function stickPace(){return GAME_V/((P.stride/100)*GAME_H)}          // cycles per second, feet stick
+function ourNatural(){return GAME_V/(SHEET.stride*GAME_H)}           // 0.34
+function ourGame(){return Math.max(GAME_CAD_MIN,ourNatural())}       // 0.5
+
+function frame(now){
+  const dt=Math.min(0.1,(now-last)/1000); last=now;
+  if(!paused) clock+=dt;
+  const H=GAME_H*zoom;
+  // 1. in place
+  {const g=cOur.getContext('2d');lawn(g,cOur.width,cOur.height,cOur.width);
+   const f=Math.floor(clock*ourGame()*SHEET.n)%SHEET.n;drawSheet(g,cOur.width*0.5,cOur.height-H*0.06,H,f);}
+  {const g=cStick.getContext('2d');lawn(g,cStick.width,cStick.height,cStick.width);
+   const n=P.n, k=Math.floor(clock*stickPace()*n)%n;drawStick(g,cStick.width*0.5,cStick.height-H*0.06,H,k/n,P);}
+  // 2. lawn
+  {const g=cLawn.getContext('2d'),W=cLawn.width,laneH=cLawn.height/3,tile=40*zoom;
+   g.fillStyle='#1b212c';g.fillRect(0,0,W,cLawn.height);
+   const start=W*0.88, span=(start+120*zoom)/zoom;                    // game px a lap covers
+   for(let i=0;i<3;i++){
+     g.save();g.translate(0,i*laneH);lawn(g,W,laneH-4,tile);
+     const gy=laneH-4-H*0.08;let x,fr;
+     if(i===0){const d=clock*GAME_V;x=start-((d%span)*zoom);fr=Math.floor(clock*ourGame()*SHEET.n)%SHEET.n;drawSheet(g,x,gy,H,fr)}
+     if(i===1){const c=clock*ourNatural()*SHEET.n,k=Math.floor(c);fr=k%SHEET.n;const d=k*SHEET.stride*GAME_H/SHEET.n;x=start-((d%span)*zoom);drawSheet(g,x,gy,H,fr)}
+     if(i===2){const n=P.n,c=clock*stickPace()*n,k=Math.floor(c);const d=k*(P.stride/100)*GAME_H/n;x=start-((d%span)*zoom);drawStick(g,x,gy,H,(k%n)/n,P)}
+     g.fillStyle='rgba(0,0,0,.55)';g.fillRect(6,6,i===1?270:250,20);g.fillStyle='#fff';g.font='12px system-ui';
+     g.fillText(['Our walk, as the game plays it today','Our walk, feet that stick','Stick figure at the spec, feet that stick'][i],12,20);
+     g.restore();
+   }}
+  requestAnimationFrame(frame);
+}
+
+// ---------- controls ----------
+const ids={bob:'sBob',lean:'sLean',swing:'sSwing',lift:'sLift',stride:'sStride'};
+function blocks(pct){return Math.round(pct/100*L_BLOCKS)}
+function refresh(){
+  for(const k in ids)document.getElementById(ids[k]).value=P[k];
+  document.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('on',+b.dataset.n===P.n));
+  const pace=stickPace(), pics=pace*P.n;
+  document.getElementById('vN').textContent=`${pics.toFixed(1)} pictures a second at Nappa's speed`;
+  document.getElementById('vBob').textContent=`${P.bob}% = ${blocks(P.bob)} blocks`;
+  document.getElementById('vLean').textContent=`${P.lean}% = ${blocks(P.lean)} blocks`;
+  document.getElementById('vSwing').textContent=`${P.swing}% = ${blocks(P.swing)} blocks (far ${blocks(P.swing*0.7)})`;
+  document.getElementById('vLift').textContent=`${P.lift}% = ${blocks(P.lift)} blocks`;
+  document.getElementById('vStride').textContent=`${P.stride}% = ${blocks(P.stride)} blocks, ${pace.toFixed(2)} cycles/s`;
+  document.getElementById('capStick').textContent=`${P.n} frames, ${pics.toFixed(1)} pictures a second. Bob ${blocks(P.bob)} blocks, near hand swing ${blocks(P.swing)} blocks, lean ${blocks(P.lean)}, foot lift ${blocks(P.lift)}.`;
+  document.getElementById('numbers').textContent=
+`Numbers to send me (L walk spec):
+frames ${P.n} | bob ${P.bob}% (${blocks(P.bob)} blocks) | lean ${P.lean}% (${blocks(P.lean)}) | near hand swing ${P.swing}% (${blocks(P.swing)}) | foot lift ${P.lift}% (${blocks(P.lift)}) | stride ${P.stride}% (${blocks(P.stride)}) = ${pics.toFixed(1)} pictures a second at Nappa's speed`;
+}
+for(const k in ids)document.getElementById(ids[k]).addEventListener('input',e=>{P[k]=+e.target.value;refresh()});
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{P.n=+b.dataset.n;refresh()});
+document.getElementById('reset').onclick=()=>{P={...DRAFT};refresh()};
+document.getElementById('z1').onclick=()=>{zoom=1;z1.classList.add('on');z3.classList.remove('on');sizeAll()};
+document.getElementById('z3').onclick=()=>{zoom=3;z3.classList.add('on');z1.classList.remove('on');sizeAll()};
+document.getElementById('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Play':'Pause'};
+sizeAll();refresh();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

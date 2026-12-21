@@ -1,0 +1,9 @@
+estimate_skeleton job: 22e97e0e-13e1-45e4-b0ab-6a545910c5c3 -> input/estimate.json
+input upload: upload:5795ae0a-f99a-4ca4-ad81-d11649990be0 (input/input-1px-per-block.png, expires after 3 days)
+description: "plain grey mannequin with a small round bald head, white eyes, huge muscular bodybuilder body, thick arms and legs, rounded boots, black outline, no clothes"
+action walk, direction south-west, view side
+walk L1 seed 7707: 0695c1c7-3a48-42e3-ac36-3f31e703e657 (poses/walk12.json, settings in poses/settings.txt, 12 frames, 3 generations)
+walk L1 seed 4404: 8e15e5d2-e555-4aff-85e6-06b15824dfdc (same poses, 3 generations)
+L1 result: both runs slid the foot leaving the ground 3-6 px (total 31 / 30 px); frames in L1-seed7707/ and L1-seed4404/, sheet review/l1-both.png
+walk L2 seed 7707: c13a4465-d1bb-4c2f-97cc-9e4fe95eb64a (poses/walk12b.json: LIFT=7 HEEL=2.5, 3 generations)
+walk L2 seed 4404: c7374e0d-b885-410f-9097-1563963c3b6d (same walk12b poses, 3 generations)
