@@ -636,7 +636,7 @@ body:has(#v-summon.on){overflow:hidden}
    file, so they are averaged (not blocky), as the Sharp look does for any picture drawn smaller than its file. */
 .ico{display:inline-block;height:1.2em;vertical-align:middle;flex:none}
 .ico.crop{image-rendering:auto}
-.uic{background-image:url(../assets/ui-icons.png);--W:1536;--H:1024}
+.uic{background-image:url(../assets/ui-icons-hd.webp);--W:1536;--H:1024}
 .ust{background-image:url(../assets/ui-stat-icons.png);--W:1536;--H:1024}
 .yen{background-image:url("../assets/Pixel%20Yen%20Money%20Stack%20Icon.png");--W:1254;--H:1254}
 
@@ -787,7 +787,7 @@ body:has(#v-team.on),body:has(#v-index.on),body:has(#v-pass.on){overflow:hidden}
 
 /* ---------- Index (Phase UI step U.3): reuses the team view's pieces (tm-*) ---------- */
 .ix-title.plaque{color:#ffd76a}
-.vfr{background-image:url(../assets/villain-frames.png);--W:1536;--H:1024}
+.vfr{background-image:url(../assets/villain-frames-hd.webp);--W:1536;--H:1024}
 .ix-count{font:max(10px,.85cqw) Silkscreen,monospace;color:#b9aedb;display:inline-flex;align-items:center;gap:.4cqw}
 .ix-count b{color:#ffe08a}
 .ix-count .ico{height:1.6cqw}
@@ -825,7 +825,7 @@ body:has(#v-team.on),body:has(#v-index.on),body:has(#v-pass.on){overflow:hidden}
 .dl-wrap[hidden]{display:none}
 .dl-box{position:relative;width:min(96vw,calc(90dvh*2));aspect-ratio:2;container-type:inline-size;animation:smPop .3s both}
 .dl-box img{image-rendering:pixelated}
-.lcf{background-image:url(../assets/login-cards.png);--W:1536;--H:1024}
+.lcf{background-image:url(../assets/login-cards-hd.webp);--W:1536;--H:1024}
 .dl-panel.skinned-panel{position:absolute;inset:3.5cqw 0 0;padding:5.4cqw 4cqw 2.6cqw;--pc:4cqw;display:flex;flex-direction:column;align-items:center;gap:1.4cqw;color:#f3e9ff}
 .dl-panel .f9{--pc:4cqw}
 .dl-title.plaque{position:absolute;left:50%;top:-5.4cqw;transform:translateX(-50%);width:34cqw;margin:0;font-size:3.2cqw!important;color:#ffd76a}
@@ -887,8 +887,8 @@ body:has(#v-team.on),body:has(#v-index.on),body:has(#v-pass.on){overflow:hidden}
 }
 
 /* ---------- Battle pass (Phase UI step U.6): the owner's pass-track.png and pass-showcase.png ---------- */
-.ptf{background-image:url(../assets/pass-track.png);--W:1536;--H:1024}
-.psh{background-image:url(../assets/pass-showcase.png);--W:1536;--H:1024}
+.ptf{background-image:url(../assets/pass-track-hd.webp);--W:1536;--H:1024}
+.psh{background-image:url(../assets/pass-showcase-hd.webp);--W:1536;--H:1024}
 .ps-title.plaque{color:#ffd76a}
 .ps-alcove{position:absolute;left:1.4cqw;top:7.4cqw;width:24.4cqw}
 .ps-prize{position:absolute;left:50%;bottom:16.5%;height:56%;width:auto;transform:translateX(-50%);filter:drop-shadow(0 .4cqw .4cqw rgba(0,0,0,.45))}
@@ -981,3 +981,12 @@ body:has(#v-team.on),body:has(#v-index.on),body:has(#v-pass.on){overflow:hidden}
   font-weight:100 900;font-display:swap;size-adjust:60%;unicode-range:U+0021-007E}
 html{text-transform:uppercase}
 button,input,select,textarea{text-transform:inherit}   /* browsers reset it on these */
+
+/* The owner's higher-res UI pictures (2026-12-20: "its just higher res"): the same layouts as the first ones, so every
+   cut-out position stays; they are smooth, not blocky, so they scale smoothly instead of pixel by pixel. */
+.vfr,.lcf,.ptf,.psh{image-rendering:auto}
+
+/* Small labels (under 14 px on a 1280-wide window) in Tiny5, another free arcade font (SIL Open Font Licence):
+   at that size Press Start 2P's B reads as a D ("ZARDON"). Tiny5 has one weight, so no fake bold. */
+.tm-snm,.tm-nm,.rname,.tm-chip,.ix-g,.ix-vname,.ps-rw b,.sm-up,.sm-kind,.sm-pface,.lg-nnum{
+  font-family:Tiny5,"Press Start 2P","Pixelify Sans",system-ui,sans-serif!important;font-synthesis-weight:none}
