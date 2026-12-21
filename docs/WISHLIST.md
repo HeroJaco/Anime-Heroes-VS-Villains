@@ -45,11 +45,12 @@ What the owner wants ("I don't like how the summon looks whatsoever"):
 Built 2026-12-20 as a test version (8859588): tabs Limited: Crimson Mask / Standard / Index; Akane is the
 limited 5★ with Yuki, Bakuha and Jin as its 4★ heroes; Standard holds every other summon hero, World 2's
 included (Ruffo is its 5★). Legacy story heroes (Vegeta, Gohan, Piccolo, Tien, Chiaotzu, Android 16) stay
-off the summon side, per the owner's 2026-12-17 decision. Odds stay 70 / 25 / 5 (Rare / Epic / Mythic).
+off the summon side, per the owner's 2026-12-17 decision. Odds were 70 / 25 / 5 (Rare / Epic / Mythic) at first;
+since 2026-12-20 (owner: "lower the mythic rate to ... about a 0.2% chance") they are 74.8 / 25 / 0.2.
 
 Open points for the owner:
-- With Mythic at 5% a pull, a 5★ comes about every 20 pulls, so the 2,500 pity is never reached. Lower the
-  Mythic chance, lower the pity, or both.
+- Done 2026-12-20: Mythic is 0.2% a pull (was 5%). A 5★ now comes about every 500 pulls on average, and the
+  2,500 pity catches the unlucky ones (about 1 player in 150 reaches it).
 - Duplicates already add "stars" (★1 to ★5) to a hero you own, so a 3★ Rare at 5 stars reads oddly next to
   the rarity stars. A different name for duplicate levels (for example "+1" to "+5") would keep them apart.
 - Each banner could have its own picture behind it (the owner's art); both use the summon shrine for now.

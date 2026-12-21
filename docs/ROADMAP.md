@@ -23,7 +23,7 @@ What exists, so each step knows what it builds on:
 - **Roles in code:** `coin`, `shoot`, `brawl`, `beam`, `lob`, `wall`, `bomb`. No elements yet; only a "slow" flag on shots.
 - **Board:** a hand-measured 5 x 8 grid matched to the painted board, with the HUD frames painted into the image.
 - **Battle:** waves are random, per level. Coins fall from the sky and come from money makers. One-time lane sweep per row (the "lawnmower"). Speed x1/x2/x3, pause, shovel, 3-level in-match upgrade.
-- **Summon and traits:** working. Banner per world, 70/25/5 odds, pity at 40, stars from duplicates, traits with reroll tokens.
+- **Summon and traits:** working. A Limited and a Standard banner (2026-12-20), odds 74.8 / 25 / 0.2, a 4★ every 10 pulls, the 5★ by pull 2,500, stars from duplicates, traits with reroll tokens.
 - **Gaps against the design:**
   - Heroes come only from summons; nothing unlocks by playing.
   - Waves are random, not authored per level.
