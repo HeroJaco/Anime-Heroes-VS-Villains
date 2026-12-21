@@ -401,7 +401,7 @@ let view='menu';
 function show(v){
   view=v;if(v!=='battle')playMusic('menu');document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   scrollTo(0,0);if(v==='menu')menuBadges();
-  ({play:renderPlay,team:renderTeam,summon:renderSummon,traits:renderTraits,index:renderIndex}[v]||(()=>{}))();
+  ({play:renderPlay,team:renderTeam,summon:renderSummon,traits:renderTraits,index:renderIndex,pass:renderPass}[v]||(()=>{}))();
   cur();
 }
 // step 2.2b: no tab bar. Every screen is reached from the home menu and only leads back to it
@@ -440,7 +440,7 @@ document.addEventListener('keydown',e=>{
 
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&view==='play'&&picking){setPicking(false);return}   // Esc leaves the team pick first
-  if(e.key==='Escape'&&['play','team','summon','traits','index'].includes(view)&&getComputedStyle($('#modal')).display==='none')show('menu');
+  if(e.key==='Escape'&&['play','team','summon','traits','index','pass'].includes(view)&&getComputedStyle($('#modal')).display==='none')show('menu');
 });
 
 /* ---------------- main menu (step 1.9) ----------------
@@ -474,7 +474,7 @@ function buildMenu(){
       return `<button class="menu-sign${m.go?'':' soon'}" data-mode="${m.id}" style="${box(x,y,bw,bh)}" aria-label="${m.label}${m.go?'':' (coming soon)'}">${cropHTML(M.signs,m.crop,M.signsSize)}${m.go?'':'<span class="ribbon">COMING SOON</span>'}</button>`}).join('')}
     <div class="menu-bar" style="${box(M.bar.x,M.bar.y,M.bar.w,M.bar.h)}">
       <span class="menu-cur"><span id="mGems"></span><span id="mToks"></span></span>
-      <button data-go="daily">Daily</button><button data-go="team">Heroes</button><button data-go="index">Index</button><button data-go="traits">Traits</button><button class="fs-btn">${fsEl()?'Exit full screen':'Full screen'}</button><button class="set-btn">⚙ Settings</button>
+      <button data-go="daily">Daily</button><button data-go="pass">Pass</button><button data-go="team">Heroes</button><button data-go="index">Index</button><button data-go="traits">Traits</button><button class="fs-btn">${fsEl()?'Exit full screen':'Full screen'}</button><button class="set-btn">⚙ Settings</button>
     </div>`;
   // the hero image is 1024 x 1536; size it from its real size once loaded, in case the owner swaps it
   const him=st.querySelector('.menu-hero img');
@@ -492,9 +492,9 @@ function buildMenu(){
 }
 buildMenu();
 /* Menu badges (Phase UI): a red "!" on a menu button when something waits behind it (a NEW find in the Index,
-   a daily reward to claim). */
+   a daily reward to claim, a pass reward ready). */
 function menuBadges(){
-  const need={index:typeof anyNew==='function'&&anyNew(),daily:typeof dailyReady==='function'&&dailyReady()};
+  const need={index:typeof anyNew==='function'&&anyNew(),daily:typeof dailyReady==='function'&&dailyReady(),pass:typeof passAnyReady==='function'&&passAnyReady()};
   document.querySelectorAll('.menu-bar [data-go]').forEach(b=>{const k=b.dataset.go;if(!(k in need))return;
     let i=b.querySelector('.mb-alert');if(need[k]&&!i){b.insertAdjacentHTML('beforeend',`<span class="mb-alert" aria-label="(something new)">${ico('alert')}</span>`)}else if(!need[k]&&i)i.remove()});
 }
@@ -513,7 +513,7 @@ const KIT={
 const BUTTON_SKINS=[   // which buttons get which colour; the first match wins
   ['#mretry','green'],['.set-close','green'],['.set-redeem','gold'],['.set-reset','blue'],['.set-act','blue'],['.set-btn','gold'],['#mback','blue'],['#bquit','red'],['.fs-btn','blue'],['.look-btn','blue'],['.menu-bar button','blue'],['.to-menu','blue'],
   ['.lg-play','green'],['.lg-back','blue'],['.pull button','gold'],['.sm-pull','gold'],['.sm-ok','green'],['.sm-skip','blue'],
-  ['.tm-act.add','green'],['.tm-act.rem','red'],['.tm-up','gold'],['.tm-traits','blue'],['.tm-go','blue'],['.ix-open','blue'],['.dl-claim','green'],
+  ['.tm-act.add','green'],['.tm-act.rem','red'],['.tm-up','gold'],['.tm-traits','blue'],['.tm-go','blue'],['.ix-open','blue'],['.dl-claim','green'],['.ps-all','gold'],
 ];
 const cropVars=([x,y,w,h])=>`--cx:${x};--cy:${y};--cw:${w};--ch:${h}`;
 function skinHTML(name){
@@ -538,7 +538,7 @@ function dressPanel(el){
   el.insertAdjacentHTML('afterbegin',`<div class="f9" aria-hidden="true">${cells}</div>`);
 }
 function dressAll(){
-  document.querySelectorAll('main > .view:not(#v-menu):not(#v-battle):not(#v-play):not(#v-summon):not(#v-team):not(#v-index), #mbody, #lgSide, #lgPick, #smSide, #smRes, #tmMain, #tmSide, #ixMain, #ixSide, #dlPanel').forEach(dressPanel);
+  document.querySelectorAll('main > .view:not(#v-menu):not(#v-battle):not(#v-play):not(#v-summon):not(#v-team):not(#v-index):not(#v-pass), #mbody, #lgSide, #lgPick, #smSide, #smRes, #tmMain, #tmSide, #ixMain, #ixSide, #dlPanel').forEach(dressPanel);
   document.querySelectorAll('.intro h2, #mbody h2').forEach(h=>{if(!h.classList.contains('plaque'))h.classList.add('plaque','crop','kit')});
   const done=new Set();
   for(const [sel,name] of BUTTON_SKINS)document.querySelectorAll(sel).forEach(b=>{if(!done.has(b)){done.add(b);dressButton(b,name)}});
@@ -1374,9 +1374,9 @@ function closeDaily(){$('#daily').hidden=true;menuBadges();if(view==='menu')$('.
 function claimDaily(){
   const S=dailyState();if(S.done)return;
   const r=DAILY[S.day];save.gems+=r.gems||0;save.tok+=r.tok||0;save.tix+=r.tix||0;
-  save.login={...save.login,day:S.day+1,last:dayKey()};
+  save.login={...save.login,day:S.day+1,last:dayKey()};passXP(PASS_XP.daily);
   persist();cur();renderDaily();playSfx('reward');
-  const st=$('#dlBox .dl-status');st.textContent='+ '+rewardWords(r)+'! '+st.textContent;
+  const st=$('#dlBox .dl-status');st.textContent=`+ ${rewardWords(r)} and ${PASS_XP.daily} pass XP! `+st.textContent;
   $('#dlBox .dl-x').focus();
 }
 $('#daily').addEventListener('click',e=>{
@@ -1386,6 +1386,117 @@ $('#daily').addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#daily').hidden){closeDaily();e.stopImmediatePropagation()}},true);
 // once a day, after the loading screen, when a reward is waiting
 function dailyAuto(){const t=dayKey();if(dailyReady()&&save.login.auto!==t&&view==='menu'){save.login.auto=t;persist();openDaily()}}
+
+/* ---------------- Battle pass (Phase UI step U.6, 2026-12-20) ----------------
+   The basic, always-on pass (docs/DESIGN.md Part 3): Season 1, 50 tiers, no end date until Season 2 exists.
+   The prize is on show: the hero the pass advertises (its tier-50 reward) stands big in the owner's alcove on the
+   left (pass-showcase.png). The track runs left to right (pass-track.png): free rewards on top, premium below, the
+   road between them with a numbered marker per tier; the part you've travelled is lit. Free tiles are wood,
+   premium gold; not reached is plain, ready glows, claimed wears the stamp. XP comes from every battle (more for a
+   win) and the daily login claim. Rewards are summon-side only (gems, tokens, summon tickets, a summon hero),
+   never anything that enters Legacy. The browser game never takes real money: the premium row is shown locked
+   ("comes with the Roblox version") until the owner decides otherwise. The season is data: Season 2 is mostly a
+   new PASS. */
+const PASS_XP={win:40,loss:15,daily:30};   // XP per battle won / lost and per daily login claim
+const PASS=(()=>{
+  const tiers=[];
+  for(let t=1;t<=50;t++){
+    const free=t===50?{hero:'akane'}:t%10===0?{tix:2}:t%5===0?{tix:1}:t%2?{gems:60}:{tok:3};
+    const prem=t===50?{gems:1500}:t%10===0?{tix:3}:t%5===0?{gems:300}:t%2?{gems:120}:{tok:6};
+    tiers.push({free,prem});
+  }
+  return {season:1,n:'Season 1',per:100,hero:'akane',premium:false,tiers};   // per: XP for each tier
+})();
+// pass-track.png and pass-showcase.png (1536 x 1024): [x,y,w,h]; full = the whole piece (rays and crown included),
+// tile = the part that lines up with the others
+const PT={free:{off:{full:[168,48,296,272],tile:[168,48,296,272]},ready:{full:[560,0,408,360],tile:[616,48,304,272]},done:{full:[1072,48,304,288],tile:[1072,48,296,272]}},
+  prem:{off:{full:[152,368,328,328],tile:[160,408,312,288]},ready:{full:[552,368,424,376],tile:[608,408,312,288]},done:{full:[1056,368,320,336],tile:[1064,408,304,288]}},
+  road:[40,824,384,104],roadLit:[464,824,384,104],
+  mark:{off:{full:[880,792,168,168],tile:[880,792,168,168]},on:{full:[1080,792,168,168],tile:[1080,792,168,168]},now:{full:[1264,752,248,248],tile:[1304,792,168,168]}}};
+const PSH={alcove:[24,8,608,992],emblem:[728,40,688,536],bar:[648,648,848,136],fill:[672,848,800,80]};
+// a piece drawn over the box of its `tile` part, sticking out where the art does (rays, crown, stamp)
+function ptPiece(cls,P){const [fx,fy,fw,fh]=P.full,[tx,ty,tw,th]=P.tile;
+  return `<span class="crop ${cls}" style="${cropVars(P.full)};left:${(fx-tx)/tw*100}%;top:${(fy-ty)/th*100}%;width:${fw/tw*100}%;height:${fh/th*100}%"></span>`}
+if(!save.pass||save.pass.s!==PASS.season)save.pass={s:PASS.season,xp:0,got:{}};
+const passTier=()=>Math.min(PASS.tiers.length,1+Math.floor(save.pass.xp/PASS.per));   // tiers reached (you start on tier 1)
+const passReady=t=>t<=passTier()&&!save.pass.got['f'+t];
+const passAnyReady=()=>PASS.tiers.some((x,i)=>passReady(i+1));
+function passXP(n){save.pass.xp+=n;persist()}
+function rewardHTML(r){
+  if(r.hero)return `<span class="ps-hero"><img data-face="${r.hero}" src="${face(r.hero)}" alt=""></span><b>${HEROES[r.hero].n}</b>`;
+  const k=Object.keys(r)[0];return `${ico(REWARD_ICON[k])}<b>${r[k]}</b>`;
+}
+function rewardText(r){return r.hero?HEROES[r.hero].n+' (a summon hero; a star if you have them)':rewardWords(r)}
+function psTile(t,row){
+  const T=PASS.tiers[t-1],r=row==='free'?T.free:T.prem,reached=t<=passTier(),got=row==='free'&&save.pass.got['f'+t];
+  const locked=row==='prem'&&!PASS.premium,st=got?'done':reached&&!locked?'ready':'off';
+  const lab=`Tier ${t} ${row==='free'?'free':'premium'} reward: ${rewardText(r)}${got?', claimed':st==='ready'?', ready to claim':locked?', premium (locked)':', not reached'}`;
+  return `<button class="ps-tile ${row} ${st}${locked?' locked':''}" data-t="${t}" data-row="${row}" ${st==='ready'?'':'aria-disabled="true"'} aria-label="${lab}" title="${lab}">
+    ${ptPiece(row==='free'?'ptf':'ptf',PT[row][st])}<span class="ps-rw">${rewardHTML(r)}</span>${locked?`<span class="ps-lock">${ico('lock')}</span>`:''}</button>`;
+}
+function renderPass(){
+  const cur=passTier(),xp=save.pass.xp,max=cur>=PASS.tiers.length,into=max?PASS.per:xp%PASS.per,H=HEROES[PASS.hero],ready=PASS.tiers.filter((x,i)=>passReady(i+1)).length;
+  const cols=PASS.tiers.map((T,i)=>{const t=i+1,m=t<cur?'on':t===cur?'now':'off',lit=t<cur?100:t===cur?50:0;
+    return `<div class="ps-col${t===cur?' now':''}">${psTile(t,'free')}
+      <div class="ps-road"><span class="crop ptf ps-seg" style="${cropVars(PT.road)}"></span>${lit?`<span class="crop ptf ps-seg lit" style="${cropVars(PT.roadLit)};clip-path:inset(0 ${100-lit}% 0 0)"></span>`:''}
+        <span class="ps-mark ${m}">${ptPiece('ptf',PT.mark[m])}<b>${t}</b></span></div>
+      ${psTile(t,'prem')}</div>`}).join('');
+  const [,,bw,bh]=PSH.bar,[fx,fy,fw,fh]=PSH.fill,[ax,ay,aw,ah]=PSH.alcove,[ex,ey,ew,eh]=PSH.emblem;
+  $('#psStage').innerHTML=`
+    <img class="tm-bg" src="assets/summon-bg.png" alt="">
+    <button class="go-home to-menu tm-menu">Menu</button>
+    <button class="xbtn crop kit go-home tm-x" aria-label="Back to the menu" title="Back to the menu"></button>
+    <h2 class="plaque crop kit tm-title ps-title">Battle Pass</h2>
+    <div class="ps-alcove crop psh" style="${cropVars(PSH.alcove)};aspect-ratio:${aw} / ${ah}">
+      <img class="ps-prize" src="${IMG[PASS.hero]}" alt="${H.n}">
+    </div>
+    <div class="ps-prizecap"><span>Tier ${PASS.tiers.length} prize</span><b class="${H.rar}">${H.n}</b><i>${RN[H.rar]} · ${ROLE_NAME[H.role]||H.role}</i></div>
+    <div class="ps-top">
+      <div class="ps-emblem crop psh" style="${cropVars(PSH.emblem)};aspect-ratio:${ew} / ${eh}"><span>${PASS.n}</span></div>
+      <div class="ps-xp">
+        <div class="ps-tier">Tier <b>${cur}</b><span>/ ${PASS.tiers.length}</span></div>
+        <div class="ps-bar crop psh" style="${cropVars(PSH.bar)};aspect-ratio:${bw} / ${bh}" role="progressbar" aria-valuemin="0" aria-valuemax="${PASS.per}" aria-valuenow="${into}" aria-label="XP to the next tier">
+          <span class="crop psh ps-fill" style="${cropVars(PSH.fill)};left:${(fx-PSH.bar[0])/bw*100}%;top:${(fy-PSH.bar[1])/bh*100}%;width:${fw/bw*100}%;height:${fh/bh*100}%;clip-path:inset(0 ${100-into/PASS.per*100}% 0 0)"></span>
+          <b>${max?'MAX':`${into} / ${PASS.per} XP`}</b></div>
+        <div class="ps-how">Earn XP from every battle (${PASS_XP.win} for a win, ${PASS_XP.loss} for a loss) and your daily login (${PASS_XP.daily}).</div>
+      </div>
+    </div>
+    <div class="ps-rows" aria-hidden="true"><span class="ps-rl free">Free</span><span class="ps-rl prem">Premium</span></div>
+    <div class="ps-track" id="psTrack" tabindex="0" aria-label="Pass rewards, tier 1 to ${PASS.tiers.length}">${cols}</div>
+    <div class="ps-foot">
+      <span class="ps-msg" id="psMsg" aria-live="polite">${ready?`${ready} reward${ready>1?'s':''} ready!`:'Win battles to reach the next tier.'}</span>
+      <button class="ps-all" ${ready?'':'disabled'}>Claim all${ready?` (${ready})`:''}</button>
+      <span class="ps-prem">${ico('lock')} The premium row comes with the Roblox version.</span>
+    </div>`;
+  dressAll();
+  const tr=$('#psTrack'),now=tr.querySelector('.ps-col.now');
+  if(now)tr.scrollLeft=Math.max(0,now.offsetLeft-tr.clientWidth*.3);   // open at your tier
+}
+function passClaim(ts){
+  const got=[];
+  for(const t of ts){if(!passReady(t))continue;const r=PASS.tiers[t-1].free;save.pass.got['f'+t]=1;
+    if(r.hero){const o=save.own[r.hero];if(!o)save.own[r.hero]={s:1};else if(o.s<5)o.s++;else save.gems+=50}
+    else{save.gems+=r.gems||0;save.tok+=r.tok||0;save.tix+=r.tix||0}
+    got.push(r)}
+  if(!got.length)return;
+  persist();cur();playSfx('reward');
+  const sum={};let hero=null;got.forEach(r=>{if(r.hero)hero=r.hero;else for(const k in r)sum[k]=(sum[k]||0)+r[k]});
+  const left=$('#psTrack').scrollLeft;renderPass();$('#psTrack').scrollLeft=left;
+  $('#psMsg').textContent='+ '+[rewardWords(sum),hero&&HEROES[hero].n].filter(Boolean).join(' and ')+'!';
+  menuBadges();
+}
+(()=>{
+  const st=$('#psStage');
+  st.addEventListener('click',e=>{
+    const tile=e.target.closest('.ps-tile');
+    if(tile){if(tile.classList.contains('ready'))passClaim([+tile.dataset.t]);
+      else if(tile.classList.contains('locked'))$('#psMsg').textContent='The premium row comes with the Roblox version.';
+      else if(!tile.classList.contains('done'))$('#psMsg').textContent=`Reach tier ${tile.dataset.t} to claim this.`;return}
+    if(e.target.closest('.ps-all'))passClaim(PASS.tiers.map((x,i)=>i+1));
+  });
+  // a mouse wheel scrolls the track sideways
+  st.addEventListener('wheel',e=>{const tr=e.target.closest('#psTrack');if(!tr||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;tr.scrollLeft+=e.deltaY;e.preventDefault()},{passive:false});
+})();
 
 /* ---------------- Summon (step 3.1, reworked in Phase UI step U.4, 2026-12-20) ----------------
    One flow from left to right (docs/DESIGN.md Part 3): pick a banner (picture cards on the left, the chosen one
@@ -3457,6 +3568,7 @@ function end(win) {
 
   save.gems+=gems;
   save.tok+=tok;
+  const pxp=win?PASS_XP.win:PASS_XP.loss;passXP(pxp);   // Phase UI: battle pass XP (pays only summon-side rewards)
   persist();
   cur();
 
@@ -3467,7 +3579,7 @@ function end(win) {
     ${win?`<div class="res-stars3">${got.map((g,i)=>`<span class="rs ${g?'on':''}" style="--i:${i}">★</span>`).join('')}</div>
     <ul class="res-rules">${STAR_RULE.map((r,i)=>`<li class="${got[i]?'on':''}">${got[i]?'✔':'✖'} ${r}</li>`).join('')}</ul>
     ${best&&stars>1?'<p class="res-best">New best!</p>':''}`:''}
-    <div class="res-loot"><span>💎 <b data-n="${gems}">0</b></span><span>🎲 <b data-n="${tok}">0</b></span>${win&&first?'<em>First clear!</em>':''}</div>
+    <div class="res-loot"><span>💎 <b data-n="${gems}">0</b></span><span>🎲 <b data-n="${tok}">0</b></span><span title="Battle pass XP">${ico('xp')} <b data-n="${pxp}">0</b></span>${win&&first?'<em>First clear!</em>':''}</div>
     ${newHero?resHero(newHero):''}
     ${resDamage()}
     ${extra?`<p class="res-extra">${extra}</p>`:''}
