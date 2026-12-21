@@ -814,10 +814,13 @@ playMusic('menu');   // the game opens on the menu (it starts with the first cli
 /* ---------------- World select (Phase UI step U.8, 2026-12-20) ----------------
    Owner: a world select like Plants vs. Zombies 2's floating islands (art-inbox/ui-refs/world-islands-select*.webp),
    one screen for Legacy and for the Story mode ("this will be applicable for both the legacy and normal story").
-   One world floats big in the middle with its name, difficulty and progress under it; its neighbours float smaller
-   at the sides; locked worlds show the padlock; dots at the bottom say which world you are on. Swipe or drag,
-   the arrows (also the arrow keys), a side island or a dot move between worlds; the middle island, Play or Enter
-   opens it. Backdrops: the owner's space pictures, the dark teal one for Legacy and the pink one for Story
+   One world floats big in the middle with its name, difficulty and progress under it; locked worlds show the padlock;
+   dots at the bottom say which world you are on. How the row moves follows the owner's PvZ2 video (2026-12-20, "use
+   this for the way you can move from world to world fov wise and perspective wise"): five islands in view on one line,
+   each a little smaller the further it is from the middle, the neighbours in full colour and the outer pair faded a
+   little into space; dragging slides the whole row with the finger (islands grow and shrink as they pass the middle)
+   and letting go snaps to the nearest world, a quick flick going on to the next. The arrows (also the arrow keys and
+   the mouse wheel), a side island or a dot glide to a world; the middle island, Play or Enter opens it. Backdrops: the owner's space pictures, the dark teal one for Legacy and the pink one for Story
    (owner, 2026-12-20). Islands: a world's island picture (WORLDS island:, the owner's art: World 1 and World 3 so far);
    until then a stand-in: the world's battle board picture in a frame, or an empty frame for a world with no board yet. */
 // levels = how many levels each world has in that mode (owner, 2026-12-20: 15 in Legacy, 10 in Story). World 1's Legacy
@@ -826,8 +829,11 @@ const WSEL={
   legacy:{title:'Legacy',bg:'assets/world-select-legacy.webp',levels:15},
   story:{title:'Story',bg:'assets/world-select-story.webp',levels:10,soon:1},   // soon: the Story mode itself isn't built yet
 };
-const WS_POS=[[50,1],[79,.56],[95,.36],[110,.3]];   // [x %, size] by how far an island is from the middle one
-let wsMode='legacy',wsAt=1,wsDrag=null,wsWheel=0;
+// Where an island sits by how far it is from the middle of the view (d, in worlds; between these steps it slides
+// smoothly): [x from the middle (% of the screen), size, haze (a dark layer fading it into space)]
+const WS_STEP=[[0,1,0],[24,.76,0],[42.5,.56,.3],[56,.44,.5]];
+const wsCurve=d=>{const a=Math.min(Math.abs(d),3),i=Math.min(Math.floor(a),2),f=a-i;return WS_STEP[i].map((v,k)=>v+(WS_STEP[i+1][k]-v)*f)};
+let wsMode='legacy',wsAt=1,wsPos=1,wsShown='',wsDrag=null,wsWheel=0;   // wsAt: the world picked; wsPos: where the view is (a drag moves it between worlds)
 function wsInfo(V){   // what a world shows under it
   const n=Math.max(WSEL[wsMode].levels,V.levels.length);
   if(V.soon)return {locked:1,n,note:'Coming soon'};
@@ -838,6 +844,7 @@ function wsInfo(V){   // what a world shows under it
 function renderWorlds(){
   const S=WSEL[wsMode];
   if(!(wsAt>=1&&wsAt<=WORLDS.length))wsAt=1;
+  wsPos=wsAt;wsShown='';
   const isle=V=>{const pic=V.island||BGURL[V.id],lock=wsInfo(V).locked;
     return `<button class="ws-isle ${V.island?'art':'stand'} ${lock?'locked':''}" data-world="${V.id}" aria-label="World ${V.id}: ${V.n}${lock?' (locked)':''}">
       <span class="ws-bob">${V.island?`<img src="${V.island}" alt="" draggable="false"><canvas class="ws-shade"></canvas>`
@@ -864,12 +871,14 @@ function wsShades(){
     img.complete?go():img.addEventListener('load',go,{once:true});
   });
 }
-function wsPlace(){   // moves every island to its place for the world in the middle (the islands glide there)
+function wsPlace(){   // moves every island to its place for where the view is (they glide there, or follow a drag)
   document.querySelectorAll('#wsStage .ws-isle').forEach(b=>{
-    const off=+b.dataset.world-wsAt,a=Math.min(Math.abs(off),3),[x,s]=WS_POS[a];
-    b.style.left=(off<0?100-x:x)+'%';b.style.transform=`translate(-50%,-50%) scale(${s})`;b.style.zIndex=9-a;
-    b.classList.toggle('mid',!off);b.classList.toggle('far',a>=2);b.classList.toggle('gone',a>=3);b.tabIndex=a<2?0:-1;
+    const d=+b.dataset.world-wsPos,a=Math.abs(d),[x,s,h]=wsCurve(d);
+    b.style.left=(50+Math.sign(d)*x)+'%';b.style.transform=`translate(-50%,-50%) scale(${s})`;b.style.zIndex=15-Math.round(a*4);
+    b.style.opacity=a<2.4?1:Math.max(0,(3-a)/.6);b.style.setProperty('--haze',h.toFixed(3));
+    b.classList.toggle('mid',+b.dataset.world===wsAt);b.classList.toggle('gone',a>=2.95);b.tabIndex=a<1.5?0:-1;
   });
+  if(wsShown===wsMode+wsAt)return;wsShown=wsMode+wsAt;   // the dots, arrows and the sign below change only with the picked world
   document.querySelectorAll('#wsStage .ws-dot').forEach(d=>{const on=+d.dataset.world===wsAt;d.classList.toggle('on',on);d.setAttribute('aria-current',on?'true':'false')});
   $('#wsStage .ws-arrow.l').disabled=wsAt<=1;$('#wsStage .ws-arrow.r').disabled=wsAt>=WORLDS.length;
   const V=WORLDS[wsAt-1],i=wsInfo(V),diff=Array.from({length:5},(_,k)=>ico('boss',k<(V.diff||1)?'on':'off')).join('');
@@ -880,7 +889,7 @@ function wsPlace(){   // moves every island to its place for the world in the mi
     <div class="ws-prog">${i.open?`<span class="ws-pill" title="Levels cleared">${ico('check')}${i.done} / ${i.n}</span><span class="ws-pill" title="Stars">${ico('star')}${i.st} / ${i.n*3}</span><button class="ws-go">Play</button>`
       :`<span class="ws-pill note">${i.locked?ico('lock'):''}${i.note}</span>`}</div>`;
 }
-function wsTo(w){w=Math.max(1,Math.min(WORLDS.length,w));if(w===wsAt)return;wsAt=w;wsPlace()}
+function wsTo(w){w=Math.max(1,Math.min(WORLDS.length,w));if(w===wsAt&&wsPos===w)return;wsAt=w;wsPos=w;wsPlace()}
 function wsOpen(){
   const V=WORLDS[wsAt-1];
   if(!wsInfo(V).open){const b=$(`#wsStage .ws-isle[data-world="${wsAt}"]`);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return}
@@ -888,20 +897,34 @@ function wsOpen(){
 }
 function backToWorlds(){wsMode='legacy';wsAt=mapW;picking=false;show('worlds')}
 $('#wsStage').addEventListener('click',e=>{
-  if(wsDrag&&wsDrag.moved){wsDrag=null;return}   // the end of a swipe isn't a click
+  if(wsDrag&&wsDrag.moved){const late=performance.now()-(wsDrag.up||0)>400;wsDrag=null;if(!late)return}   // the end of a drag isn't a click
   const t=e.target,ar=t.closest('.ws-arrow'),dot=t.closest('.ws-dot'),isle=t.closest('.ws-isle');
   if(ar)return wsTo(wsAt+(ar.classList.contains('l')?-1:1));
   if(dot)return wsTo(+dot.dataset.world);
   if(isle)return +isle.dataset.world===wsAt?wsOpen():wsTo(+isle.dataset.world);
   if(t.closest('.ws-go'))wsOpen();
 });
-// swipe or drag sideways anywhere on the screen to move one world
-$('#wsStage').addEventListener('pointerdown',e=>{if(e.button===0)wsDrag={x:e.clientX,moved:false}});
-$('#wsStage').addEventListener('dragstart',e=>e.preventDefault());   // a picture dragged like a file would cancel the swipe
-$('#wsStage').addEventListener('pointerup',e=>{
-  if(!wsDrag)return;const dx=e.clientX-wsDrag.x,w=$('#wsStage').clientWidth;
-  if(Math.abs(dx)>w*.04){wsDrag.moved=true;wsTo(wsAt+(dx<0?1:-1))}else wsDrag=null;
+// drag sideways anywhere on the screen: the row follows the finger, then snaps to the nearest world
+$('#wsStage').addEventListener('pointerdown',e=>{if(e.button===0)wsDrag={x:e.clientX,p:wsPos,id:e.pointerId,moved:false,t:performance.now(),v:0}});
+$('#wsStage').addEventListener('dragstart',e=>e.preventDefault());   // a picture dragged like a file would cancel the drag
+$('#wsStage').addEventListener('pointermove',e=>{
+  const g=wsDrag,st=$('#wsStage');if(!g||e.pointerId!==g.id)return;
+  const dx=e.clientX-g.x,step=st.clientWidth*WS_STEP[1][0]/100;   // one world = the gap between two islands
+  if(!g.moved){if(Math.abs(dx)<6)return;g.moved=true;st.classList.add('drag');try{st.setPointerCapture(e.pointerId)}catch(_){}}
+  const now=performance.now(),p=Math.max(.65,Math.min(WORLDS.length+.35,g.p-dx/step));   // a little give past the ends
+  g.v=(p-wsPos)/Math.max(1,now-g.t);g.t=now;   // speed in worlds per ms, for a flick
+  wsPos=p;wsAt=Math.round(Math.max(1,Math.min(WORLDS.length,p)));wsPlace();
 });
+function wsDrop(e){
+  const g=wsDrag,st=$('#wsStage');if(!g||e.pointerId!==g.id)return;st.classList.remove('drag');
+  if(!g.moved){wsDrag=null;return}
+  const v=performance.now()-g.t>90?0:g.v,from=Math.round(g.p);   // held still before letting go: no flick
+  const near=Math.round(wsPos);let to=Math.max(near-1,Math.min(near+1,Math.round(wsPos+v*140)));   // a flick goes at most one world further
+  if(to===from&&Math.abs(wsPos-g.p)>.12)to=from+(wsPos>g.p?1:-1);   // a short swipe still moves one world
+  g.up=performance.now();to=Math.max(1,Math.min(WORLDS.length,to));wsAt=to;wsPos=to;wsPlace();   // the islands glide the rest of the way
+}
+$('#wsStage').addEventListener('pointerup',wsDrop);
+$('#wsStage').addEventListener('pointercancel',wsDrop);
 $('#wsStage').addEventListener('wheel',e=>{const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;e.preventDefault();
   const now=performance.now();if(Math.abs(d)<8||now-wsWheel<350)return;wsWheel=now;wsTo(wsAt+(d>0?1:-1))},{passive:false});
 document.addEventListener('keydown',e=>{

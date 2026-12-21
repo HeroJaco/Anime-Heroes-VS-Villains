@@ -257,9 +257,10 @@ body:has(#v-play.on){overflow:hidden}
 body:has(#v-worlds.on){overflow:hidden}
 #wsStage{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .ws-track{position:absolute;inset:0;pointer-events:none}
-.ws-isle{position:absolute;top:37%;width:32cqw;height:32%;padding:0;min-height:0;border:0;border-radius:1.2cqw;background:none;box-shadow:none;pointer-events:auto;
+.ws-isle{position:absolute;top:37%;width:26cqw;height:26%;padding:0;min-height:0;border:0;border-radius:1.2cqw;background:none;box-shadow:none;pointer-events:auto;
   transition:left .45s cubic-bezier(.3,.8,.3,1),transform .45s cubic-bezier(.3,.8,.3,1),opacity .45s}
-.ws-isle.gone{opacity:0;pointer-events:none}
+.ws-isle.gone{pointer-events:none}   /* wsPlace sets each island's place, size, opacity and haze */
+#wsStage.drag .ws-isle{transition:none}   /* while dragging, the islands follow the finger */
 .ws-isle.shake{animation:menuShake .35s}
 .ws-bob{position:absolute;inset:0;display:grid;place-items:center}
 .ws-isle.mid .ws-bob{animation:wsBob 3.2s ease-in-out infinite}
@@ -268,24 +269,20 @@ body:has(#v-worlds.on){overflow:hidden}
 .ws-bob > img{width:100%;height:100%;object-fit:contain}
 /* the owner's island pictures (square, see-through around the island): bigger than a stand-in card, the name sign sits
    over the rock point like a name plate. Drawn smaller than the file, so averaged (not blocky) to keep pixels even. */
-.ws-isle.art{top:43%;width:30cqw;height:53.3%;border-radius:0}
+.ws-isle.art{top:44%;width:26cqw;height:46.2%;border-radius:0}
 .ws-isle.art .ws-bob > img{image-rendering:auto}
-.ws-shade{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .45s;pointer-events:none}   /* see wsShades */
-.ws-isle:not(.mid) .ws-shade{opacity:.5}
-.ws-isle.locked .ws-shade{opacity:.62}
+.ws-shade{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:var(--haze,0);transition:opacity .45s;pointer-events:none}   /* see wsShades */
 .ws-isle.art.mid:not(.locked):hover .ws-bob > img{filter:drop-shadow(0 0 .6cqw #fff3b0) drop-shadow(0 0 .3cqw #ffc93c)}
 #v-worlds .ws-title,.ws-info,.ws-nav{z-index:20}
 .ws-card{position:relative;width:100%;aspect-ratio:16/9;border-radius:1.2cqw;overflow:hidden;border:.35cqw solid #1a0c1e;background:#160d24;
   box-shadow:0 0 0 .35cqw #ffc93c,0 2cqw 3cqw rgba(0,0,0,.55);transition:box-shadow .3s}
 .ws-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ws-card.none{background:#1d1230}
-.ws-card::after{content:'';position:absolute;inset:0;background:rgba(8,4,22,0);transition:background .45s}
-.ws-isle:not(.mid) .ws-card::after{background:rgba(8,4,22,.45)}
-.ws-isle.locked .ws-card::after{background:rgba(8,4,22,.62)}
+.ws-card::after{content:'';position:absolute;inset:0;background:rgba(8,4,22,var(--haze,0));transition:background .45s}
 .ws-isle.mid .ws-card{box-shadow:0 0 0 .35cqw #ffc93c,0 0 2.4cqw .4cqw rgba(255,214,120,.5),0 2cqw 3cqw rgba(0,0,0,.55)}
 .ws-isle.mid:not(.locked):hover .ws-card{box-shadow:0 0 0 .35cqw #ffe08a,0 0 3.4cqw .8cqw rgba(255,224,138,.7),0 2cqw 3cqw rgba(0,0,0,.55)}
 .ws-lock{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
-.ws-lock .ico{height:9cqw}
+.ws-lock .ico{height:7.8cqw}
 .ws-info{position:absolute;left:50%;top:57%;transform:translateX(-50%);width:44cqw;display:grid;justify-items:center;gap:.9cqw;pointer-events:none}
 .ws-info button{pointer-events:auto}
 .ws-name{position:relative;width:27cqw;aspect-ratio:750/242}
