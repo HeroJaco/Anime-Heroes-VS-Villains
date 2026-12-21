@@ -637,7 +637,7 @@ body:has(#v-summon.on){overflow:hidden}
 .ico{display:inline-block;height:1.2em;vertical-align:middle;flex:none}
 .ico.crop{image-rendering:auto}
 .uic{background-image:url(../assets/ui-icons-hd.webp);--W:1536;--H:1024}
-.ust{background-image:url(../assets/ui-stat-icons.png);--W:1536;--H:1024}
+.ust{background-image:url(../assets/ui-stat-icons-hd.webp);--W:1536;--H:1024}   /* the -hd sheet is 1500 x 1000, the same layout scaled; cut-outs are shares of the sheet, so the 1536 x 1024 numbers still fit */
 .yen{background-image:url("../assets/Pixel%20Yen%20Money%20Stack%20Icon.png");--W:1254;--H:1254}
 
 /* ---------- Heroes: the team view (Phase UI step U.2) ----------

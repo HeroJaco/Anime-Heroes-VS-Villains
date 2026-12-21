@@ -91,9 +91,10 @@ The owner paused the animation work (villain walks, Nappa's ChatGPT walk) to mov
   | `assets/pass-showcase.png` | the tall alcove where the advertised hero stands, a season emblem, the XP bar (track and fill) | U.6 |
 
   **Higher-res versions (2026-12-20):** you sent all 7 again at a higher resolution (same layouts). The game now loads
-  `assets/<name>-hd.webp` for the pass showcase, pass track, login cards, villain frames and icons; the first versions
-  are in the archive. Waiting: `ui-stat-icons` (the higher-res one has a faint grey background over the whole sheet,
-  so the game keeps the first one) and `banner-frames` (no screen uses it now); both are in `art-inbox/chatgpt/ui/hd/`.
+  `assets/<name>-hd.webp` for the pass showcase, pass track, login cards, villain frames, icons and stat icons; the
+  first versions are in the archive. The stat icons had a faint grey background over the whole sheet; the game uses a
+  copy with only that haze made see-through (your OK: "Clean a copy for me"; `claude-made/ui-hd/`). Waiting:
+  `banner-frames` (no screen uses it now), in `art-inbox/chatgpt/ui/hd/`.
 
   Backgrounds reuse `legacy-bg.png` and `summon-bg.png` unless you want new ones. Optional later: menu signs for Index, Daily and Pass (until then they are plain buttons on the menu bar).
 

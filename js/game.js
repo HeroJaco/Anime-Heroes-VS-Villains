@@ -938,7 +938,7 @@ function unlockAt(id){
    All pictures are the owner's art, only cut out and scaled: icons from assets/ui-icons-hd.webp and
    assets/ui-stat-icons.png, the slot frame from the UI kit, the rarity frames, and the heroes' own sprites.
    A face tile shows a square cut of the hero's sprite around the head (face()); nothing is redrawn. */
-// [x, y, w, h] of each icon. UI_ICON: assets/ui-icons-hd.webp, UI_STAT: assets/ui-stat-icons.png (both 1536 x 1024),
+// [x, y, w, h] of each icon. UI_ICON: assets/ui-icons-hd.webp, UI_STAT: assets/ui-stat-icons-hd.webp (both in 1536 x 1024 numbers),
 // measured with a margin so no icon takes in part of its neighbour.
 const UI_ICON={gem:[16,48,296,296],token:[324,56,288,288],ticket:[616,40,304,304],xp:[924,48,296,296],gift:[1228,48,296,296],
   star:[24,372,272,272],starOff:[328,372,272,272],lock:[616,360,288,288],check:[928,368,288,288],alert:[1232,372,280,280],
