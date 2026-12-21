@@ -204,7 +204,7 @@ const BANNERS={
 const LIMITED=Object.values(BANNERS).flatMap(B=>B.limited||[]);
 function bannerPool(b){const B=BANNERS[b],P={};for(const r of ['R','E','M'])P[r]=B.pool?.[r]||SUMMON_HEROES.filter(id=>HEROES[id].rar===r&&!LIMITED.includes(id));return P}
 const STARS={R:3,E:4,M:5},PITY4=10;   // rarity in stars; a 4-star or better at least every PITY4 pulls
-const ODDS={R:70,E:25,M:5},PITY=2500,RCOL={R:'#5fa8e8',E:'#b36bff',M:'#ffc93c'},RN={R:'Rare',E:'Epic',M:'Mythic'};
+const ODDS={R:74.8,E:25,M:.2},PITY=2500,RCOL={R:'#5fa8e8',E:'#b36bff',M:'#ffc93c'},RN={R:'Rare',E:'Epic',M:'Mythic'};
 
 /* ---------------- art cache ---------------- */
 const SPR={},IMG={},FSPR={};
@@ -2601,7 +2601,7 @@ function update(dt) {
 }
 
 /* Drawing */
-const F=(sz,w=700)=>`${w} ${sz}px "Pixelify Sans",monospace`;
+const F=(sz,w=700)=>`${w} ${sz}px ArcadeClassic,"Pixelify Sans",monospace`;
 
 function pill(x,y,w,h) {
   ctx.fillStyle='#120e1a';
