@@ -600,8 +600,8 @@ body:has(#v-summon.on){overflow:hidden}
    A 16:9 stage like Summon (1cqw = 12.8px at 1280 wide): the team, tools and your heroes in the big panel on the
    left, the chosen hero's details on the right. The background is the owner's legacy-bg.png (Legacy team) or
    summon-bg.png (Summon team) with a dark layer over it so the panels stand out; the art itself is not changed. */
-#v-team.on{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#090617}
-body:has(#v-team.on){overflow:hidden}
+#v-team.on,#v-index.on{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#090617}
+body:has(#v-team.on),body:has(#v-index.on){overflow:hidden}
 .tm-stage{position:relative;width:min(100vw,calc(100vh*16/9));width:min(100vw,calc(100dvh*16/9));aspect-ratio:16/9;overflow:hidden;container-type:inline-size;isolation:isolate;color:#f3e9ff}
 .tm-stage img{image-rendering:pixelated}
 .tm-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
@@ -636,10 +636,10 @@ body:has(#v-team.on){overflow:hidden}
 .tm-stage.dragging .tm-sw .tm-slot.empty{outline:.15cqw dashed rgba(255,224,138,.5);outline-offset:.15cqw}
 .tm-face img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:auto}
 .tm-tools{display:flex;align-items:center;gap:.8cqw;flex-wrap:wrap;margin-top:.3cqw}
-#tmQ,#tmSort{height:max(36px,3cqw);min-height:0;padding:0 .8cqw;background:rgba(20,10,30,.88);border:.15cqw solid #8a6a2e;border-radius:.5cqw;box-shadow:none;
+#tmQ,#tmSort,#ixQ{height:max(36px,3cqw);min-height:0;padding:0 .8cqw;background:rgba(20,10,30,.88);border:.15cqw solid #8a6a2e;border-radius:.5cqw;box-shadow:none;
   font:max(12px,.95cqw) Silkscreen,monospace;color:#f3e9ff}
-#tmQ{width:13cqw}
-#tmQ::placeholder{color:#8a7da3}
+#tmQ,#ixQ{width:13cqw}
+#tmQ::placeholder,#ixQ::placeholder{color:#8a7da3}
 .tm-chips{display:flex;gap:.25cqw;padding:.2cqw;background:rgba(20,10,30,.6);border-radius:.6cqw}
 .tm-chip{display:grid;place-items:center;width:max(34px,2.9cqw);height:max(34px,2.9cqw);min-height:0;padding:.35cqw;border:.15cqw solid transparent;border-radius:.5cqw;background:rgba(255,255,255,.05);box-shadow:none}
 .tm-chip .ico{height:100%}
@@ -701,7 +701,7 @@ body:has(#v-team.on){overflow:hidden}
 
 /* tall screens (phones held upright): the stage becomes a scrolling column */
 @media (max-aspect-ratio:1/1){
-  #v-team.on{display:block;overflow-y:auto}
+  #v-team.on,#v-index.on{display:block;overflow-y:auto}
   .tm-stage{width:100%;aspect-ratio:auto;min-height:100%;overflow:visible;container-type:normal;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 10px 28px}
   .tm-bg,.tm-stage::before{position:fixed}
   .tm-title.plaque{position:static;transform:none;width:min(300px,64vw);font-size:22px!important;margin-top:44px}
@@ -719,8 +719,8 @@ body:has(#v-team.on){overflow:hidden}
   .tm-slot .tm-face{border-radius:5px}.tm-slot.empty b{font-size:22px}
   .tm-snm{font-size:12px}
   .tm-tools{gap:8px}
-  #tmQ,#tmSort{height:40px;font-size:13px;border-width:2px;border-radius:6px;padding:0 10px}
-  #tmQ{flex:1 1 140px;width:auto}
+  #tmQ,#tmSort,#ixQ{height:40px;font-size:13px;border-width:2px;border-radius:6px;padding:0 10px}
+  #tmQ,#ixQ{flex:1 1 140px;width:auto}
   .tm-chips{gap:3px;padding:3px;border-radius:8px}
   .tm-chip{width:38px;height:38px;padding:5px;border-width:2px;border-radius:6px}
   .tm-owned{font-size:14px}
@@ -739,4 +739,39 @@ body:has(#v-team.on){overflow:hidden}
   .tm-stars .ico{height:22px}.tm-stars span{font-size:10px}
   .tm-trait b{font-size:15px}
   .tm-side button.skinned,.tm-side .tm-traits.skinned,.tm-side .tm-up.skinned{height:50px;font-size:15px}
+}
+
+/* ---------- Index (Phase UI step U.3): reuses the team view's pieces (tm-*) ---------- */
+.ix-title.plaque{color:#ffd76a}
+.vfr{background-image:url(../assets/villain-frames.png);--W:1536;--H:1024}
+.ix-count{font:max(10px,.85cqw) Silkscreen,monospace;color:#b9aedb;display:inline-flex;align-items:center;gap:.4cqw}
+.ix-count b{color:#ffe08a}
+.ix-count .ico{height:1.6cqw}
+.ix-chip.tm-chip{width:auto;padding:0 .9cqw;font:700 max(11px,.95cqw) "Pixelify Sans",system-ui,sans-serif;color:var(--c,#f3e9ff)}
+.ix-main .tm-grid{grid-template-columns:repeat(auto-fill,minmax(7.2cqw,1fr))}
+.ix-tile.v .tm-face{left:6%;right:6%}
+.ix-new{position:absolute;right:.2cqw;top:.25cqw;padding:.05cqw .35cqw;border-radius:.3cqw;background:#e8453c;border:.12cqw solid #1a0c1e;
+  font:700 max(9px,.72cqw)/1.2 "Pixelify Sans",system-ui,sans-serif;color:#fff}
+.ix-g{display:inline-grid;place-items:center;min-width:1.4cqw;margin-left:.3cqw;padding:0 .25cqw;border-radius:.3cqw;font-style:normal;font-size:.85em;color:#1a0c1e;background:#8a7da3}
+.ix-g.S{background:#ffc93c}.ix-g.A{background:#b36bff;color:#fff}.ix-g.B{background:#5fa8e8}.ix-g.C{background:#8a7da3}
+.ix-get{margin:0;padding-left:1.2cqw;font:max(10px,.82cqw)/1.35 Silkscreen,monospace;color:#b9aedb}
+.tm-top.ix-vtop{grid-template-columns:10.5cqw 1fr}
+.ix-vframe{position:relative;display:block;width:100%}
+.ix-vwin{position:absolute;display:grid;place-items:end center;overflow:hidden}
+.ix-vwin img{max-width:92%;max-height:96%;object-fit:contain;image-rendering:auto}
+.ix-vwin .tm-lockpic{inset:0}
+.ix-vname{position:absolute;display:grid;place-items:center;text-align:center;line-height:1;font:700 max(9px,.8cqw) "Pixelify Sans",system-ui,sans-serif;color:#fff2c4;text-shadow:1px 1px 0 #1a0c1e;overflow:hidden;white-space:nowrap}
+/* a red "!" on a menu button when something waits behind it */
+.menu-bar button{position:relative}
+.mb-alert{position:absolute;right:-.6cqw;top:-.8cqw;width:2cqw;height:2cqw;display:grid;place-items:center;pointer-events:none}
+.mb-alert .ico{height:100%}
+@media (max-aspect-ratio:1/1){
+  .ix-count{font-size:11px;gap:4px}.ix-count .ico{height:18px}
+  .ix-chip.tm-chip{padding:0 10px;font-size:13px}
+  .ix-main .tm-grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+  .ix-new{font-size:10px;padding:1px 4px;right:3px;top:3px}
+  .ix-g{min-width:18px;margin-left:4px;padding:0 3px;border-radius:4px}
+  .ix-get{padding-left:16px;font-size:11px}
+  .ix-vname{font-size:11px}
+  .tm-top.ix-vtop{grid-template-columns:140px 1fr}
 }

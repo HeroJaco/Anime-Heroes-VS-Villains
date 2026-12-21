@@ -399,8 +399,8 @@ const boardImg=w=>{const c=BG_SHARP[w];return HIRES()&&c&&c.complete&&c.naturalW
 let view='menu';
 function show(v){
   view=v;if(v!=='battle')playMusic('menu');document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
-  scrollTo(0,0);
-  ({play:renderPlay,team:renderTeam,summon:renderSummon,traits:renderTraits}[v]||(()=>{}))();
+  scrollTo(0,0);if(v==='menu')menuBadges();
+  ({play:renderPlay,team:renderTeam,summon:renderSummon,traits:renderTraits,index:renderIndex}[v]||(()=>{}))();
   cur();
 }
 // step 2.2b: no tab bar. Every screen is reached from the home menu and only leads back to it
@@ -439,7 +439,7 @@ document.addEventListener('keydown',e=>{
 
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&view==='play'&&picking){setPicking(false);return}   // Esc leaves the team pick first
-  if(e.key==='Escape'&&['play','team','summon','traits'].includes(view)&&getComputedStyle($('#modal')).display==='none')show('menu');
+  if(e.key==='Escape'&&['play','team','summon','traits','index'].includes(view)&&getComputedStyle($('#modal')).display==='none')show('menu');
 });
 
 /* ---------------- main menu (step 1.9) ----------------
@@ -473,7 +473,7 @@ function buildMenu(){
       return `<button class="menu-sign${m.go?'':' soon'}" data-mode="${m.id}" style="${box(x,y,bw,bh)}" aria-label="${m.label}${m.go?'':' (coming soon)'}">${cropHTML(M.signs,m.crop,M.signsSize)}${m.go?'':'<span class="ribbon">COMING SOON</span>'}</button>`}).join('')}
     <div class="menu-bar" style="${box(M.bar.x,M.bar.y,M.bar.w,M.bar.h)}">
       <span class="menu-cur"><span id="mGems"></span><span id="mToks"></span></span>
-      <button data-go="team">Heroes</button><button data-go="traits">Traits</button><button class="fs-btn">${fsEl()?'Exit full screen':'Full screen'}</button><button class="set-btn">⚙ Settings</button>
+      <button data-go="team">Heroes</button><button data-go="index">Index</button><button data-go="traits">Traits</button><button class="fs-btn">${fsEl()?'Exit full screen':'Full screen'}</button><button class="set-btn">⚙ Settings</button>
     </div>`;
   // the hero image is 1024 x 1536; size it from its real size once loaded, in case the owner swaps it
   const him=st.querySelector('.menu-hero img');
@@ -490,6 +490,12 @@ function buildMenu(){
   cur();
 }
 buildMenu();
+/* Menu badges (Phase UI): a red "!" on a menu button when something waits behind it (a NEW find in the Index). */
+function menuBadges(){
+  const need={index:typeof anyNew==='function'&&anyNew()};
+  document.querySelectorAll('.menu-bar [data-go]').forEach(b=>{const k=b.dataset.go;if(!(k in need))return;
+    let i=b.querySelector('.mb-alert');if(need[k]&&!i){b.insertAdjacentHTML('beforeend',`<span class="mb-alert" aria-label="(something new)">${ico('alert')}</span>`)}else if(!need[k]&&i)i.remove()});
+}
 
 /* ---------------- menu look (step 2.2) ----------------
    Dresses the HTML screens in the owner's UI kit (assets/ui-kit.png). Pieces are [x,y,w,h] in the
@@ -505,7 +511,7 @@ const KIT={
 const BUTTON_SKINS=[   // which buttons get which colour; the first match wins
   ['#mretry','green'],['.set-close','green'],['.set-redeem','gold'],['.set-reset','blue'],['.set-act','blue'],['.set-btn','gold'],['#mback','blue'],['#bquit','red'],['.fs-btn','blue'],['.look-btn','blue'],['.menu-bar button','blue'],['.to-menu','blue'],
   ['.lg-play','green'],['.lg-back','blue'],['.pull button','gold'],['.sm-pull','gold'],['.sm-ok','green'],['.sm-skip','blue'],
-  ['.tm-act.add','green'],['.tm-act.rem','red'],['.tm-up','gold'],['.tm-traits','blue'],['.tm-go','blue'],
+  ['.tm-act.add','green'],['.tm-act.rem','red'],['.tm-up','gold'],['.tm-traits','blue'],['.tm-go','blue'],['.ix-open','blue'],
 ];
 const cropVars=([x,y,w,h])=>`--cx:${x};--cy:${y};--cw:${w};--ch:${h}`;
 function skinHTML(name){
@@ -530,11 +536,11 @@ function dressPanel(el){
   el.insertAdjacentHTML('afterbegin',`<div class="f9" aria-hidden="true">${cells}</div>`);
 }
 function dressAll(){
-  document.querySelectorAll('main > .view:not(#v-menu):not(#v-battle):not(#v-play):not(#v-summon):not(#v-team), #mbody, #lgSide, #lgPick, #smSide, #smRes, #tmMain, #tmSide').forEach(dressPanel);
+  document.querySelectorAll('main > .view:not(#v-menu):not(#v-battle):not(#v-play):not(#v-summon):not(#v-team):not(#v-index), #mbody, #lgSide, #lgPick, #smSide, #smRes, #tmMain, #tmSide, #ixMain, #ixSide').forEach(dressPanel);
   document.querySelectorAll('.intro h2, #mbody h2').forEach(h=>{if(!h.classList.contains('plaque'))h.classList.add('plaque','crop','kit')});
   const done=new Set();
   for(const [sel,name] of BUTTON_SKINS)document.querySelectorAll(sel).forEach(b=>{if(!done.has(b)){done.add(b);dressButton(b,name)}});
-  document.querySelectorAll('#teamTabs button').forEach(b=>
+  document.querySelectorAll('#teamTabs button, #ixTabs button').forEach(b=>
     dressButton(b,b.getAttribute('aria-current')==='true'||b.getAttribute('aria-pressed')==='true'?'tabOn':'tabOff'));
   const mb=$('#mbody');
   if(mb&&$('#mback')&&!mb.querySelector(':scope > .xbtn')){
@@ -942,8 +948,8 @@ function faceSrc(id){
   const k=HEROES[id].art||id,img=HEROES[k].img,hd=typeof SPRITE_PNG_HD!=='undefined'&&img&&SPRITE_PNG_HD[img];
   return hd?'data:image/png;base64,'+hd:IMG[k];
 }
-function makeFace(id){
-  const src=faceSrc(id);if(!src)return;
+function cutFace(key,src,fx){   // key: a hero id, or 'v:' + a villain id
+  if(!src)return;
   const im=new Image();
   im.onload=()=>{
     const W=im.naturalWidth,H=im.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;
@@ -953,16 +959,18 @@ function makeFace(id){
     for(let y=0;y<H&&top<0;y++)for(let x=0;x<W;x++)if(a[(y*W+x)*4+3]>40){top=y;break}
     for(let y=H-1;y>=0&&bot<0;y--)for(let x=0;x<W;x++)if(a[(y*W+x)*4+3]>40){bot=y;break}
     if(top<0)return;
-    const h=bot-top+1,fx=FACE_FIX[id]||(HEROES[HEROES[id].art||id].img?{}:{k:.64});let sx=0,n=0;   // the old code-drawn stand-ins have bigger heads
+    const h=bot-top+1;let sx=0,n=0;
     for(let y=top;y<top+h/3;y++)for(let x=0;x<W;x++)if(a[(y*W+x)*4+3]>40){sx+=x;n++}
     const s=Math.round(h*(fx.k||.5)),cx=sx/n+(fx.dx||0)*s,y0=Math.round(top-s*.05+(fx.dy||0)*s);
     const f=document.createElement('canvas');f.width=f.height=s;
     const fg=f.getContext('2d');fg.imageSmoothingEnabled=false;fg.drawImage(im,-Math.round(cx-s/2),-y0);
-    FACE[id]=f.toDataURL();
-    document.querySelectorAll(`img[data-face="${id}"]`).forEach(e=>e.src=FACE[id]);
+    FACE[key]=f.toDataURL();
+    document.querySelectorAll(`img[data-face="${key}"]`).forEach(e=>e.src=FACE[key]);
   };
   im.src=src;
 }
+// the old code-drawn stand-ins have bigger heads
+const makeFace=id=>cutFace(id,faceSrc(id),FACE_FIX[id]||(HEROES[HEROES[id].art||id].img?{}:{k:.64}));
 for(const id in HEROES)makeFace(id);
 const face=id=>FACE[id]||IMG[id];
 
@@ -1152,6 +1160,160 @@ function tmToggle(id){
     st.querySelectorAll('.over').forEach(x=>x!==s&&x.classList.remove('over'));if(s){e.preventDefault();e.dataTransfer.dropEffect='move';s.classList.add('over')}});
   st.addEventListener('drop',e=>{if(!tmDrag)return;const s=e.target.closest('.tm-sw'),g=e.target.closest('.tm-grid'),d=tmDrag;tmDrag=null;
     if(s){e.preventDefault();tmPlace(d.id,+s.dataset.slot)}else if(g&&d.fromSlot){e.preventDefault();if(teamOf(teamSide).includes(d.id))tmToggle(d.id)}});
+})();
+
+/* ---------------- Index: every character (Phase UI step U.3, 2026-12-20) ----------------
+   Browse on the left, look closer on the right (docs/DESIGN.md Part 3). Heroes: the 13 you can get (Legacy and
+   summon). Villains: World 1's 14. Not found yet stays visible under a dark layer with a padlock (an unseen
+   villain's name stays "???"); a fresh find wears NEW until you look at it. Stats get a grade (S/A/B/C) next to
+   every other hero or villain, so the numbers mean something. It reuses the team view's screen pieces (tm-*).
+   Villain pictures: their own sprites in the owner's villain-frames.png (grunt, heavy, boss). Look-only. */
+const IX_HEROES=()=>{const ids=[];for(const s of ['legacy','summon'])sideHeroes(s).forEach(id=>{if(!ids.includes(id))ids.push(id)});return ids};
+const IX_VILLAINS=()=>{const ids=[];for(const W of WORLDS)W.levels.forEach((l,i)=>levelFoes(W.id,i+1).forEach(id=>{if(!ids.includes(id))ids.push(id)}));return ids};
+// villain card frames in assets/villain-frames.png (1536 x 1024): the frame, then its window and name plate in shares of it
+const VFRAME={grunt:{r:[16,80,488,888],win:[.098,.099,.098,.225],plate:[.12,.82,.12,.09]},
+  heavy:{r:[520,72,496,896],win:[.145,.125,.145,.223],plate:[.13,.82,.13,.09]},
+  boss:{r:[1024,8,496,976],win:[.161,.189,.161,.221],plate:[.14,.808,.14,.09]}};
+const TIER_NAME={grunt:'Grunt',heavy:'Heavy',boss:'Boss'},TIER_COL={grunt:'#aab3bf',heavy:'#e0675a',boss:'#c77dff'};
+// a villain's standing picture (the 3x one when there is one) as an image address, or null
+function vpic(id){const d=FOES[id],k=d.art?FOES[d.art].img:d.img;if(!k)return null;
+  const hd=typeof SPRITE_PNG_HD!=='undefined'&&SPRITE_PNG_HD[k],p=hd||typeof SPRITE_PNG!=='undefined'&&SPRITE_PNG[k];return p?'data:image/png;base64,'+p:null}
+for(const id in FOES)cutFace('v:'+id,vpic(id),{});
+
+// What the save remembers: villains you've met (save.seen) and finds you've looked at in the Index (save.ix.looked).
+// Villains in levels you'd already cleared count as met; anything found before the Index existed counts as looked at.
+if(!save.seen){save.seen={};for(const W of WORLDS)W.levels.forEach((l,i)=>{if(LG.prog[W.id]>=i+1)levelFoes(W.id,i+1).forEach(id=>save.seen[id]=1)})}
+const found=id=>!!(LG.own[id]||save.own[id]);
+if(!save.ix){save.ix={looked:{}};IX_HEROES().forEach(id=>{if(found(id))save.ix.looked[id]=1});Object.keys(save.seen).forEach(id=>save.ix.looked['v:'+id]=1)}
+persist();
+const ixNew=key=>!save.ix.looked[key]&&(key.startsWith('v:')?!!save.seen[key.slice(2)]:found(key));
+const anyNew=()=>IX_HEROES().some(ixNew)||IX_VILLAINS().some(id=>ixNew('v:'+id));
+
+// grades: S / A / B / C by rank among the group (higher is better unless low)
+function gradeOf(v,all,low){const vs=all.filter(x=>x>0).sort((a,b)=>low?a-b:b-a);if(!(v>0)||vs.length<2)return '';
+  const p=vs.indexOf(v)/(vs.length-1);return p<=.15?'S':p<=.4?'A':p<=.75?'B':'C'}
+const heroDps=d=>d.dmg&&d.attack!=='oneshot'?d.dmg/(d.rate||1):0;
+const villainHp=d=>d.hp+(d.armor||0)+(d.shield||0),villainHit=d=>d.smash?d.smash.hit/d.smash.every:d.dmg;
+function villainLines(d){
+  const L=[];
+  if(d.tier==='boss')L.push('The World boss: changes form as it loses health, fires a Death Beam down a lane and can hold a hero still.');
+  if(d.armor)L.push('Armor soaks every hit first, then breaks off.');
+  if(d.shield)L.push('Holds a shield that stops shots, beams and punches; lobs, bombs, burns and lightning get past.');
+  if(d.fly)L.push('Flies over your heroes without stopping; punches and lobs can\'t reach it.');
+  if(d.dig)L.push('Digs underground, pops up at the far left and walks into your heroes from behind.');
+  if(d.rally)L.push('Villains near it move faster.');
+  if(d.heal)L.push('Heals nearby villains every few seconds.');
+  if(d.smash)L.push('Winds up, then smashes the hero in front of it.');
+  if(d.regen)L.push('Regrows health when nothing hits it for a while.');
+  if(d.spd>=40)L.push('Runs fast.');
+  return L.length?L.join(' '):d.tier==='heavy'?'A big brute with lots of health: walks up the lane and bites whatever hero is in its way.':'A foot soldier: walks up the lane and bites whatever hero is in its way.';
+}
+function firstLevel(id){for(const W of WORLDS)for(let i=0;i<W.levels.length;i++)if(levelFoes(W.id,i+1).includes(id))return W.id+'-'+(i+1);return null}
+
+let ixTab='heroes',ixSel={heroes:null,villains:null},ixRar=null,ixSide=null,ixTier=null,ixQ='';
+function ixList(){
+  const q=ixQ.trim().toLowerCase();
+  if(ixTab==='heroes')return IX_HEROES().filter(id=>{const d=HEROES[id],legacy=sideHeroes('legacy').includes(id),summon=sideHeroes('summon').includes(id);
+    return (!q||(d.n+' '+d.t).toLowerCase().includes(q))&&(!ixRar||d.rar===ixRar)&&(!ixSide||(ixSide==='legacy'?legacy:summon))});
+  return IX_VILLAINS().filter(id=>{const d=FOES[id];return (!q||(save.seen[id]&&d.n.toLowerCase().includes(q)))&&(!ixTier||d.tier===ixTier)});
+}
+function ixTile(id){
+  const sel=ixSel[ixTab]===id;
+  if(ixTab==='heroes'){const d=HEROES[id],f=found(id),nw=ixNew(id),el=d.element;
+    return `<button class="tm-tile ix-tile ${d.rar}${f?'':' locked'}${sel?' sel':''}" data-id="${id}" aria-pressed="${sel}" aria-label="${d.n}${f?'':', not found yet'}${nw?', new':''}">
+      <span class="tm-face"><img data-face="${id}" src="${face(id)}" alt="" draggable="false"></span>
+      ${el?`<span class="tm-el">${ico(el)}</span>`:''}${f?nw?'<span class="ix-new">NEW</span>':'':`<span class="tm-mk">${ico('lock')}</span>`}
+      <span class="tm-nm">${d.n}</span></button>`}
+  const d=FOES[id],s=!!save.seen[id],nw=ixNew('v:'+id);
+  return `<button class="tm-tile ix-tile v${s?'':' locked'}${sel?' sel':''}" style="--c:${TIER_COL[d.tier]}" data-id="${id}" aria-pressed="${sel}" aria-label="${s?d.n:'Not seen yet'}${nw?', new':''}">
+    <span class="tm-face"><img data-face="v:${id}" src="${FACE['v:'+id]||vpic(id)||''}" alt="" draggable="false"></span>
+    ${d.tier==='boss'?`<span class="tm-el" title="Boss">${ico('boss')}</span>`:''}${s?nw?'<span class="ix-new">NEW</span>':'':`<span class="tm-mk">${ico('lock')}</span>`}
+    <span class="tm-nm">${s?d.n:'???'}</span></button>`;
+}
+function ixGradeRow(i,label,v,g){return `<div class="tm-stat">${ico(i)}<span>${label}</span><b>${v}${g?` <em class="ix-g ${g}">${g}</em>`:''}</b></div>`}
+function ixSideHTML(){
+  const id=ixSel[ixTab];if(!id)return '<p class="tm-pick">Click a card to look closer.</p>';
+  if(ixTab==='heroes'){
+    const d=HEROES[id],f=found(id),el=d.element,all=IX_HEROES().map(k=>HEROES[k]),inL=sideHeroes('legacy').includes(id),inS=sideHeroes('summon').includes(id);
+    const sides=[inL&&'Legacy',inS&&'Summon'].filter(Boolean).join(' + ');
+    const get=[inL&&howToGet(id,'legacy'),inS&&howToGet(id,'summon')].filter(Boolean).map(s=>`<li>${s}</li>`).join('');
+    const rows=[ixGradeRow('yen','Cost',d.cost,gradeOf(d.cost,all.map(h=>h.cost),true))];
+    if(d.hp<9999)rows.push(ixGradeRow('health','Health',d.hp,gradeOf(d.hp,all.filter(h=>h.hp<9999).map(h=>h.hp))));
+    if(d.attack==='coin')rows.push(ixGradeRow('money','Makes',`¥${d.make} / ${d.every}s`,''));
+    else if(d.dmg){rows.push(ixGradeRow('damage',d.attack==='oneshot'?'Blast':'Damage / s',d.attack==='oneshot'?d.dmg:num(heroDps(d)),d.attack==='oneshot'?'':gradeOf(heroDps(d),all.map(heroDps))));
+      if(d.attack!=='oneshot')rows.push(ixGradeRow('speed','Attacks every',num(d.rate)+'s',''))}
+    rows.push(ixGradeRow('recharge','Recharge',d.cd+'s',gradeOf(d.cd,all.map(h=>h.cd),true)));
+    const go=LG.own[id]?'legacy':save.own[id]?'summon':null;
+    return `<div class="tm-top">
+        <span class="rframe crop rf ${d.rar}${f?'':' locked'}"><img src="${IMG[id]}" alt="">${f?'':`<span class="tm-lockpic">${ico('lock')}</span>`}<span class="rname">${d.n}</span></span>
+        <div class="tm-who"><h3>${d.n}</h3><div class="tm-t">${d.t}</div><div class="tm-pills"><span class="tm-pill ${d.rar}">${RN[d.rar]}</span><span class="tm-pill">${ico(d.role)}${ROLE_NAME[d.role]||d.role}</span>${el?`<span class="tm-pill el" style="--c:${ELEMENTS[el].col}">${ico(el)}${EL_NAME[el]}</span>`:''}<span class="tm-pill">${sides}</span><span class="tm-pill">World ${d.w}</span></div></div>
+      </div>
+      <div class="tm-stats">${rows.join('')}</div>
+      <div class="tm-move">${d.move?`<b>${d.move}</b> `:''}${d.d}</div>
+      <div class="tm-h">${f?'Found':'How to get'}</div><ul class="ix-get">${get}</ul>
+      <div class="tm-actbox">${go?`<button class="ix-open" data-side="${go}">See in Heroes</button>`:`<button class="tm-go" data-go="${inL?'play':'summon'}">${inL?'Go to Legacy':'Go to Summon'}</button>`}</div>`;
+  }
+  const d=FOES[id],s=!!save.seen[id],F=VFRAME[d.tier]||VFRAME.grunt,all=IX_VILLAINS().map(k=>FOES[k]),[x,y,w,h]=F.r,[wl,wt,wr,wb]=F.win,[pl,pt,pr,ph]=F.plate,at=firstLevel(id);
+  const pills=`<span class="tm-pill" style="--c:${TIER_COL[d.tier]}">${TIER_NAME[d.tier]}</span>${d.kind?`<span class="tm-pill">${d.kind}</span>`:''}${d.weak?`<span class="tm-pill el" style="--c:${ELEMENTS[d.weak].col}">Weak: ${ico(d.weak)}${EL_NAME[d.weak]}</span>`:''}`;
+  const rows=[ixGradeRow('health','Health',villainHp(d)+(d.armor?` (${d.armor} armor)`:d.shield?` (${d.shield} shield)`:''),gradeOf(villainHp(d),all.map(villainHp))),
+    ixGradeRow('speed','Speed',d.spd,gradeOf(d.spd,all.map(v=>v.spd))),
+    ixGradeRow('damage',d.smash?'Smash':'Bite',d.smash?d.smash.hit:d.dmg||'—',gradeOf(villainHit(d),all.map(villainHit)))];
+  return `<div class="tm-top ix-vtop">
+      <span class="ix-vframe crop vfr${s?'':' locked'}" style="${cropVars(F.r)};aspect-ratio:${w} / ${h}">
+        <span class="ix-vwin" style="left:${wl*100}%;top:${wt*100}%;right:${wr*100}%;bottom:${wb*100}%"><img src="${vpic(id)||''}" alt="">${s?'':`<span class="tm-lockpic">${ico('lock')}</span>`}</span>
+        <span class="ix-vname" style="left:${pl*100}%;top:${pt*100}%;right:${pr*100}%;height:${ph*100}%">${s?d.n:'???'}</span></span>
+      <div class="tm-who"><h3>${s?d.n:'???'}</h3><div class="tm-t">${s?`${at?'First met in level '+at:''}`:'Not seen yet'}</div><div class="tm-pills">${s?pills:`<span class="tm-pill" style="--c:${TIER_COL[d.tier]}">${TIER_NAME[d.tier]}</span>`}</div></div>
+    </div>
+    ${s?`<div class="tm-stats">${rows.join('')}</div><div class="tm-h">What it does</div><div class="tm-move">${villainLines(d)}</div>`
+      :`<div class="tm-h">How to see it</div><p class="tm-txt">Meet it in a battle${at?`: it first shows up in level ${at}`:''}.</p>`}`;
+}
+function renderIndex(){
+  const H=IX_HEROES(),V=IX_VILLAINS(),heroes=ixTab==='heroes';
+  if(!ixSel[ixTab])ixSel[ixTab]=(heroes?H:V)[0];
+  $('#ixStage').innerHTML=`
+    <img class="tm-bg" src="assets/legacy-bg.png" alt="">
+    <button class="go-home to-menu tm-menu">Menu</button>
+    <button class="xbtn crop kit go-home tm-x" aria-label="Back to the menu" title="Back to the menu"></button>
+    <h2 class="plaque crop kit tm-title ix-title">Index</h2>
+    <div class="tm-tabs" id="ixTabs" role="group" aria-label="Heroes or villains"><button data-tab="heroes" aria-pressed="${heroes}">Heroes</button><button data-tab="villains" aria-pressed="${!heroes}">Villains</button></div>
+    <div class="tm-main ix-main" id="ixMain">
+      <div class="tm-head"><h3>${heroes?'Every hero':'Every villain'}</h3><span class="ix-count">${ico('chest')} Heroes found <b>${H.filter(found).length} / ${H.length}</b> · Villains seen <b>${V.filter(id=>save.seen[id]).length} / ${V.length}</b></span></div>
+      <div class="tm-tools">
+        <input type="search" id="ixQ" placeholder="Search" aria-label="Search" value="${ixQ.replace(/"/g,'&quot;')}">
+        ${heroes?`<div class="tm-chips ix-chips" role="group" aria-label="Rarity">${['R','E','M'].map(r=>`<button class="tm-chip ix-chip ${r}" data-rar="${r}" aria-pressed="${ixRar===r}">${RN[r]}</button>`).join('')}</div>
+          <div class="tm-chips ix-chips" role="group" aria-label="Side">${['legacy','summon'].map(s=>`<button class="tm-chip ix-chip" data-side="${s}" aria-pressed="${ixSide===s}">${s==='legacy'?'Legacy':'Summon'}</button>`).join('')}</div>`
+        :`<div class="tm-chips ix-chips" role="group" aria-label="Type">${['grunt','heavy','boss'].map(t=>`<button class="tm-chip ix-chip" data-tier="${t}" aria-pressed="${ixTier===t}" style="--c:${TIER_COL[t]}">${TIER_NAME[t]}</button>`).join('')}</div>`}
+        <span class="tm-owned">World 1 · Alien Planet</span>
+      </div>
+      <div class="tm-help">Click a card to look closer${heroes?' · heroes come from Legacy levels and summon banners':' · you meet villains in battles'}</div>
+      <div class="tm-grid ix-grid" id="ixGrid"></div>
+    </div>
+    <div class="tm-side" id="ixSide" aria-live="polite"></div>`;
+  ixRefresh();
+}
+function ixRefresh(){
+  const list=ixList(),key=id=>ixTab==='heroes'?id:'v:'+id,id=ixSel[ixTab];
+  $('#ixSide').innerHTML=ixSideHTML();
+  if(id&&ixNew(key(id))){save.ix.looked[key(id)]=1;persist()}   // looked at: its NEW goes
+  $('#ixGrid').innerHTML=list.length?list.map(ixTile).join(''):'<p class="tm-none">Nothing matches.</p>';
+  menuBadges();
+}
+(()=>{
+  const st=$('#ixStage');
+  st.addEventListener('click',e=>{
+    const t=e.target,tab=t.closest('#ixTabs button');
+    if(tab){if(tab.dataset.tab!==ixTab){ixTab=tab.dataset.tab;renderIndex()}return}
+    const c=t.closest('.ix-chip');
+    if(c){if(c.dataset.rar)ixRar=ixRar===c.dataset.rar?null:c.dataset.rar;else if(c.dataset.side)ixSide=ixSide===c.dataset.side?null:c.dataset.side;else ixTier=ixTier===c.dataset.tier?null:c.dataset.tier;
+      st.querySelectorAll('.ix-chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rar?b.dataset.rar===ixRar:b.dataset.side?b.dataset.side===ixSide:b.dataset.tier===ixTier));ixRefresh();return}
+    const tile=t.closest('.ix-tile');
+    if(tile){ixSel[ixTab]=tile.dataset.id;ixRefresh();
+      if(matchMedia('(max-aspect-ratio:1/1)').matches)$('#ixSide').scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'start'});return}
+    const op=t.closest('.ix-open');if(op){teamSide=op.dataset.side;tmSel[teamSide]=ixSel.heroes;show('team');return}
+    const go=t.closest('.tm-go');if(go){show(go.dataset.go);return}
+  });
+  st.addEventListener('input',e=>{if(e.target.id!=='ixQ')return;ixQ=e.target.value;const list=ixList();
+    $('#ixGrid').innerHTML=list.length?list.map(ixTile).join(''):'<p class="tm-none">Nothing matches.</p>'});
 })();
 
 /* ---------------- Summon (step 3.1) ----------------
@@ -1607,6 +1769,7 @@ function spawnFoe(q){
   if(d.smash)f.atk=d.smash.wind;
   if(d.phases)setPhase(f,0);
   B.foes.push(f);
+  if(!save.seen[q.id]){save.seen[q.id]=1;persist()}   // the Index counts this villain as seen
   if(f.boss){playSfx('bossArrive');banner(d.n.toUpperCase()+' DESCENDS','Defeat the boss to win',2.8,'#e8453c');B.tint=1.2;B.tintC=null;quake(.6,8)}
 }
 // el: the element of the hit (by default the element of src, the hero that hit); chained: a lightning jump
@@ -3243,4 +3406,5 @@ function loop(now) {
 requestAnimationFrame(loop);
 cur();
 renderPlay();
+menuBadges();
 }
