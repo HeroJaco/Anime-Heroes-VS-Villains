@@ -19,6 +19,8 @@ What the owner wants:
 - Later the same day (second reference, `art-inbox/ui-refs/world-islands-select-2.webp`): "this will be
   applicable for both the legacy and normal story". One world select screen, used by Legacy and by the
   summon-side Story mode (not built yet), each showing its own progress.
+- Backdrops picked the same day from three ChatGPT tries: the dark teal aurora for Legacy, the pink nebula
+  for the Story mode. Built as a test with stand-in islands: ROADMAP step U.8.
 
 Notes for planning:
 - The game has two worlds so far: World 1 Alien Planet (Namek) and World 2 Marineford.

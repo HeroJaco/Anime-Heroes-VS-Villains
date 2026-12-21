@@ -148,9 +148,11 @@ const FOES={
    final wave; a boss level adds the world's boss to it. Villains come in an even mix in the order listed,
    each in a random lane. hp = villain health multiplier. unlock = the Legacy hero won on first clear
    (levels 1-4 to 1-6 use stand-in heroes until step 2.8 adds the real World 1 heroes).
-   Levels 1-1 to 1-3 match the average size and mix of the old random waves; 2.17 tunes the rest. */
+   Levels 1-1 to 1-3 match the average size and mix of the old random waves; 2.17 tunes the rest.
+   diff = the difficulty shown on the world select (1-5 skulls). island = the owner's island picture for the world
+   select, once there is one (until then it shows a stand-in, see renderWorlds). */
 const WORLDS=[
-  {id:1,n:'Alien Planet',sub:'Planet Namek. Frieza\'s army has landed to hunt the Dragon Balls.',foes:['blob','crawler','hulk'],boss:'frieza',hpm:1,
+  {id:1,n:'Alien Planet',sub:'Planet Namek. Frieza\'s army has landed to hunt the Dragon Balls.',foes:['blob','crawler','hulk'],boss:'frieza',hpm:1,diff:1,
     levels:[
       {hp:1,safe:1,unlock:'vegeta',waves:[
         {blob:3,crawler:1},{blob:4,crawler:2},{blob:4,crawler:3,hulk:1},{blob:6,crawler:5,hulk:4}]},
@@ -177,7 +179,7 @@ const WORLDS=[
         {blob:4,crawler:3,hulk:1},{blob:3,scout:1,crawler:3,trooper:1,hulk:2,drone:1},{blob:4,scout:1,crawler:2,trooper:1,shield:1,hulk:4,burrower:1,brute:1,babidi:1},{blob:4,scout:1,crawler:4,elite:1,shield:1,hulk:5,captain:1},{blob:4,scout:1,crawler:3,trooper:1,elite:1,hulk:6,drone:1,burrower:1,brute:1,glutton:1,babidi:1},{blob:4,scout:2,crawler:3,trooper:1,shield:1,elite:1,hulk:7,captain:1,brute:1},{blob:6,scout:2,crawler:6,trooper:2,shield:2,elite:1,hulk:12,drone:2,burrower:2,captain:2,brute:2,glutton:2,babidi:2}]},
     ]},
   // World 2 will be Marineford (One Piece). It has no levels or art yet, so it shows locked, then "coming soon".
-  {id:2,n:'Marineford',sub:'The great war at the navy fortress.',soon:1,foes:[],levels:[]},
+  {id:2,n:'Marineford',sub:'The great war at the navy fortress.',diff:2,soon:1,foes:[],levels:[]},
 ];
 for(const id in FOES)FOES[id].boss=FOES[id].tier==='boss'?1:0;   // older code reads .boss
 const LEVEL=(w,L)=>WORLDS[w-1].levels[L-1];
@@ -414,7 +416,7 @@ function show(v){
   if(v==='traits'){tmTraits=true;teamSide='summon';v='team'}   // Traits is a tab in Heroes since 2026-12-20
   view=v;if(v!=='battle')playMusic('menu');document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   scrollTo(0,0);if(v==='menu')menuBadges();
-  ({play:renderPlay,team:renderTeam,summon:renderSummon,index:renderIndex,pass:renderPass}[v]||(()=>{}))();
+  ({worlds:renderWorlds,play:renderPlay,team:renderTeam,summon:renderSummon,index:renderIndex,pass:renderPass}[v]||(()=>{}))();
   cur();
 }
 // step 2.2b: no tab bar. Every screen is reached from the home menu and only leads back to it
@@ -460,7 +462,8 @@ document.addEventListener('keydown',e=>{
 
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&view==='play'&&picking){setPicking(false);return}   // Esc leaves the team pick first
-  if(e.key==='Escape'&&['play','team','summon','index','pass'].includes(view)&&getComputedStyle($('#modal')).display==='none')show('menu');
+  if(e.key==='Escape'&&['worlds','play','team','summon','index','pass'].includes(view)&&getComputedStyle($('#modal')).display==='none'){
+    e.preventDefault();view==='play'?backToWorlds():show('menu')}   // preventDefault: the menu's own Esc (below) leaves this press alone
 });
 
 /* ---------------- main menu (step 1.9; condensed 2026-12-20) ----------------
@@ -486,11 +489,12 @@ const MENU={
       {id:'heroes',    label:'Heroes',    word:'Heroes',box:[987,360,245],go:'team'},
     ],
     modes:[
-      {id:'legacy',    label:'Legacy',    crop:[125,10,1286,339],box:[740,150,480],go:'play'},
-      {id:'roguelike', label:'Roguelike', crop:[17,388,692,240], box:[720,296,245]},
-      {id:'infinite',  label:'Infinite',  crop:[17,704,695,238], box:[975,296,245]},
-      {id:'challenges',label:'Challenges',crop:[817,704,698,238],box:[720,402,245]},
-      {id:'back',      label:'Back',      word:'Back',box:[980,406,235],page:'home'},
+      {id:'legacy',    label:'Legacy',    crop:[125,10,1286,339],box:[740,150,480],go:'worlds',mode:'legacy'},
+      {id:'story',     label:'Story',     word:'Story',box:[720,298,245],go:'worlds',mode:'story'},
+      {id:'roguelike', label:'Roguelike', crop:[17,388,692,240], box:[975,296,245]},
+      {id:'infinite',  label:'Infinite',  crop:[17,704,695,238], box:[720,398,245]},
+      {id:'challenges',label:'Challenges',crop:[817,704,698,238],box:[975,398,245]},
+      {id:'back',      label:'Back',      word:'Back',box:[852,500,235],page:'home'},
     ],
   },
   bar:{x:330,y:620,w:890,h:60},
@@ -529,14 +533,14 @@ function buildMenu(){
     if(!s)return;
     const m=M.pages[menuPage].find(o=>o.id===s.dataset.mode);
     if(m.page)return menuGo(m.page);
-    if(m.go)return show(m.go);
+    if(m.go){if(m.mode){wsMode=m.mode;wsAt=m.mode==='legacy'?mapW:1}return show(m.go)}
     s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake');
   });
   cur();
 }
 buildMenu();
 // Esc on the Game modes page goes back to the home page
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view==='menu'&&menuPage!=='home'&&$('#daily').hidden&&getComputedStyle($('#modal')).display==='none')menuGo('home')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&view==='menu'&&menuPage!=='home'&&$('#daily').hidden&&getComputedStyle($('#modal')).display==='none')menuGo('home')});
 /* Menu badges (Phase UI): a red "!" on a menu button when something waits behind it (a daily reward to claim, a pass
    reward ready) and on the Summon sign when the Index (inside Summon) has a NEW find. */
 function menuBadges(){
@@ -558,7 +562,7 @@ const KIT={
 };
 const BUTTON_SKINS=[   // which buttons get which colour; the first match wins
   ['#mretry','green'],['.set-close','green'],['.set-redeem','gold'],['.set-reset','blue'],['.set-act','blue'],['.set-btn','gold'],['#mback','blue'],['#bquit','red'],['.look-btn','blue'],['.menu-bar button','blue'],['.to-menu','blue'],
-  ['.lg-play','green'],['.lg-back','blue'],['.pull button','gold'],['.sm-pull','gold'],['.sm-ok','green'],['.sm-skip','blue'],
+  ['.lg-play','green'],['.ws-go','green'],['.lg-back','blue'],['.pull button','gold'],['.sm-pull','gold'],['.sm-ok','green'],['.sm-skip','blue'],
   ['.tm-act.add','green'],['.tm-act.rem','red'],['.tm-up','gold'],['.tm-traits','blue'],['.tm-roll','gold'],['.tm-auto','blue'],['.tm-go','blue'],['.ix-open','blue'],['.sm-oddsbtn','blue'],['.sm-skipset','blue'],['.dl-claim','green'],['.ps-all','gold'],
 ];
 const cropVars=([x,y,w,h])=>`--cx:${x};--cy:${y};--cw:${w};--ch:${h}`;
@@ -584,7 +588,7 @@ function dressPanel(el){
   el.insertAdjacentHTML('afterbegin',`<div class="f9" aria-hidden="true">${cells}</div>`);
 }
 function dressAll(){
-  document.querySelectorAll('main > .view:not(#v-menu):not(#v-battle):not(#v-play):not(#v-summon):not(#v-team):not(#v-index):not(#v-pass), #mbody, #lgSide, #lgPick, #smBan, #smRes, #tmMain, #tmSide, #ixMain, #ixSide, #dlPanel').forEach(dressPanel);
+  document.querySelectorAll('main > .view:not(#v-menu):not(#v-battle):not(#v-worlds):not(#v-play):not(#v-summon):not(#v-team):not(#v-index):not(#v-pass), #mbody, #lgSide, #lgPick, #smBan, #smRes, #tmMain, #tmSide, #ixMain, #ixSide, #dlPanel').forEach(dressPanel);
   document.querySelectorAll('.intro h2, #mbody h2').forEach(h=>{if(!h.classList.contains('plaque'))h.classList.add('plaque','crop','kit')});
   const done=new Set();
   for(const [sel,name] of BUTTON_SKINS)document.querySelectorAll(sel).forEach(b=>{if(!done.has(b)){done.add(b);dressButton(b,name)}});
@@ -804,6 +808,91 @@ addEventListener('game-intro:done',()=>applyAudio());   // menu music starts onc
 document.addEventListener('click',e=>{if(e.target.closest('button'))playSfx('click')},true);
 playMusic('menu');   // the game opens on the menu (it starts with the first click or key)
 
+/* ---------------- World select (Phase UI step U.8, 2026-12-20) ----------------
+   Owner: a world select like Plants vs. Zombies 2's floating islands (art-inbox/ui-refs/world-islands-select*.webp),
+   one screen for Legacy and for the Story mode ("this will be applicable for both the legacy and normal story").
+   One world floats big in the middle with its name, difficulty and progress under it; its neighbours float smaller
+   at the sides; locked worlds show the padlock; dots at the bottom say which world you are on. Swipe or drag,
+   the arrows (also the arrow keys), a side island or a dot move between worlds; the middle island, Play or Enter
+   opens it. Backdrops: the owner's space pictures, the dark teal one for Legacy and the pink one for Story
+   (owner, 2026-12-20). Islands: a world's island picture (WORLDS island:, the owner's art, still to make); until
+   then a stand-in: the world's battle board picture in a frame, or an empty frame for a world with no board yet. */
+const WSEL={
+  legacy:{title:'Legacy',bg:'assets/world-select-legacy.webp'},
+  story:{title:'Story',bg:'assets/world-select-story.webp',soon:1},   // soon: the Story mode itself isn't built yet
+};
+const WS_POS=[[50,1],[79,.56],[95,.36],[110,.3]];   // [x %, size] by how far an island is from the middle one
+let wsMode='legacy',wsAt=1,wsDrag=null,wsWheel=0;
+function wsInfo(V){   // what a world shows under it
+  if(V.soon)return {locked:1,note:'Coming soon'};
+  if(WSEL[wsMode].soon)return {soon:1,note:'Story mode: coming soon'};
+  if(!worldOpen(V.id))return {locked:1,note:`Clear ${V.id-1}-${LAST(V.id-1)} to unlock`};
+  const n=V.levels.length;
+  return {open:1,n,done:Math.min(LG.prog[V.id]||0,n),st:V.levels.reduce((a,_,i)=>a+starsOf(V.id,i+1),0)};
+}
+function renderWorlds(){
+  const S=WSEL[wsMode];
+  if(!(wsAt>=1&&wsAt<=WORLDS.length))wsAt=1;
+  const isle=V=>{const pic=V.island||BGURL[V.id],lock=wsInfo(V).locked;
+    return `<button class="ws-isle ${V.island?'art':'stand'} ${lock?'locked':''}" data-world="${V.id}" aria-label="World ${V.id}: ${V.n}${lock?' (locked)':''}">
+      <span class="ws-bob">${V.island?`<img src="${V.island}" alt="" draggable="false">`
+        :`<span class="ws-card${pic?'':' none'}">${pic?`<img src="${pic}" alt="" draggable="false">`:''}</span>`}${lock?`<span class="ws-lock">${ico('lock')}</span>`:''}</span></button>`};
+  $('#wsStage').innerHTML=`
+    <img class="lg-bg" src="${S.bg}" alt="" draggable="false">
+    <button class="go-home to-menu lg-menu">Menu</button>
+    <button class="xbtn crop kit go-home lg-x" aria-label="Back to the menu" title="Back to the menu"></button>
+    <h2 class="plaque crop kit lg-title ws-title ${wsMode}">${S.title}</h2>
+    <div class="ws-track">${WORLDS.map(isle).join('')}</div>
+    <div class="ws-info" id="wsInfo" aria-live="polite"></div>
+    <div class="ws-nav"><button class="ws-arrow l" aria-label="Previous world">◀</button>${WORLDS.map(V=>`<button class="ws-dot" data-world="${V.id}" aria-label="World ${V.id}: ${V.n}"></button>`).join('')}<button class="ws-arrow r" aria-label="Next world">▶</button></div>`;
+  wsPlace();
+}
+function wsPlace(){   // moves every island to its place for the world in the middle (the islands glide there)
+  document.querySelectorAll('#wsStage .ws-isle').forEach(b=>{
+    const off=+b.dataset.world-wsAt,a=Math.min(Math.abs(off),3),[x,s]=WS_POS[a];
+    b.style.left=(off<0?100-x:x)+'%';b.style.transform=`translate(-50%,-50%) scale(${s})`;b.style.zIndex=9-a;
+    b.classList.toggle('mid',!off);b.classList.toggle('far',a>=2);b.classList.toggle('gone',a>=3);b.tabIndex=a<2?0:-1;
+  });
+  document.querySelectorAll('#wsStage .ws-dot').forEach(d=>{const on=+d.dataset.world===wsAt;d.classList.toggle('on',on);d.setAttribute('aria-current',on?'true':'false')});
+  $('#wsStage .ws-arrow.l').disabled=wsAt<=1;$('#wsStage .ws-arrow.r').disabled=wsAt>=WORLDS.length;
+  const V=WORLDS[wsAt-1],i=wsInfo(V),diff=Array.from({length:5},(_,k)=>ico('boss',k<(V.diff||1)?'on':'off')).join('');
+  const [px,py,pw,ph]=MENU.plank;
+  $('#wsInfo').innerHTML=`
+    <div class="ws-name"><i class="crop kit" style="--cx:${px};--cy:${py};--cw:${pw};--ch:${ph}"></i><span class="ws-wno">World ${V.id}</span><b class="sign-word"><span class="sw-x">${V.n}</span><span class="sw-f">${V.n}</span></b></div>
+    <div class="ws-diff" aria-label="Difficulty ${V.diff||1} of 5"><span>Difficulty</span>${diff}</div>
+    <div class="ws-prog">${i.open?`<span class="ws-pill" title="Levels cleared">${ico('check')}${i.done} / ${i.n}</span><span class="ws-pill" title="Stars">${ico('star')}${i.st} / ${i.n*3}</span><button class="ws-go">Play</button>`
+      :`<span class="ws-pill note">${i.locked?ico('lock'):''}${i.note}</span>`}</div>`;
+}
+function wsTo(w){w=Math.max(1,Math.min(WORLDS.length,w));if(w===wsAt)return;wsAt=w;wsPlace()}
+function wsOpen(){
+  const V=WORLDS[wsAt-1];
+  if(!wsInfo(V).open){const b=$(`#wsStage .ws-isle[data-world="${wsAt}"]`);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return}
+  if(wsMode==='legacy'){if(mapW!==V.id){mapW=V.id;mapSel=null}picking=false;show('play')}
+}
+function backToWorlds(){wsMode='legacy';wsAt=mapW;picking=false;show('worlds')}
+$('#wsStage').addEventListener('click',e=>{
+  if(wsDrag&&wsDrag.moved){wsDrag=null;return}   // the end of a swipe isn't a click
+  const t=e.target,ar=t.closest('.ws-arrow'),dot=t.closest('.ws-dot'),isle=t.closest('.ws-isle');
+  if(ar)return wsTo(wsAt+(ar.classList.contains('l')?-1:1));
+  if(dot)return wsTo(+dot.dataset.world);
+  if(isle)return +isle.dataset.world===wsAt?wsOpen():wsTo(+isle.dataset.world);
+  if(t.closest('.ws-go'))wsOpen();
+});
+// swipe or drag sideways anywhere on the screen to move one world
+$('#wsStage').addEventListener('pointerdown',e=>{if(e.button===0)wsDrag={x:e.clientX,moved:false}});
+$('#wsStage').addEventListener('dragstart',e=>e.preventDefault());   // a picture dragged like a file would cancel the swipe
+$('#wsStage').addEventListener('pointerup',e=>{
+  if(!wsDrag)return;const dx=e.clientX-wsDrag.x,w=$('#wsStage').clientWidth;
+  if(Math.abs(dx)>w*.04){wsDrag.moved=true;wsTo(wsAt+(dx<0?1:-1))}else wsDrag=null;
+});
+$('#wsStage').addEventListener('wheel',e=>{const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;e.preventDefault();
+  const now=performance.now();if(Math.abs(d)<8||now-wsWheel<350)return;wsWheel=now;wsTo(wsAt+(d>0?1:-1))},{passive:false});
+document.addEventListener('keydown',e=>{
+  if(view!=='worlds'||getComputedStyle($('#modal')).display!=='none')return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){wsTo(wsAt+(e.key==='ArrowLeft'?-1:1));e.preventDefault()}
+  else if(e.key==='Enter'&&!e.target.closest('button,input,select,textarea')){wsOpen();e.preventDefault()}
+});
+
 /* ---------------- Legacy map (step 2.3) ----------------
    The owner's art: legacy-bg.png behind everything, each world's map, and level-nodes.png markers.
    MAPS: where each clearing is, in the map image's own pixels (measured from the art). Normal levels take
@@ -844,13 +933,6 @@ function renderPlay(){
     const next=nodes.find(nd=>!nd.soon&&nodeState(mapW,nd)==='open')||nodes.filter(nd=>!nd.soon).pop();
     mapSel={w:mapW,L:next.L};
   }
-  const cards=WORLDS.map(V=>{
-    const open=worldOpen(V.id),cleared=V.levels.length>0&&LG.prog[V.id]>=LAST(V.id),pic=BGURL[V.id];
-    const st=V.levels.reduce((a,_,i)=>a+starsOf(V.id,i+1),0);
-    return `<button class="lg-world ${V.id===mapW?'on':''}" data-world="${V.id}" ${open?'':'disabled'} aria-pressed="${V.id===mapW}">
-      <span class="lg-pic ${pic?'':'none'}" style="${pic?`background-image:url(${pic})`:''}">${cleared?'<span class="lg-stamp">CLEAR</span>':''}${open?'':'<span class="lg-lock">🔒</span>'}</span>
-      <span class="lg-wname">${V.id}. ${V.n}</span>
-      <span class="lg-wsub">${open?`★ ${st} / ${V.levels.length*3}`:V.soon&&worldReached(V.id)?'Coming soon':'Clear '+(V.id-1)+'-'+LAST(V.id-1)+' to unlock'}</span></button>`}).join('');
   const nodeHTML=nodes.map(nd=>{
     const s=nodeState(mapW,nd),boss=nd.lev&&nd.lev.boss,art=NODE_ART[boss?'boss':s==='soon'?'locked':s];
     const sel=!nd.soon&&mapSel.L===nd.L,label=nd.soon?'Coming soon':`Level ${mapW}-${nd.L}${boss?' (boss)':''}, ${s}`;
@@ -859,10 +941,9 @@ function renderPlay(){
       ${nd.soon?'':`<span class="lg-nnum">${mapW}-${nd.L}</span><span class="lg-nstars">${s==='cleared'?starText(starsOf(mapW,nd.L)):boss&&s==='locked'?'LOCKED':''}</span>`}</button>`}).join('');
   $('#lgStage').innerHTML=`
     <img class="lg-bg" src="assets/legacy-bg.png" alt="">
-    <button class="go-home to-menu lg-menu">Menu</button>
+    <button class="to-menu lg-menu lg-wsel">Worlds</button>
     <button class="xbtn crop kit go-home lg-x" aria-label="Back to the menu" title="Back to the menu"></button>
     <h2 class="plaque crop kit lg-title">Legacy</h2>
-    <div class="lg-worlds">${cards}</div>
     <div class="lg-map"><div class="lg-mapbox ${M?'':'board'} ${M&&M.wide?'wide':''}">
       ${M&&M.wide?`<div class="lg-track" style="aspect-ratio:${M.size[0]}/${M.size[1]}"><img src="${M.src}" alt="${W.n} map">${nodeHTML}</div>`
         :`<img src="${M?M.src:BGURL[mapW]}" alt="${W.n} map">${nodeHTML}`}</div>
@@ -940,8 +1021,8 @@ const fightOK=(w,L)=>{const n=chTeam(w,L).length;return n>0&&n<=chSlots(w,L)};
 function fightNote(w,L){const n=chTeam(w,L).length,m=chSlots(w,L);
   return n>m?`<p class="lg-locked">Too many heroes: remove ${n-m} (${m} max).</p>`:n?'':'<p class="lg-locked">Pick at least one allowed hero.</p>'}
 $('#lgStage').addEventListener('click',e=>{
-  const wb=e.target.closest('.lg-world'),nb=e.target.closest('.lg-node'),pb=e.target.closest('.lg-play');
-  if(wb&&!wb.disabled){mapW=+wb.dataset.world;mapSel=null;picking=false;renderPlay();return}
+  const nb=e.target.closest('.lg-node'),pb=e.target.closest('.lg-play');
+  if(e.target.closest('.lg-wsel')){backToWorlds();return}   // the world select replaced the world list (U.8)
   if(nb){
     if(mapDragged){mapDragged=false;return}   // the end of a drag across the map isn't a click
     if(!nb.dataset.l){nb.classList.remove('shake');void nb.offsetWidth;nb.classList.add('shake');return}   // coming soon
