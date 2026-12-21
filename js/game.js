@@ -818,7 +818,7 @@ playMusic('menu');   // the game opens on the menu (it starts with the first cli
    dots at the bottom say which world you are on. How the row moves follows the owner's PvZ2 video (2026-12-20, "use
    this for the way you can move from world to world fov wise and perspective wise"): five islands in view on one line,
    each a little smaller the further it is from the middle, the neighbours in full colour and the outer pair faded a
-   little into space; dragging slides the whole row with the finger (islands grow and shrink as they pass the middle)
+   little into space, and locked worlds dimmed a bit ("if its locked make it dimmed out a bit like in this reference"); dragging slides the whole row with the finger (islands grow and shrink as they pass the middle)
    and letting go snaps to the nearest world, a quick flick going on to the next. The arrows (also the arrow keys and
    the mouse wheel), a side island or a dot glide to a world; the middle island, Play or Enter opens it. Backdrops: the owner's space pictures, the dark teal one for Legacy and the pink one for Story
    (owner, 2026-12-20). Islands: a world's island picture (WORLDS island:, the owner's art: World 1 and World 3 so far);
@@ -875,7 +875,8 @@ function wsPlace(){   // moves every island to its place for where the view is (
   document.querySelectorAll('#wsStage .ws-isle').forEach(b=>{
     const d=+b.dataset.world-wsPos,a=Math.abs(d),[x,s,h]=wsCurve(d);
     b.style.left=(50+Math.sign(d)*x)+'%';b.style.transform=`translate(-50%,-50%) scale(${s})`;b.style.zIndex=15-Math.round(a*4);
-    b.style.opacity=a<2.4?1:Math.max(0,(3-a)/.6);b.style.setProperty('--haze',h.toFixed(3));
+    const dim=b.classList.contains('locked')?.38:0;   // locked worlds a little dimmed, wherever they are (owner, 2026-12-20, from the PvZ2 video)
+    b.style.opacity=a<2.4?1:Math.max(0,(3-a)/.6);b.style.setProperty('--haze',Math.min(.75,h+dim).toFixed(3));
     b.classList.toggle('mid',+b.dataset.world===wsAt);b.classList.toggle('gone',a>=2.95);b.tabIndex=a<1.5?0:-1;
   });
   if(wsShown===wsMode+wsAt)return;wsShown=wsMode+wsAt;   // the dots, arrows and the sign below change only with the picked world
