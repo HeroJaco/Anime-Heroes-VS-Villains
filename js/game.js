@@ -935,10 +935,10 @@ function unlockAt(id){
    your team first (6 slots), then the tools (side tabs, search, role and element filters, sort, counters),
    then your heroes as face tiles; the panel on the right answers "how good is this hero, and how do I make
    them better?". Legacy and summon heroes stay apart, as before (each side has its own team and heroes).
-   All pictures are the owner's art, only cut out and scaled: icons from assets/ui-icons.png and
+   All pictures are the owner's art, only cut out and scaled: icons from assets/ui-icons-hd.webp and
    assets/ui-stat-icons.png, the slot frame from the UI kit, the rarity frames, and the heroes' own sprites.
    A face tile shows a square cut of the hero's sprite around the head (face()); nothing is redrawn. */
-// [x, y, w, h] of each icon. UI_ICON: assets/ui-icons.png, UI_STAT: assets/ui-stat-icons.png (both 1536 x 1024),
+// [x, y, w, h] of each icon. UI_ICON: assets/ui-icons-hd.webp, UI_STAT: assets/ui-stat-icons.png (both 1536 x 1024),
 // measured with a margin so no icon takes in part of its neighbour.
 const UI_ICON={gem:[16,48,296,296],token:[324,56,288,288],ticket:[616,40,304,304],xp:[924,48,296,296],gift:[1228,48,296,296],
   star:[24,372,272,272],starOff:[328,372,272,272],lock:[616,360,288,288],check:[928,368,288,288],alert:[1232,372,280,280],
@@ -1183,10 +1183,10 @@ function tmToggle(id){
    summon). Villains: World 1's 14. Not found yet stays visible under a dark layer with a padlock (an unseen
    villain's name stays "???"); a fresh find wears NEW until you look at it. Stats get a grade (S/A/B/C) next to
    every other hero or villain, so the numbers mean something. It reuses the team view's screen pieces (tm-*).
-   Villain pictures: their own sprites in the owner's villain-frames.png (grunt, heavy, boss). Look-only. */
+   Villain pictures: their own sprites in the owner's villain-frames-hd.webp (grunt, heavy, boss). Look-only. */
 const IX_HEROES=()=>{const ids=[];for(const s of ['legacy','summon'])sideHeroes(s).forEach(id=>{if(!ids.includes(id))ids.push(id)});return ids};
 const IX_VILLAINS=()=>{const ids=[];for(const W of WORLDS)W.levels.forEach((l,i)=>levelFoes(W.id,i+1).forEach(id=>{if(!ids.includes(id))ids.push(id)}));return ids};
-// villain card frames in assets/villain-frames.png (1536 x 1024): the frame, then its window and name plate in shares of it
+// villain card frames in assets/villain-frames-hd.webp (1536 x 1024): the frame, then its window and name plate in shares of it
 const VFRAME={grunt:{r:[16,80,488,888],win:[.098,.099,.098,.225],plate:[.12,.82,.12,.09]},
   heavy:{r:[520,72,496,896],win:[.145,.125,.145,.223],plate:[.13,.82,.13,.09]},
   boss:{r:[1024,8,496,976],win:[.161,.189,.161,.221],plate:[.14,.808,.14,.09]}};
@@ -1334,14 +1334,14 @@ function ixRefresh(){
 
 /* ---------------- Daily login (Phase UI step U.5, 2026-12-20) ----------------
    A 7-day reward window over the menu (docs/DESIGN.md Part 3). Today's reward is the one thing to look at: the
-   biggest, brightest card (the owner's login-cards.png) with the one green Claim button; claimed days wear the
+   biggest, brightest card (the owner's login-cards-hd.webp) with the one green Claim button; claimed days wear the
    owner's red stamp, coming days stay visible with their padlock, day 7 has its own ornate card. One claim per
    calendar day (the device's clock); a missed day doesn't reset you, you carry on from the next day; after day 7
    it starts again at day 1. It opens once a day after the loading screen when a reward is waiting, and the Daily
    button on the menu bar wears a red "!" until you claim. It pays only summon-side things (gems, tokens,
    summon tickets). The rewards are data: change DAILY to change them. */
 const DAILY=[{gems:100},{tok:3},{gems:150},{tok:5},{gems:200},{gems:150,tok:5},{gems:600,tix:1}];
-// login-cards.png (1536 x 1024): [x,y,w,h] of each card, and the plain middle of each in shares of the card
+// login-cards-hd.webp (1536 x 1024): [x,y,w,h] of each card, and the plain middle of each in shares of the card
 const LC={coming:[48,48,320,400],claimed:[416,48,320,400],bigComing:[784,32,352,416],bigClaimed:[1160,32,352,416],
   today:[24,472,704,512],bigToday:[736,472,784,512]};
 const REWARD_ICON={gems:'gem',tok:'token',tix:'ticket'},REWARD_NAME={gems:'gems',tok:'trait tokens',tix:'summon ticket'};
@@ -1403,7 +1403,7 @@ function dailyAuto(){const t=dayKey();if(dailyReady()&&save.login.auto!==t&&view
 /* ---------------- Battle pass (Phase UI step U.6, 2026-12-20) ----------------
    The basic, always-on pass (docs/DESIGN.md Part 3): Season 1, 50 tiers, no end date until Season 2 exists.
    The prize is on show: the hero the pass advertises (its tier-50 reward) stands big in the owner's alcove on the
-   left (pass-showcase.png). The track runs left to right (pass-track.png): free rewards on top, premium below, the
+   left (pass-showcase-hd.webp). The track runs left to right (pass-track-hd.webp): free rewards on top, premium below, the
    road between them with a numbered marker per tier; the part you've travelled is lit. Free tiles are wood,
    premium gold; not reached is plain, ready glows, claimed wears the stamp. XP comes from every battle (more for a
    win) and the daily login claim. Rewards are summon-side only (gems, tokens, summon tickets, a summon hero),
@@ -1420,7 +1420,7 @@ const PASS=(()=>{
   }
   return {season:1,n:'Season 1',per:100,hero:'akane',premium:false,tiers};   // per: XP for each tier
 })();
-// pass-track.png and pass-showcase.png (1536 x 1024): [x,y,w,h]; full = the whole piece (rays and crown included),
+// pass-track-hd.webp and pass-showcase-hd.webp (1536 x 1024): [x,y,w,h]; full = the whole piece (rays and crown included),
 // tile = the part that lines up with the others
 const PT={free:{off:{full:[168,48,296,272],tile:[168,48,296,272]},ready:{full:[560,0,408,360],tile:[616,48,304,272]},done:{full:[1072,48,304,288],tile:[1072,48,296,272]}},
   prem:{off:{full:[152,368,328,328],tile:[160,408,312,288]},ready:{full:[552,368,424,376],tile:[608,408,312,288]},done:{full:[1056,368,320,336],tile:[1064,408,304,288]}},

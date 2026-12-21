@@ -90,6 +90,11 @@ The owner paused the animation work (villain walks, Nappa's ChatGPT walk) to mov
   | `assets/pass-track.png` | free and premium reward tiles (not reached, ready, claimed), the road between them (empty and lit), tier markers (not reached, reached, current) | U.6 |
   | `assets/pass-showcase.png` | the tall alcove where the advertised hero stands, a season emblem, the XP bar (track and fill) | U.6 |
 
+  **Higher-res versions (2026-12-20):** you sent all 7 again at a higher resolution (same layouts). The game now loads
+  `assets/<name>-hd.webp` for the pass showcase, pass track, login cards, villain frames and icons; the first versions
+  are in the archive. Waiting: `ui-stat-icons` (the higher-res one has a faint grey background over the whole sheet,
+  so the game keeps the first one) and `banner-frames` (no screen uses it now); both are in `art-inbox/chatgpt/ui/hd/`.
+
   Backgrounds reuse `legacy-bg.png` and `summon-bg.png` unless you want new ones. Optional later: menu signs for Index, Daily and Pass (until then they are plain buttons on the menu bar).
 
 - [ ] **U.2 Team view ("Heroes").** One screen in place of the long scrolling Team page. **Built 2026-12-20, waiting for the owner's look:** the menu bar's Team button is now Heroes. Click a hero to see them, double-click or drag one to a slot to add it, click a slot (or drag it back onto your heroes) to take it out; tiles show a square cut of each hero's own sprite around the head (`face()` in game.js: cut and scaled, never changed), locked heroes get a dark layer and a padlock with how to get them. The old code-drawn stand-ins (Yuki, Bakuha, Akane) use a bigger square. On phones the screen becomes a scrolling column.
