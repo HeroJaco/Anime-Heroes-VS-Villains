@@ -42,6 +42,10 @@ A Plants vs. Zombies-style lane-defense game with pixel-art anime heroes (the "p
   in full with PixelLab, faithful to the researched character design and to the template. Hero templates
   and hero art stay as they are. Still TEST pictures: saved only in `art-inbox/pixellab/`, one at a time,
   each shown to the owner; nothing goes into the game without the owner's OK.
+- Menu sign petals (owner's OK, 2026-12-21, "Yes, you do it"): on COPIES of the owner's two painted menu sign sheets
+  (`assets/menu-signs.png` and `art-inbox/chatgpt/menu-signs/menu-signs-2.webp`), Claude may cover the small loose petals
+  with wood from the same sign (and the dark outline where a petal lay over it). The big flower, the letters and everything
+  else stay as they are. The copies go only in `claude-made/menu-signs/`; the originals are never touched.
 - Attack effects stay code-made (owner's choice, 2026-12-18): ki shots, beams,
   lightning, impact stars, explosions, wind and dust are drawn in code, and
   Claude may tune them or add new ones that fit a character. Characters, their

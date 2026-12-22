@@ -38,7 +38,10 @@ Check the spelling: GAME MODES, LEGACY. No other text anywhere.
 The same pixel size as the small signs, crisp hard edges: no blur, no smooth gradients, no glow, no shadow. The two signs do not touch each other or the edge of the picture. Transparent background. 1536 x 1024.
 ```
 
-## 2. The loose petals (only if ChatGPT does this instead of Claude)
+## 2. The loose petals: done by Claude, don't send this
+
+Owner's OK 2026-12-21 ("Yes, you do it"). The petal-free copies of both sheets are in `claude-made/menu-signs/`. The prompt
+below is only a spare.
 
 The petals are on both sheets, so both need it, or SUMMON and ROGUELIKE won't match STORY and HEROES. Send this once with
 `menu-signs-2.webp` attached and once with `claude-made/send-to-chatgpt/menu-signs/1-menu-signs-on-white.png` attached.
