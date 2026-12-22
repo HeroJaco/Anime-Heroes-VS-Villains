@@ -21,7 +21,7 @@ The screen that shows after the loading screen, like PvZ's main menu: big signs 
 | File | What | Size | Background |
 |---|---|---|---|
 | `assets/menu-bg.png` | The menu scene | 16:9, ideally 1280 x 720 (1672 x 941 from ChatGPT is fine too) | Full picture, no transparency |
-| `assets/menu-signs.png` | All 5 mode signs on one sheet | Any size, signs about 2.5 to 3.5 times wider than tall | **Transparent** |
+| `assets/menu-signs.png` | All 5 mode signs on one sheet (since 2026-12-21 the game loads petal-free copies: `menu-signs-no-petals.webp` and, for Story, Heroes and Back, `menu-signs-2-no-petals.webp`) | Any size, signs about 2.5 to 3.5 times wider than tall | **Transparent** |
 | `assets/menu-hero.png` | The featured hero, full body | About 2:3 tall (for example 1024 x 1536) | **Transparent** |
 
 Why separate files: the signs have to be clickable and light up on hover, and the featured hero has to change each update by editing one line in the code. If any of them were painted into the background, it couldn't do that.

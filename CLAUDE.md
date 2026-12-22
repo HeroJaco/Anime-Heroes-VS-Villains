@@ -45,7 +45,9 @@ A Plants vs. Zombies-style lane-defense game with pixel-art anime heroes (the "p
 - Menu sign petals (owner's OK, 2026-12-21, "Yes, you do it"): on COPIES of the owner's two painted menu sign sheets
   (`assets/menu-signs.png` and `art-inbox/chatgpt/menu-signs/menu-signs-2.webp`), Claude may cover the small loose petals
   with wood from the same sign (and the dark outline where a petal lay over it). The big flower, the letters and everything
-  else stay as they are. The copies go only in `claude-made/menu-signs/`; the originals are never touched.
+  else stay as they are. The copies are in `claude-made/menu-signs/`; the originals are never touched. In the game since
+  2026-12-21 (owner: "the other smaller plank ones are perfect right now") as `assets/menu-signs-no-petals.webp` and
+  `assets/menu-signs-2-no-petals.webp`, pixel for pixel the same.
 - Attack effects stay code-made (owner's choice, 2026-12-18): ki shots, beams,
   lightning, impact stars, explosions, wind and dust are drawn in code, and
   Claude may tune them or add new ones that fit a character. Characters, their
@@ -72,7 +74,7 @@ A Plants vs. Zombies-style lane-defense game with pixel-art anime heroes (the "p
 - `css/style.css`: all styles
 - Game font (owner, 2026-12-20): Press Start 2P, free (SIL Open Font Licence), loaded from Google Fonts by the
   `@font-face` at the end of `css/style.css`; all text in capitals; labels under 14 px in Tiny5 (also free), where
-  Press Start 2P's B reads as a D. The words on the main menu's stand-in signs (Game modes, Heroes, Back) use Bowlby One
+  Press Start 2P's B reads as a D. The words on the main menu's one stand-in sign (Game modes) use Bowlby One
   (also free, from Google Fonts), styled like the lettering on the owner's SUMMON sign. It stands in for the owner's ArcadeClassic, whose
   licence (non-commercial only, no sharing without the author's permission) keeps it out of git and off the live site:
   its file `css/font-arcade.css` is in the archive, with how to bring it back in `ARCHIVE-LOG.md`.
