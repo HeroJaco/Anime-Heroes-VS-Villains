@@ -474,34 +474,35 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------------- main menu (step 1.9; condensed 2026-12-20) ----------------
-   The owner's art: background, one sheet of mode signs, and a featured hero.
+   The owner's art: background, the blank wooden sign from the UI kit, and a featured hero.
    Change MENU.hero (and heroCrop) to feature a new hero each update.
    Two pages of signs on the same stage (owner, 2026-12-20): home (Game modes, Summon, Heroes) and Game modes
-   (Legacy, Roguelike, Infinite, Challenges, Back). The bar keeps Daily, Pass and Settings; the Index lives in Summon,
+   (Legacy, Story, Roguelike, Infinite, Challenges, Back). The bar keeps Daily, Pass and Settings; the Index lives in Summon,
    Traits in Heroes, and full screen comes on by itself (Settings > Graphics).
-   Positions are game pixels on a 1280 x 720 stage; crops are [x,y,w,h] in the image. A sign with "word" instead
-   of a crop is the blank wooden sign from the UI kit with its word written on in the lettering of the Summon sign
-   (Bowlby One, a free font, in the sign's colours: owner, 2026-12-20), until the owner
-   draws that sign (Game modes, Heroes, Back). The background has no title since 2026-12-20 (the owner's copy without
+   Positions are game pixels on a 1280 x 720 stage; crops are [x,y,w,h] in the image. Every sign is the same blank
+   sign from the UI kit with its word written on (owner, 2026-12-21: "fix these buttons to all look the same"), in
+   the lettering of the owner's painted Summon sign (Bowlby One, a free font, in that sign's colours). One big
+   sign a page, the rest one size (MENU.small) with one letter size. The painted signs (menu-signs.png) are in the
+   archive. The background has no title since 2026-12-20 (the owner's copy without
    it), so the signs sit in the middle of the right side. */
 const MENU={
   bg:'assets/menu-bg-no-title.webp',
   hero:'assets/menu-hero.png',heroCrop:[42,7,919,1529],heroBox:{x:60,feet:700,h:520},
-  signs:'assets/menu-signs.png',signsSize:[1536,1024],
   plank:[758,14,750,242],   // the blank sign in assets/ui-kit.png (the screen-title plaque)
+  small:270,   // the width of every sign but the big one (big:1)
   pages:{ // go: a view to open; page: another page of signs; neither = "Coming soon"
     home:[
-      {id:'modes',     label:'Game modes',word:'Game modes',box:[740,178,480],page:'modes'},
-      {id:'summon',    label:'Summon',    crop:[816,388,699,240],box:[728,358,245],go:'summon'},
-      {id:'heroes',    label:'Heroes',    word:'Heroes',box:[987,360,245],go:'team'},
+      {id:'modes',     label:'Game modes',box:[740,178,480],big:1,page:'modes'},
+      {id:'summon',    label:'Summon',    box:[705,350],go:'summon'},
+      {id:'heroes',    label:'Heroes',    box:[985,350],go:'team'},
     ],
     modes:[
-      {id:'legacy',    label:'Legacy',    crop:[125,10,1286,339],box:[740,150,480],go:'worlds',mode:'legacy'},
-      {id:'story',     label:'Story',     word:'Story',box:[720,298,245],go:'worlds',mode:'story'},
-      {id:'roguelike', label:'Roguelike', crop:[17,388,692,240], box:[975,296,245]},
-      {id:'infinite',  label:'Infinite',  crop:[17,704,695,238], box:[720,398,245]},
-      {id:'challenges',label:'Challenges',crop:[817,704,698,238],box:[975,398,245]},
-      {id:'back',      label:'Back',      word:'Back',box:[852,500,235],page:'home'},
+      {id:'legacy',    label:'Legacy',    box:[740,100,480],big:1,go:'worlds',mode:'legacy'},
+      {id:'story',     label:'Story',     box:[705,272],go:'worlds',mode:'story'},
+      {id:'roguelike', label:'Roguelike', box:[985,272]},
+      {id:'infinite',  label:'Infinite',  box:[705,380]},
+      {id:'challenges',label:'Challenges',box:[985,380]},
+      {id:'back',      label:'Back',      box:[845,488],page:'home'},
     ],
   },
   bar:{x:330,y:620,w:890,h:60},
@@ -513,11 +514,11 @@ function cropHTML(src,[cx,cy,cw,ch],[iw,ih]){ // shows only the [cx,cy,cw,ch] pa
   return `<span class="menu-crop" style="inset:0"><img src="${src}" alt="" draggable="false" style="width:${pct(iw,cw)};left:-${pct(cx,cw)};top:-${pct(cy,ch)}"></span>`;
 }
 function menuSignsHTML(){
-  const M=MENU;
+  const M=MENU,[px,py,pw,ph]=M.plank;
   return M.pages[menuPage].map(m=>{
-    const [,,cw,ch]=m.crop||M.plank,[x,y,bw]=m.box,bh=bw*ch/cw,soon=!m.go&&!m.page;
-    const [px,py,pw,ph]=M.plank,art=m.word?`<i class="crop kit" style="--cx:${px};--cy:${py};--cw:${pw};--ch:${ph}"></i><b class="sign-word"><span class="sw-x">${m.word}</span><span class="sw-f">${m.word}</span></b>`:cropHTML(M.signs,m.crop,M.signsSize);
-    return `<button class="menu-sign${soon?' soon':''}${m.word?' worded':''}" data-mode="${m.id}" style="${menuBox(x,y,bw,bh)}" aria-label="${m.label}${soon?' (coming soon)':''}">${art}${soon?'<span class="ribbon">COMING SOON</span>':''}</button>`}).join('');
+    const [x,y,bw=M.small]=m.box,bh=bw*ph/pw,soon=!m.go&&!m.page;
+    const art=`<i class="crop kit" style="--cx:${px};--cy:${py};--cw:${pw};--ch:${ph}"></i><b class="sign-word"><span class="sw-x">${m.label}</span><span class="sw-f">${m.label}</span></b>`;
+    return `<button class="menu-sign${soon?' soon':''}${m.big?' big':''}" data-mode="${m.id}" style="${menuBox(x,y,bw,bh)}" aria-label="${m.label}${soon?' (coming soon)':''}">${art}${soon?'<span class="ribbon">COMING SOON</span>':''}</button>`}).join('');
 }
 function menuGo(page){menuPage=page;const s=$('#menuSigns');s.innerHTML=menuSignsHTML();s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop');menuBadges();s.querySelector('.menu-sign')?.focus({preventScroll:true})}
 function buildMenu(){
