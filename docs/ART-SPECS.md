@@ -21,7 +21,7 @@ The screen that shows after the loading screen, like PvZ's main menu: big signs 
 | File | What | Size | Background |
 |---|---|---|---|
 | `assets/menu-bg.png` | The menu scene | 16:9, ideally 1280 x 720 (1672 x 941 from ChatGPT is fine too) | Full picture, no transparency |
-| `assets/menu-signs.png` | All 5 mode signs on one sheet (since 2026-12-21 the game loads petal-free copies: `menu-signs-no-petals.webp` and, for Story, Heroes and Back, `menu-signs-2-no-petals.webp`) | Any size, signs about 2.5 to 3.5 times wider than tall | **Transparent** |
+| `assets/menu-signs-gold.webp` and `assets/menu-signs-gold-small.webp` | The menu signs since 2026-12-21: gold border, dark wood, one flower. The big ones (Game modes, Legacy) and the eight small ones (they replaced `menu-signs.png`, five wooden signs, now in the archive) | 1536 x 1024 each, signs about 3 times wider than tall | **Transparent** |
 | `assets/menu-hero.png` | The featured hero, full body | About 2:3 tall (for example 1024 x 1536) | **Transparent** |
 
 Why separate files: the signs have to be clickable and light up on hover, and the featured hero has to change each update by editing one line in the code. If any of them were painted into the background, it couldn't do that.
@@ -56,7 +56,7 @@ The signs come as **one sheet** so all five match in style. The game cuts each s
 - **The left part is open ground** where the hero will stand, with nothing tall in the way.
 - **The right part is calm:** sky, distant trees, low walls. No characters, no signs, no buttons and no text except the logo. The signs are laid over this area, so busy detail there would fight with them.
 
-**Signs (`menu-signs.png`)**
+**Signs (`menu-signs.png`, the first set, replaced by the gold signs 2026-12-21)**
 
 - Five wooden signs in the same chibi pixel-art style: thick wooden planks with a dark outline and small sakura or rope details. Bold, clear pixel lettering, readable from far away.
 - They say: **LEGACY**, **ROGUELIKE**, **SUMMON**, **INFINITE**, **CHALLENGES**.
@@ -119,7 +119,7 @@ Put the three files in `assets/` and say so. Claude then builds step 1.9, code o
 
 ## Menus: world and level select, and summon (prompt list)
 
-Art for the next menus, after studying Anime Pixel Defense, Anime Pixel Legends, Universal Tower Defense and the owner's summon screenshot. Use them for ideas, not as a copy: these menus keep **our** look (dusk shrine, cherry blossoms, wooden signs, gold trim), matching `menu-bg.png` and `menu-signs.png`.
+Art for the next menus, after studying Anime Pixel Defense, Anime Pixel Legends, Universal Tower Defense and the owner's summon screenshot. Use them for ideas, not as a copy: these menus keep **our** look (dusk shrine, cherry blossoms, wooden signs, gold trim), matching `menu-bg.png` and `menu-signs-gold.webp`.
 
 **The approach: art pieces, with the code building the screens.** All text (names, numbers, odds, button labels) is written by the code in the pixel font, so **no prompt asks for text**. That way one frame works for every hero, world and banner, and a new world needs very little new art. The code also builds things that are plain data: odds lists, pity bars and stars.
 
@@ -138,7 +138,7 @@ Art for the next menus, after studying Anime Pixel Defense, Anime Pixel Legends,
 
 ### Paste this style block at the start of every prompt
 
-Attach `assets/menu-bg-no-title.webp` (the menu scene; `menu-bg.png` until 2026-12-20) and `assets/menu-signs.png` as style references each time.
+Attach `assets/menu-bg-no-title.webp` (the menu scene; `menu-bg.png` until 2026-12-20) and `assets/menu-signs-gold.webp` as style references each time.
 
 ```
 Style: match the attached images exactly. Chibi anime pixel art, crisp square pixels (no blur, no anti-aliasing, no smooth gradients), thick dark purple-black outlines, warm dusk palette (pink, orange, purple), dark lacquered wood with gold trim and small cherry-blossom details. Japanese shrine theme. NO TEXT, NO LETTERS, NO NUMBERS anywhere in the image.
@@ -286,7 +286,7 @@ The pieces follow the ten design ideas in [DESIGN.md](DESIGN.md) Part 3: each ca
 
 ### How to make them
 
-1. **One ChatGPT message per file.** Attach these three every time as style references: `assets/menu-bg-no-title.webp` (`menu-bg.png` until 2026-12-20), `assets/menu-signs.png` and `assets/ui-kit.png`. A prompt that needs one more reference says so.
+1. **One ChatGPT message per file.** Attach these three every time as style references: `assets/menu-bg-no-title.webp` (`menu-bg.png` until 2026-12-20), `assets/menu-signs-gold.webp` and `assets/ui-kit.png`. A prompt that needs one more reference says so.
 2. **Paste the whole prompt.** The style lines are already inside each one.
 3. **Save the result** in `art-inbox/chatgpt/ui/` under the file name given (.png or .webp). Claude checks it: a truly see-through background, no text, pieces separate, the pixel look. Once you OK it, Claude copies it into `assets/` under that name and puts it in the game.
 

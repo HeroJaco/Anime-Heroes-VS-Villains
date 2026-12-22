@@ -488,22 +488,22 @@ document.addEventListener('keydown',e=>{
 const MENU={
   bg:'assets/menu-bg-no-title.webp',
   hero:'assets/menu-hero.png',heroCrop:[42,7,919,1529],heroBox:{x:60,feet:700,h:520},
-  signs:['assets/menu-signs-no-petals.webp','assets/menu-signs-2-no-petals.webp','assets/menu-signs-gold.webp'],signsSize:[1536,1024],   // the owner's two painted sheets, loose petals off, then the gold signs (all signs turn gold: owner, 2026-12-21)
+  signs:['assets/menu-signs-gold.webp','assets/menu-signs-gold-small.webp'],signsSize:[1536,1024],   // the owner's gold signs (2026-12-21): the big ones, then the eight small ones
   plank:[758,14,750,242],   // the blank sign in assets/ui-kit.png (the screen-title plaque)
   pages:{ // go: a view to open; page: another page of signs; neither = "Coming soon"
     home:[
-      {id:'play',      label:'Play',      sheet:2,crop:[95,537,1346,428],box:[735,86,490],go:'worlds',mode:'legacy'},   // shows the LEGACY sign until the owner's PLAY sign is made
-      {id:'modes',     label:'Game modes',sheet:2,crop:[95,33,1346,428],box:[835,250,290],page:'modes'},
-      {id:'summon',    label:'Summon',    crop:[816,388,699,240],box:[835,345,290],go:'summon'},
-      {id:'heroes',    label:'Heroes',    sheet:1,crop:[816,388,699,240],box:[835,446,290],go:'team'},
+      {id:'play',      label:'Play',      crop:[95,537,1346,428],box:[735,86,490],go:'worlds',mode:'legacy'},   // shows the LEGACY sign until the owner's PLAY sign is made
+      {id:'modes',     label:'Game modes',sheet:1,crop:[52,24,670,219], box:[835,252,290],page:'modes'},
+      {id:'summon',    label:'Summon',    sheet:1,crop:[820,24,670,219],box:[835,350,290],go:'summon'},
+      {id:'heroes',    label:'Heroes',    sheet:1,crop:[52,280,670,219],box:[835,448,290],go:'team'},
     ],
     modes:[
-      {id:'legacy',    label:'Legacy',    sheet:2,crop:[95,537,1346,428],box:[735,122,490],go:'worlds',mode:'legacy'},
-      {id:'story',     label:'Story',     sheet:1,crop:[17,388,693,240],box:[720,296,245],go:'worlds',mode:'story'},
-      {id:'roguelike', label:'Roguelike', crop:[17,388,692,240], box:[975,296,245]},
-      {id:'infinite',  label:'Infinite',  crop:[17,704,695,238], box:[720,398,245]},
-      {id:'challenges',label:'Challenges',crop:[817,704,698,238],box:[975,398,245]},
-      {id:'back',      label:'Back',      sheet:1,crop:[17,703,695,239],box:[847,500,245],page:'home'},
+      {id:'legacy',    label:'Legacy',    crop:[95,537,1346,428],box:[735,122,490],go:'worlds',mode:'legacy'},
+      {id:'story',     label:'Story',     sheet:1,crop:[820,280,670,219],box:[720,298,245],go:'worlds',mode:'story'},
+      {id:'roguelike', label:'Roguelike', sheet:1,crop:[52,536,670,219], box:[975,298,245]},
+      {id:'infinite',  label:'Infinite',  sheet:1,crop:[820,536,670,219],box:[720,400,245]},
+      {id:'challenges',label:'Challenges',sheet:1,crop:[52,792,670,219], box:[975,400,245]},
+      {id:'back',      label:'Back',      sheet:1,crop:[820,792,670,219],box:[857,502,245],page:'home'},
     ],
   },
   bar:{x:330,y:620,w:890,h:60},

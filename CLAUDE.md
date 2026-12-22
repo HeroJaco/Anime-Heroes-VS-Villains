@@ -45,9 +45,9 @@ A Plants vs. Zombies-style lane-defense game with pixel-art anime heroes (the "p
 - Menu sign petals (owner's OK, 2026-12-21, "Yes, you do it"): on COPIES of the owner's two painted menu sign sheets
   (`assets/menu-signs.png` and `art-inbox/chatgpt/menu-signs/menu-signs-2.webp`), Claude may cover the small loose petals
   with wood from the same sign (and the dark outline where a petal lay over it). The big flower, the letters and everything
-  else stay as they are. The copies are in `claude-made/menu-signs/`; the originals are never touched. In the game since
-  2026-12-21 (owner: "the other smaller plank ones are perfect right now") as `assets/menu-signs-no-petals.webp` and
-  `assets/menu-signs-2-no-petals.webp`, pixel for pixel the same.
+  else stay as they are. The copies are in `claude-made/menu-signs/`; the originals are never touched. Out of the
+  game later the same day, when the owner's gold signs (`assets/menu-signs-gold.webp`, `assets/menu-signs-gold-small.webp`)
+  replaced both sheets; the sheets and the copies are in the archive.
 - Attack effects stay code-made (owner's choice, 2026-12-18): ki shots, beams,
   lightning, impact stars, explosions, wind and dust are drawn in code, and
   Claude may tune them or add new ones that fit a character. Characters, their

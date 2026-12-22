@@ -29,7 +29,7 @@ Check the spelling: PLAY. No other text anywhere.
 The same pixel size and pixel-art look as the attached picture, crisp hard edges: no blur, no smooth gradients, no glow, no shadow. The two signs do not touch each other or the edge of the picture. Transparent background. 1536 x 1024.
 ```
 
-## Message 2: the eight small signs
+## Message 2: the eight small signs (done: `menu-signs-small.webp`, in the game 2026-12-21)
 
 ```text
 Now make the small buttons of the same set, so every button in the menu matches.
