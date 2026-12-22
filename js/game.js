@@ -476,14 +476,14 @@ document.addEventListener('keydown',e=>{
 /* ---------------- main menu (step 1.9; condensed 2026-12-20) ----------------
    The owner's art: background, one sheet of mode signs, and a featured hero.
    Change MENU.hero (and heroCrop) to feature a new hero each update.
-   Two pages of signs on the same stage (owner, 2026-12-20): home (Play, then Game modes, Summon
-   and Heroes: owner, 2026-12-21; Play opens the Legacy worlds) and Game modes
+   Two pages of signs on the same stage (owner, 2026-12-20): home (Play, with Game modes, Summon
+   and Heroes in a row under it: owner, 2026-12-21; Play opens the Legacy worlds) and Game modes
    (Legacy, Roguelike, Infinite, Challenges, Back). The bar keeps Daily, Pass and Settings; the Index lives in Summon,
    Traits in Heroes, and full screen comes on by itself (Settings > Graphics).
    Positions are game pixels on a 1280 x 720 stage; crops are [x,y,w,h] in the image. A sign with "word" instead
    of a crop is the blank wooden sign from the UI kit with its word written on in the lettering of the Summon sign
    (Bowlby One, a free font, in the sign's colours: owner, 2026-12-20), until the owner
-   draws that sign (none left since 2026-12-21). "sheet" picks the picture in signs (none = the first). The background has no title since 2026-12-20 (the owner's copy without
+   draws that sign (only Play is left, 2026-12-21). "sheet" picks the picture in signs (none = the first). The background has no title since 2026-12-20 (the owner's copy without
    it), so the signs sit in the middle of the right side. */
 const MENU={
   bg:'assets/menu-bg-no-title.webp',
@@ -492,10 +492,10 @@ const MENU={
   plank:[758,14,750,242],   // the blank sign in assets/ui-kit.png (the screen-title plaque)
   pages:{ // go: a view to open; page: another page of signs; neither = "Coming soon"
     home:[
-      {id:'play',      label:'Play',      crop:[95,537,1346,428],box:[735,86,490],go:'worlds',mode:'legacy'},   // shows the LEGACY sign until the owner's PLAY sign is made
-      {id:'modes',     label:'Game modes',sheet:1,crop:[52,24,670,219], box:[835,252,290],page:'modes'},
-      {id:'summon',    label:'Summon',    sheet:1,crop:[820,24,670,219],box:[835,350,290],go:'summon'},
-      {id:'heroes',    label:'Heroes',    sheet:1,crop:[52,280,670,219],box:[835,448,290],go:'team'},
+      {id:'play',      label:'Play',      word:'Play',box:[590,212,560],go:'worlds',mode:'legacy'},   // a stand-in until the owner's PLAY sign is made
+      {id:'modes',     label:'Game modes',sheet:1,crop:[52,24,670,219], box:[485,440,245],page:'modes'},
+      {id:'summon',    label:'Summon',    sheet:1,crop:[820,24,670,219],box:[748,440,245],go:'summon'},
+      {id:'heroes',    label:'Heroes',    sheet:1,crop:[52,280,670,219],box:[1010,440,245],go:'team'},
     ],
     modes:[
       {id:'legacy',    label:'Legacy',    crop:[95,537,1346,428],box:[735,122,490],go:'worlds',mode:'legacy'},
