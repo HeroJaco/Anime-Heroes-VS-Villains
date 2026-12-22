@@ -476,27 +476,29 @@ document.addEventListener('keydown',e=>{
 /* ---------------- main menu (step 1.9; condensed 2026-12-20) ----------------
    The owner's art: background, one sheet of mode signs, and a featured hero.
    Change MENU.hero (and heroCrop) to feature a new hero each update.
-   Two pages of signs on the same stage (owner, 2026-12-20): home (Game modes, Summon, Heroes) and Game modes
+   Two pages of signs on the same stage (owner, 2026-12-20): home (Play, then Game modes, Summon
+   and Heroes: owner, 2026-12-21; Play opens the Legacy worlds) and Game modes
    (Legacy, Roguelike, Infinite, Challenges, Back). The bar keeps Daily, Pass and Settings; the Index lives in Summon,
    Traits in Heroes, and full screen comes on by itself (Settings > Graphics).
    Positions are game pixels on a 1280 x 720 stage; crops are [x,y,w,h] in the image. A sign with "word" instead
    of a crop is the blank wooden sign from the UI kit with its word written on in the lettering of the Summon sign
    (Bowlby One, a free font, in the sign's colours: owner, 2026-12-20), until the owner
-   draws that sign (only Game modes is left, 2026-12-21). "sheet" picks the picture in signs (none = the first). The background has no title since 2026-12-20 (the owner's copy without
+   draws that sign (none left since 2026-12-21). "sheet" picks the picture in signs (none = the first). The background has no title since 2026-12-20 (the owner's copy without
    it), so the signs sit in the middle of the right side. */
 const MENU={
   bg:'assets/menu-bg-no-title.webp',
   hero:'assets/menu-hero.png',heroCrop:[42,7,919,1529],heroBox:{x:60,feet:700,h:520},
-  signs:['assets/menu-signs-no-petals.webp','assets/menu-signs-2-no-petals.webp'],signsSize:[1536,1024],   // the owner's two painted sheets, loose petals off
+  signs:['assets/menu-signs-no-petals.webp','assets/menu-signs-2-no-petals.webp','assets/menu-signs-gold.webp'],signsSize:[1536,1024],   // the owner's two painted sheets, loose petals off, then the gold signs (all signs turn gold: owner, 2026-12-21)
   plank:[758,14,750,242],   // the blank sign in assets/ui-kit.png (the screen-title plaque)
   pages:{ // go: a view to open; page: another page of signs; neither = "Coming soon"
     home:[
-      {id:'modes',     label:'Game modes',word:'Game modes',box:[740,178,480],page:'modes'},
-      {id:'summon',    label:'Summon',    crop:[816,388,699,240],box:[728,358,245],go:'summon'},
-      {id:'heroes',    label:'Heroes',    sheet:1,crop:[816,388,699,240],box:[987,358,245],go:'team'},
+      {id:'play',      label:'Play',      sheet:2,crop:[95,537,1346,428],box:[735,86,490],go:'worlds',mode:'legacy'},   // shows the LEGACY sign until the owner's PLAY sign is made
+      {id:'modes',     label:'Game modes',sheet:2,crop:[95,33,1346,428],box:[835,250,290],page:'modes'},
+      {id:'summon',    label:'Summon',    crop:[816,388,699,240],box:[835,345,290],go:'summon'},
+      {id:'heroes',    label:'Heroes',    sheet:1,crop:[816,388,699,240],box:[835,446,290],go:'team'},
     ],
     modes:[
-      {id:'legacy',    label:'Legacy',    crop:[125,10,1286,339],box:[740,150,480],go:'worlds',mode:'legacy'},
+      {id:'legacy',    label:'Legacy',    sheet:2,crop:[95,537,1346,428],box:[735,122,490],go:'worlds',mode:'legacy'},
       {id:'story',     label:'Story',     sheet:1,crop:[17,388,693,240],box:[720,296,245],go:'worlds',mode:'story'},
       {id:'roguelike', label:'Roguelike', crop:[17,388,692,240], box:[975,296,245]},
       {id:'infinite',  label:'Infinite',  crop:[17,704,695,238], box:[720,398,245]},

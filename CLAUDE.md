@@ -74,7 +74,7 @@ A Plants vs. Zombies-style lane-defense game with pixel-art anime heroes (the "p
 - `css/style.css`: all styles
 - Game font (owner, 2026-12-20): Press Start 2P, free (SIL Open Font Licence), loaded from Google Fonts by the
   `@font-face` at the end of `css/style.css`; all text in capitals; labels under 14 px in Tiny5 (also free), where
-  Press Start 2P's B reads as a D. The words on the main menu's one stand-in sign (Game modes) use Bowlby One
+  Press Start 2P's B reads as a D. The words on a stand-in menu sign (none on the main menu since 2026-12-21) use Bowlby One
   (also free, from Google Fonts), styled like the lettering on the owner's SUMMON sign. It stands in for the owner's ArcadeClassic, whose
   licence (non-commercial only, no sharing without the author's permission) keeps it out of git and off the live site:
   its file `css/font-arcade.css` is in the archive, with how to bring it back in `ARCHIVE-LOG.md`.
