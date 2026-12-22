@@ -483,16 +483,16 @@ document.addEventListener('keydown',e=>{
    Positions are game pixels on a 1280 x 720 stage; crops are [x,y,w,h] in the image. A sign with "word" instead
    of a crop is the blank wooden sign from the UI kit with its word written on in the lettering of the Summon sign
    (Bowlby One, a free font, in the sign's colours: owner, 2026-12-20), until the owner
-   draws that sign (only Play is left, 2026-12-21). "sheet" picks the picture in signs (none = the first). The background has no title since 2026-12-20 (the owner's copy without
+   draws that sign (none left since 2026-12-21). "sheet" picks the picture in signs (none = the first). The background has no title since 2026-12-20 (the owner's copy without
    it), so the signs sit in the middle of the right side. */
 const MENU={
   bg:'assets/menu-bg-no-title.webp',
   hero:'assets/menu-hero.png',heroCrop:[42,7,919,1529],heroBox:{x:60,feet:700,h:520},
-  signs:['assets/menu-signs-gold.webp','assets/menu-signs-gold-small.webp'],signsSize:[1536,1024],   // the owner's gold signs (2026-12-21): the big ones, then the eight small ones
+  signs:['assets/menu-signs-gold.webp','assets/menu-signs-gold-small.webp','assets/menu-sign-play.webp'],signsSize:[1536,1024],   // the owner's gold signs (2026-12-21): the big ones, the eight small ones, then Play and a blank spare
   plank:[758,14,750,242],   // the blank sign in assets/ui-kit.png (the screen-title plaque)
   pages:{ // go: a view to open; page: another page of signs; neither = "Coming soon"
     home:[
-      {id:'play',      label:'Play',      word:'Play',box:[590,212,560],go:'worlds',mode:'legacy'},   // a stand-in until the owner's PLAY sign is made
+      {id:'play',      label:'Play',      sheet:2,crop:[95,31,1346,431],box:[590,212,560],go:'worlds',mode:'legacy'},
       {id:'modes',     label:'Game modes',sheet:1,crop:[52,24,670,219], box:[485,440,245],page:'modes'},
       {id:'summon',    label:'Summon',    sheet:1,crop:[820,24,670,219],box:[748,440,245],go:'summon'},
       {id:'heroes',    label:'Heroes',    sheet:1,crop:[52,280,670,219],box:[1010,440,245],go:'team'},

@@ -156,7 +156,6 @@ body:has(#v-menu.on){overflow:hidden}
 .sign-word > span{grid-area:1/1;position:relative}
 .sign-word .sw-x{top:.07em;color:#8f1d0c}
 .sign-word .sw-f{z-index:1;background:linear-gradient(#fdd584 54%,#fdc56c 54%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.menu-sign[data-mode="play"] .sign-word{font-size:5cqw}
 .ws-name .sign-word{top:36%;font-size:2.4cqw}
 .menu-sign .mb-alert{right:2%;top:-6%;width:2.6cqw;height:2.6cqw}
 .menu-bar{position:absolute;display:flex;gap:1cqw;align-items:center;justify-content:flex-end;line-height:1.2}
