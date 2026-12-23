@@ -330,7 +330,9 @@ const LG=save.legacy;   // shorthand for the Legacy part of the save
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 persist();   // store a converted save straight away
 function cur(){$('#gems').textContent='💎 '+save.gems;$('#toks').textContent='🎲 '+save.tok;
-  const mg=$('#mGems'),mt=$('#mToks');if(mg){mg.textContent='💎 '+save.gems;mt.textContent='🎲 '+save.tok}}
+  const mg=$('#mGems'),mt=$('#mToks');
+  if(mg && mg.closest('.vs-home'))return window.AHVVDuels.amounts(save.gems,save.tok);
+  if(mg){mg.textContent='💎 '+save.gems;mt.textContent='🎲 '+save.tok}}
 
 /* Battlefield geometry. Each world has its own grid, matched to its board art.
    A grid is CORNERS[row line][column line] = [x, y] in 1280x720 game pixels; each tile uses its own 4 corners.
@@ -420,6 +422,7 @@ const boardImg=w=>{const c=BG_SHARP[w];return HIRES()&&c&&c.complete&&c.naturalW
 /* ---------------- views ---------------- */
 let view='menu';
 function show(v){
+  if(v!=='menu')window.AHVVDuels?.leave();
   if(v==='traits'){tmTraits=true;teamSide='summon';v='team'}   // Traits is a tab in Heroes since 2026-12-20
   view=v;if(v!=='battle')playMusic('menu');document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   scrollTo(0,0);if(v==='menu')menuBadges();
@@ -521,8 +524,21 @@ function menuSignsHTML(){
     const [px,py,pw,ph]=M.plank,art=m.word?`<i class="crop kit" style="--cx:${px};--cy:${py};--cw:${pw};--ch:${ph}"></i><b class="sign-word"><span class="sw-x">${m.word}</span><span class="sw-f">${m.word}</span></b>`:cropHTML(M.signs[m.sheet||0],m.crop,M.signsSize);
     return `<button class="menu-sign${soon?' soon':''}${m.word?' worded':''}" data-mode="${m.id}" style="${menuBox(x,y,bw,bh)}" aria-label="${m.label}${soon?' (coming soon)':''}">${art}${soon?'<span class="ribbon">COMING SOON</span>':''}</button>`}).join('');
 }
-function menuGo(page){menuPage=page;const s=$('#menuSigns');s.innerHTML=menuSignsHTML();s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop');menuBadges();s.querySelector('.menu-sign')?.focus({preventScroll:true})}
-function buildMenu(){
+function menuGo(page){
+  menuPage=page;renderStage();cur();menuBadges();
+  const s=$('#menuSigns')||$('#menuStage');
+  s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop');
+  s.querySelector('.menu-sign')?.focus({preventScroll:true});
+}
+function renderStage(){
+  if(window.AHVVDuels && menuPage==='home'){
+    const home=$('#menuStage');
+    home.classList.add('vs-legacy');
+    home.innerHTML=window.AHVVDuels.home(MENU.pages.home,[
+      {go:'daily',label:'Daily'},{go:'pass',label:'Pass'},{settings:1,label:'Settings'}
+    ]);
+    return;
+  }
   const M=MENU,st=$('#menuStage');
   const [hx,hy,hw,hh]=M.heroCrop,hb=M.heroBox,w=hb.h*hw/hh;
   st.innerHTML=`<img class="menu-bg" src="${M.bg}" alt="" draggable="false">
@@ -536,25 +552,39 @@ function buildMenu(){
   const him=st.querySelector('.menu-hero img');
   const fitHero=()=>{if(!him.naturalWidth)return;const [cx,cy,cw,ch]=M.heroCrop;him.style.width=pct(him.naturalWidth,cw);him.style.left='-'+pct(cx,cw);him.style.top='-'+pct(cy,ch)};
   him.complete?fitHero():him.addEventListener('load',fitHero);
+ }
+function buildMenu(){
+  const M=MENU,st=$('#menuStage');
+  renderStage();
   st.addEventListener('click',e=>{
     const s=e.target.closest('.menu-sign'),g=e.target.closest('[data-go]');
     if(g)return g.dataset.go==='daily'?openDaily():show(g.dataset.go);
     if(!s)return;
     const m=M.pages[menuPage].find(o=>o.id===s.dataset.mode);
+    if(menuPage==='home' && m.id==='play')window.AHVVDuels?.play();
     if(m.page)return menuGo(m.page);
     if(m.go){if(m.mode){wsMode=m.mode;wsAt=m.mode==='legacy'?mapW:1}return show(m.go)}
     s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake');
   });
   cur();
 }
-buildMenu();
 // Esc on the Game modes page goes back to the home page
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&view==='menu'&&menuPage!=='home'&&$('#daily').hidden&&getComputedStyle($('#modal')).display==='none')menuGo('home')});
 /* Menu badges (Phase UI): a red "!" on a menu button when something waits behind it (a daily reward to claim, a pass
    reward ready) and on the Summon sign when the Index (inside Summon) has a NEW find. */
 function menuBadges(){
+  const next=$('#menuNext');
+  if(next){
+    next.textContent='More levels soon';
+    for(const w of WORLDS){
+      if(!worldOpen(w.id))break;
+      const done=LG.prog[w.id]||0;
+      if(done<w.levels.length){next.textContent='Next: level '+w.id+'-'+(done+1);break}
+    }
+  }
+  window.AHVVDuels?.sync(view==='menu' && menuPage==='home',SET.lowDetail);
   const need={daily:typeof dailyReady==='function'&&dailyReady(),pass:typeof passAnyReady==='function'&&passAnyReady(),summon:typeof anyNew==='function'&&anyNew()};
-  document.querySelectorAll('.menu-bar [data-go], .menu-sign[data-mode="summon"]').forEach(b=>{const k=b.dataset.go||b.dataset.mode;if(!(k in need))return;
+  document.querySelectorAll('.menu-bar [data-go], .menu-tile[data-go], .menu-sign[data-mode="summon"]').forEach(b=>{const k=b.dataset.go||b.dataset.mode;if(!(k in need))return;
     let i=b.querySelector('.mb-alert');if(need[k]&&!i){b.insertAdjacentHTML('beforeend',`<span class="mb-alert" aria-label="(something new)">${ico('alert')}</span>`)}else if(!need[k]&&i)i.remove()});
 }
 
@@ -570,7 +600,7 @@ const KIT={
   tabOn:{r:[762,284,356,140],cap:70},tabOff:{r:[1138,284,360,140],cap:70},
 };
 const BUTTON_SKINS=[   // which buttons get which colour; the first match wins
-  ['#mretry','green'],['.set-close','green'],['.set-redeem','gold'],['.set-reset','blue'],['.set-act','blue'],['.set-btn','gold'],['#mback','blue'],['#bquit','red'],['.look-btn','blue'],['.menu-bar button','blue'],['.to-menu','blue'],
+  ['#mretry','green'],['.set-close','green'],['.set-redeem','gold'],['.set-reset','blue'],['.set-act','blue'],['.set-btn:not(.menu-tile)','gold'],['#mback','blue'],['#bquit','red'],['.look-btn','blue'],['.menu-bar button','blue'],['.to-menu','blue'],
   ['.lg-play','green'],['.ws-go','green'],['.lg-back','blue'],['.pull button','gold'],['.sm-pull','gold'],['.sm-ok','green'],['.sm-skip','blue'],
   ['.tm-act.add','green'],['.tm-act.rem','red'],['.tm-up','gold'],['.tm-traits','blue'],['.tm-roll','gold'],['.tm-auto','blue'],['.tm-go','blue'],['.ix-open','blue'],['.sm-oddsbtn','blue'],['.sm-skipset','blue'],['.dl-claim','green'],['.ps-all','gold'],
 ];
@@ -635,7 +665,7 @@ const SETTINGS_TABS=[
       opts:[['off','Off'],['low','Low'],['med','Med'],['high','High']],off:()=>SET.lowDetail?'Low detail mode keeps effects at Low':''},
     {type:'toggle',key:'shake',label:'Camera shake',hint:'Bosses, bombs and special moves shake the screen'},
     {type:'toggle',key:'dmgNums',label:'Damage numbers'},
-    {type:'toggle',key:'lowDetail',label:'Low detail mode',hint:'For slow phones: Classic look, Low effects, no idle animation',then:()=>loadSprites()},
+    {type:'toggle',key:'lowDetail',label:'Low detail mode',hint:'For slow phones: Classic look, Low effects, no idle animation',then:()=>{loadSprites();menuBadges()}},
     {type:'toggle',key:'fullscreen',label:'Full screen',hint:'The game fills your screen by itself. Esc leaves it until your next click; F switches it too.',then:()=>SET.fullscreen?goFull():leaveFull()},
   ]},
   {id:'gameplay',label:'Gameplay',rows:[
@@ -1575,7 +1605,7 @@ function renderDaily(){
   dressAll();
 }
 function openDaily(){$('#daily').hidden=false;renderDaily();($('#dlBox .dl-claim:not(:disabled)')||$('#dlBox .dl-x')).focus()}
-function closeDaily(){$('#daily').hidden=true;menuBadges();if(view==='menu')$('.menu-bar [data-go="daily"]')?.focus()}
+function closeDaily(){$('#daily').hidden=true;menuBadges();if(view==='menu')$('.menu-bar [data-go="daily"], .menu-tile[data-go="daily"]')?.focus()}
 function claimDaily(){
   const S=dailyState();if(S.done)return;
   const r=DAILY[S.day];save.gems+=r.gems||0;save.tok+=r.tok||0;save.tix+=r.tix||0;
@@ -3814,6 +3844,7 @@ function loop(now) {
 requestAnimationFrame(loop);
 cur();
 renderPlay();
+buildMenu();
 menuBadges();
 // the daily login opens once a day after the loading screen when a reward is waiting
 if(document.getElementById('game-image-loader'))addEventListener('game-loader:done',dailyAuto,{once:true});else dailyAuto();

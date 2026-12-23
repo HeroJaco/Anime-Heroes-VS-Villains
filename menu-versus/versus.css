@@ -1,0 +1,55 @@
+@font-face{
+  font-family:AHVVCounter;
+  src:url("./font/PressStart2P-Regular.ttf") format("truetype");
+  font-display:swap;
+}
+#menuStage .vs-home{
+  position:absolute;inset:0;
+  background:center / 100% 100% no-repeat url("./backdrop.webp");
+  isolation:isolate;
+}
+.vs-home :is(.vs-logo,.vs-slot,.vs-hud,.vs-next,.vs-cast){
+  position:absolute;pointer-events:none;
+}
+.vs-home .vs-cast{inset:0}
+.vs-home :is(.vs-logo,.vs-slot,.vs-hud,.vs-next,.menu-sign,.menu-tile)>img,
+.vs-home .vs-slot canvas{
+  position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;
+}
+.vs-home .vs-slot .vs-still,.vs-home .vs-slot canvas{image-rendering:pixelated}
+.vs-home .vs-slot [hidden]{display:none!important}
+.vs-home .vs-hud,.vs-home .vs-next{
+  text-transform:uppercase;
+  color:white;font:normal .956cqw/1 AHVVCounter,monospace;
+  text-shadow:.11cqw .11cqw #1a0c1e;
+}
+.vs-home .vs-hud>.vs-icon{width:19.71%;height:58.33%;left:11.06%;top:21.67%}
+.vs-home .vs-coins>.vs-icon{width:20.34%;height:61.67%;left:13.56%;top:20%}
+.vs-home .vs-num,.vs-home #menuNext{
+  position:absolute;inset:0;display:grid;place-items:center;
+  white-space:nowrap;padding-top:.1cqw;
+}
+.vs-home .vs-num{transform:scaleX(var(--digits-fit,1));left:29%;right:10%}
+.vs-home .vs-coins .vs-num{left:34%;right:10.5%}
+.vs-home #menuNext{font-size:.854cqw}
+.vs-home .menu-sign>.vs-word{left:18.148%;top:40.95%;width:63.70%;height:34.29%}
+.vs-home .menu-sign[data-mode="summon"] .mb-alert{
+  right:.74%;top:2.85%;width:17.04%;height:42.86%;
+}
+.vs-home :is(.menu-tile,.menu-sign):focus-visible{outline:2px solid white;outline-offset:1px}
+@media(prefers-reduced-motion:reduce){
+  #menuStage .vs-home :is(.menu-tile,.menu-sign){transition:none;animation:none;transform:none}
+}
+/* The older bar-based build predates corner tiles. */
+.vs-legacy .vs-home .menu-tile{
+  position:absolute;display:block;min-height:0;padding:0;background:none;
+  box-shadow:none;border-radius:0;transition:filter .14s;
+}
+.vs-legacy .vs-home .menu-tile:hover{filter:brightness(1.14)}
+.vs-legacy .vs-home .menu-tile .mb-alert{right:-.45cqw;top:-.55cqw;width:2.35cqw;height:2.35cqw}
+@media(max-aspect-ratio:1/1){
+  .vs-legacy .vs-home .menu-tile{scale:1.5;transform-origin:0 100%}
+  .vs-legacy .vs-home .menu-tile[data-go="pass"]{translate:3.3cqw 0}
+  .vs-legacy .vs-home .menu-tile.set-btn{transform-origin:100% 100%}
+}
