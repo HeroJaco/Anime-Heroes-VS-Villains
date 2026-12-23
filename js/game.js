@@ -561,7 +561,6 @@ function buildMenu(){
     if(g)return g.dataset.go==='daily'?openDaily():show(g.dataset.go);
     if(!s)return;
     const m=M.pages[menuPage].find(o=>o.id===s.dataset.mode);
-    if(menuPage==='home' && m.id==='play')window.AHVVDuels?.play();
     if(m.page)return menuGo(m.page);
     if(m.go){if(m.mode){wsMode=m.mode;wsAt=m.mode==='legacy'?mapW:1}return show(m.go)}
     s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake');
@@ -3750,6 +3749,7 @@ function end(win) {
   B.over=true;
   draw();
   stopMusic();playSfx(win?'win':'lose');
+  if(win)window.AHVVDuels?.won();   // now and then the home screen's face-off changes
 
   const {w,L}=B;
   const first=win&&LG.prog[w]<L;

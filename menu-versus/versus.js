@@ -2,20 +2,15 @@
 (() => {
   'use strict';
   const ROOT = 'menu-versus/';
+  // Each face-off comes from one show and always switches as a whole: never mix the fighters (owner, 2026-12-23).
   const PAIRS = [['goku', 'frieza'], ['yuno', 'zenon']];
-  const RETURNS_PER_SWITCH = 3;
+  const LEAVES_PER_SWITCH = 5;     // every 5th click that leaves the home page (Daily and Settings open on top of it, so they don't count)
+  const WIN_SWITCH_CHANCE = .3;    // after a level is won
   const FRAME_MS = 80;
-  const STORE = 'ahvv-menu-pair-v1';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const query = new URLSearchParams(location.search).get('duel');
   const preview = PAIRS.findIndex(pair => pair[0] === query);
-  let pair = preview >= 0 ? preview : 0;
-  if (preview < 0) {
-    try {
-      pair = localStorage.getItem(STORE) === '0' ? 1 : 0;
-      localStorage.setItem(STORE, String(pair));
-    } catch { /* Private browsing may limit persistence. */ }
-  }
+  let pair = preview >= 0 ? preview : Math.floor(Math.random()*PAIRS.length);   // a random face-off each time the game loads
 
   // The 1672 × 941 artwork scales as a unit with the game's menu stage.
   const bounds = {
@@ -64,7 +59,7 @@
   }
 
   // A single clock draws both fighters. Keep at most the active pair of atlases.
-  let active = false, low = false, pending = false, returns = 0;
+  let active = false, low = false, leaves = 0, due = false;   // due: show the other pair on the next return home
   let timer = 0, epoch = 0, cache = null;
   const image = src => new Promise((resolve,reject) => {
     const el = new Image();
@@ -127,17 +122,19 @@
       console.warn('Using the still menu sprites.',err);
     });
   }
+  function leave() {
+    if (active && ++leaves >= LEAVES_PER_SWITCH) { leaves = 0; due = true; }
+    active = false;
+    stop();
+  }
   function sync(isHome,lowDetail) {
-    active = isHome;
     low = !!lowDetail;
-    if (active && pending) {
-      pending = false;
-      if (++returns >= RETURNS_PER_SWITCH) {
-        returns = 0;
-        pair = 1-pair;
-        cache = null;
-        if (preview<0) try { localStorage.setItem(STORE,String(pair)); } catch {}
-      }
+    if (!isHome) return leave();
+    active = true;
+    if (due) {   // one switch per return, even when the clicks and a win both asked for it
+      due = false;
+      pair = (pair+1)%PAIRS.length;
+      cache = null;
     }
     update();
   }
@@ -145,8 +142,7 @@
   if (reduce.addEventListener) reduce.addEventListener('change',update);
   else reduce.addListener(update);
   window.AHVVDuels = {
-    home, amounts, sync,
-    play() { pending = true; },
-    leave() { active = false; stop(); }
+    home, amounts, sync, leave,
+    won() { if (Math.random() < WIN_SWITCH_CHANCE) due = true; }
   };
 })();
