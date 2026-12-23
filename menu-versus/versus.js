@@ -3,10 +3,11 @@
   'use strict';
   const ROOT = 'menu-versus/';
   // Each face-off comes from one show and always switches as a whole: never mix the fighters (owner, 2026-12-23).
-  const PAIRS = [['goku', 'frieza'], ['yuno', 'zenon']];
+  const PAIRS = [['goku', 'frieza'], ['yuno', 'zenon'], ['ace', 'akainu']];
   const LEAVES_PER_SWITCH = 5;     // every 5th click that leaves the home page (Daily and Settings open on top of it, so they don't count)
   const WIN_SWITCH_CHANCE = .3;    // after a level is won
-  const FRAME_MS = 80;
+  const LOOP_MS = 4000;            // every fighter's loop lasts 4 seconds
+  const SHEETS = {ace: 4};         // picture sheets of 25 frames each: Ace has 4 (25 frames a second), the others 2 (12.5 a second)
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const query = new URLSearchParams(location.search).get('duel');
   const preview = PAIRS.findIndex(pair => pair[0] === query);
@@ -93,25 +94,31 @@
     }
     const key = epoch;
     if (!cache || cache.pair!==pair) {
-      const ready = Promise.all(PAIRS[pair].flatMap(name => [image(name+'-1.webp'),image(name+'-2.webp')]));
+      const ready = Promise.all(PAIRS[pair].map(name => Promise.all(
+        Array.from({length: SHEETS[name] || 2}, (_, n) => image(name+'-'+(n+1)+'.webp')))));
       cache = {pair, ready};
     }
     cache.ready.then(pages => {
       if (key!==epoch || !cast.isConnected) return;
       const contexts = canvases.map(el => el.getContext('2d'));
       if (contexts.some(ctx => !ctx)) { display(false); return; }
+      const steps = pages.map(sheets => LOOP_MS/(25*sheets.length));   // how long each fighter's frames stay up: 40 or 80 ms
+      const tick = Math.min(...steps);
+      const shown = pages.map(() => -1);
       const start = performance.now();
       function draw() {
         if (key!==epoch || !cast.isConnected) return;
         const elapsed = performance.now()-start;
-        const frame = Math.floor(elapsed/FRAME_MS)%50;
         contexts.forEach((ctx, i) => {
+          const frame = Math.floor(elapsed/steps[i])%(25*pages[i].length);
+          if (frame===shown[i]) return;
+          shown[i] = frame;
           ctx.imageSmoothingEnabled = false;
           ctx.clearRect(0,0,288,352);
-          ctx.drawImage(pages[i*2+Math.floor(frame/25)],
+          ctx.drawImage(pages[i][Math.floor(frame/25)],
             (frame%5)*288,Math.floor(frame%25/5)*352,288,352,0,0,288,352);
         });
-        timer = setTimeout(draw, Math.ceil(FRAME_MS - elapsed%FRAME_MS));
+        timer = setTimeout(draw, Math.ceil(tick - elapsed%tick));
       }
       draw();
       display(true);
